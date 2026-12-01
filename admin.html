@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lotix Founder OS — Full Deal Inspector & VC Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <script>
+    const SUPABASE_URL = "https://jwfjtarubgevoutmjhvv.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_r-DGI2cI1r3lNQTQdSBsiA_DY-fsINi";
+    const ADMIN_PIN = "7860";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
+
+  <!-- PIN LOCK -->
+  <div id="pin-gate" class="fixed inset-0 bg-slate-950 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-6 space-y-4 text-center">
+      <div class="w-11 h-11 rounded-xl bg-orange-400 text-slate-950 font-black text-xl flex items-center justify-center mx-auto">L</div>
+      <h2 class="text-lg font-bold text-white">Lotix Founder Command Center</h2>
+      <p class="text-xs text-slate-400">PIN daalein (Default: 7860)</p>
+      <input type="password" id="pin-input" onkeydown="if(event.key==='Enter') unlockAdmin()" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest text-white" />
+      <button onclick="unlockAdmin()" class="w-full bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold py-2.5 rounded-xl text-sm">Unlock Dashboard</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="closeFullDetail()">
+        <div class="w-9 h-9 rounded-xl bg-orange-400 flex items-center justify-center font-black text-slate-950 text-lg">L</div>
+        <div>
+          <h1 class="font-bold text-base text-white leading-none">LOTIX FOUNDER OS</h1>
+          <p class="text-[11px] text-orange-300">Full Deal Inspector • Registered Users • VC Metrics</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportMasterExcel()" class="bg-orange-400 hover:bg-orange-300 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow">
+          Download Master Excel (.xlsx)
+        </button>
+        <button onclick="loadAllData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== FULL-PAGE DETAIL VIEW ==================== -->
+  <section id="full-detail-page" class="hidden max-w-5xl mx-auto px-4 py-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <button onclick="closeFullDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
+        ← Back to Dashboard
+      </button>
+      <div id="detail-top-badges" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <div id="full-detail-content" class="space-y-5"></div>
+  </section>
+
+  <!-- ==================== MAIN DASHBOARD VIEW ==================== -->
+  <main id="main-dashboard" class="max-w-6xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- TIME PERIOD & GLOBAL FILTERS -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400">Hisab Period:</span>
+          <button onclick="setPeriod('today')" id="p-today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Today</button>
+          <button onclick="setPeriod('month')" id="p-month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">This Month</button>
+          <button onclick="setPeriod('all')" id="p-all" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950">All Time</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-slate-400">Month:</label>
+          <input type="month" id="month-picker" onchange="setCustomMonth()" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800">
+        <input type="text" id="flt-search" oninput="applyFilters()" placeholder="Search item, slip, seller, buyer..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+
+        <select id="flt-cat" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="ALL">All Categories</option>
+          <option value="Footwear / Shoes">Footwear / Shoes</option>
+          <option value="Cosmetics & Beauty">Cosmetics & Beauty</option>
+          <option value="Garments & Fashion">Garments & Fashion</option>
+          <option value="Bags & Accessories">Bags & Accessories</option>
+          <option value="Electronics & Gadgets">Electronics & Gadgets</option>
+          <option value="General / Other Stock">General / Other Stock</option>
+        </select>
+
+        <select id="flt-mode" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="ALL">All Modes (Lot + 1-2 Pc)</option>
+          <option value="lot">Bulk Lots Only</option>
+          <option value="single">Single / 1–2 Pc Only</option>
+        </select>
+
+        <select id="flt-status" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="ALL">All Statuses</option>
+          <option value="pending_approval">Pending / Revision</option>
+          <option value="live">Live (Stock)</option>
+          <option value="sold">Sold / Done (Stock)</option>
+          <option value="lost">Lost / Rejected</option>
+          <option value="cracked">Cracked (Won Deals)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-[11px] text-slate-400">Filtered GMV (Sales)</p>
+        <p id="kpi-gmv" class="text-xl font-black text-white mt-1">Rs. 0</p>
+        <p id="kpi-base" class="text-[11px] text-slate-400 mt-1">Seller Payout: Rs. 0</p>
+      </div>
+
+      <div class="bg-slate-900 border border-orange-400/30 rounded-2xl p-4">
+        <p class="text-[11px] text-orange-300">Net Profit (Aapki Kamai)</p>
+        <p id="kpi-profit" class="text-xl font-black text-orange-400 mt-1">Rs. 0</p>
+        <p id="kpi-margin" class="text-[11px] text-slate-400 mt-1">Net Margin: 0%</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <p class="text-[11px] text-slate-400">Deals Cracked vs Lost</p>
+        <p id="kpi-deals" class="text-xl font-black text-amber-300 mt-1">0 Cracked / 0 Lost</p>
+        <p id="kpi-conv" class="text-[11px] text-slate-400 mt-1">Win Rate: 0%</p>
+      </div>
+
+      <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4">
+        <p class="text-[11px] text-sky-300">Registered Members</p>
+        <p id="kpi-users-count" class="text-xl font-black text-sky-400 mt-1">0 Users</p>
+        <p id="kpi-users-split" class="text-[11px] text-slate-400 mt-1">0 Buyers • 0 Sellers</p>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchTab('approvals')" id="tab-approvals" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950">1. Stock Approvals</button>
+        <button onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">2. Booked / Done Deals (<span id="orders-tab-count">0</span>)</button>
+        <button onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">3. Registered Users (<span id="users-tab-count">0</span>)</button>
+        <button onclick="switchTab('monthly')" id="tab-monthly" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">4. Monthly VC Summary</button>
+      </div>
+      <span class="text-[11px] text-slate-400">Tip: Kisi bhi deal par click karein poora page kholne ke liye</span>
+    </div>
+
+    <section id="sec-approvals" class="space-y-3">
+      <div id="lots-list" class="space-y-3"></div>
+    </section>
+
+    <section id="sec-orders" class="hidden space-y-3">
+      <div id="orders-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: REGISTERED USERS DIRECTORY -->
+    <section id="sec-users" class="hidden space-y-3">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="usr-search" oninput="renderUsersDirectory()" placeholder="Search name, shop, phone, city, email..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-64" />
+          <select id="usr-role-flt" onchange="renderUsersDirectory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="ALL">All Roles (Buyers + Sellers)</option>
+            <option value="buyer">Buyers Only</option>
+            <option value="seller">Sellers / Wholesalers / Resellers</option>
+          </select>
+        </div>
+        <span id="usr-showing-badge" class="text-xs text-sky-300 font-semibold">0 Users</span>
+      </div>
+
+      <div id="users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <section id="sec-monthly" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 overflow-x-auto">
+      <h3 class="font-bold text-sm text-white mb-3">Month-by-Month Investor Summary</h3>
+      <table class="w-full text-left text-xs">
+        <thead class="border-b border-slate-800 text-slate-400">
+          <tr>
+            <th class="py-2 px-3">Month</th>
+            <th class="py-2 px-3">Cracked</th>
+            <th class="py-2 px-3">Lost</th>
+            <th class="py-2 px-3">GMV (PKR)</th>
+            <th class="py-2 px-3">Bargaining Cut</th>
+            <th class="py-2 px-3">Delivery Cost</th>
+            <th class="py-2 px-3 text-orange-300">Net Profit (PKR)</th>
+          </tr>
+        </thead>
+        <tbody id="monthly-tbody" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <script>
+    let allLots = [];
+    let allOrders = [];
+    let allUsers = [];
+    let userMap = {};
+    let lotMap = {};
+    let orderByLotMap = {};
+    let currentPeriod = 'all';
+    let customMonthVal = '';
+    let activeDetailLotId = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatWhatsAppLink(phone, customText = '') {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '#';
+      const intl = digits.startsWith('0') ? '92' + digits.slice(1) : digits;
+      const q = customText ? `?text=${encodeURIComponent(customText)}` : '';
+      return `https://wa.me/${intl}${q}`;
+    }
+
+    function parseLotDetails(rawStr) {
+      const raw = String(rawStr || '');
+      const segments = raw.split('•').map(s => s.trim()).filter(Boolean);
+      const parsed = {
+        lotCat: '',
+        quantity: '',
+        specs: [],
+        brandPublicity: '',
+        source: '',
+        dispatch: '',
+        payment: '',
+        tax: '',
+        origWorth: null,
+        offPct: null,
+        mediaUrl: '',
+        raw
+      };
+
+      segments.forEach((seg, idx) => {
+        if (seg.startsWith('LotCat:')) {
+          parsed.lotCat = seg.replace('LotCat:', '').trim();
+        } else if (seg.startsWith('Media:')) {
+          parsed.mediaUrl = seg.replace('Media:', '').trim();
+        } else if (idx === 1 || (idx === 0 && !seg.startsWith('LotCat:'))) {
+          parsed.quantity = seg;
+        } else if (seg.startsWith('Brand:')) {
+          parsed.brandPublicity = seg.replace('Brand:', '').trim();
+        } else if (seg.startsWith('Src:')) {
+          parsed.source = seg.replace('Src:', '').trim();
+        } else if (seg.startsWith('Dispatch:')) {
+          parsed.dispatch = seg.replace('Dispatch:', '').trim();
+        } else if (seg.startsWith('Pay:')) {
+          parsed.payment = seg.replace('Pay:', '').trim();
+        } else if (seg.startsWith('Tax:')) {
+          parsed.tax = seg.replace('Tax:', '').trim();
+        } else if (seg.startsWith('Orig:')) {
+          const origM = seg.match(/Orig:\s*Rs\.?\s*(\d+)/i);
+          const offM = seg.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i);
+          if (origM) parsed.origWorth = Number(origM[1]);
+          if (offM) parsed.offPct = Number(offM[1]);
+        } else {
+          parsed.specs.push(seg);
+        }
+      });
+
+      if (!parsed.mediaUrl) {
+        const urlM = raw.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
+        if (urlM) parsed.mediaUrl = urlM[1];
+      }
+
+      return parsed;
+    }
+
+    function renderMediaBlock(mediaUrl) {
+      if (!mediaUrl) {
+        return `
+          <div class="bg-slate-950 border border-dashed border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
+            Is listing ke sath koi photo/video attach nahi hui.
+          </div>
+        `;
+      }
+      const isVideo = /\.(mp4|mov|webm|ogg)(\?|$)/i.test(mediaUrl);
+      if (isVideo) {
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+            <video src="${esc(mediaUrl)}" controls class="max-h-80 w-full rounded-lg bg-black"></video>
+            <a href="${esc(mediaUrl)}" target="_blank" class="inline-block text-[11px] text-orange-300 underline">Open Video in New Tab →</a>
+          </div>
+        `;
+      }
+      return `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <img src="${esc(mediaUrl)}" alt="Uploaded Stock Photo" class="max-h-96 w-auto max-w-full rounded-lg object-contain mx-auto border border-slate-800" onerror="this.outerHTML='<p class=\\'text-xs text-rose-400\\'>Photo load nahi ho saki—check karein ke Supabase bucket public hai ya nahi.</p>'" />
+          <div class="text-right">
+            <a href="${esc(mediaUrl)}" target="_blank" class="text-[11px] text-orange-300 underline">Full Size Image →</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function unlockAdmin() {
+      if (document.getElementById('pin-input').value === ADMIN_PIN) {
+        document.getElementById('pin-gate').classList.add('hidden');
+        loadAllData();
+      } else {
+        alert("Ghalat PIN!");
+      }
+    }
+
+    function switchTab(tab) {
+      ['approvals', 'orders', 'users', 'monthly'].forEach(t => {
+        document.getElementById('sec-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300";
+      });
+      document.getElementById('sec-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).className = "px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950";
+    }
+
+    function setPeriod(p) {
+      currentPeriod = p;
+      customMonthVal = '';
+      document.getElementById('month-picker').value = '';
+      ['today', 'month', 'all'].forEach(k => {
+        document.getElementById('p-' + k).className = k === p
+          ? "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950"
+          : "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
+      });
+      applyFilters();
+    }
+
+    function setCustomMonth() {
+      customMonthVal = document.getElementById('month-picker').value;
+      if (customMonthVal) {
+        currentPeriod = 'custom';
+        ['today', 'month', 'all'].forEach(k => {
+          document.getElementById('p-' + k).className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
+        });
+        applyFilters();
+      }
+    }
+
+    function matchesPeriod(dateStr) {
+      if (!dateStr || currentPeriod === 'all') return true;
+      const d = new Date(dateStr);
+      const now = new Date();
+      if (currentPeriod === 'today') return d.toDateString() === now.toDateString();
+      if (currentPeriod === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (currentPeriod === 'custom' && customMonthVal) {
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        return ym === customMonthVal;
+      }
+      return true;
+    }
+
+    async function loadAllData() {
+      const [{ data: lots }, { data: users }, { data: orders }] = await Promise.all([
+        sb.from('lots').select('*').order('created_at', { ascending: false }),
+        sb.from('users').select('*').order('created_at', { ascending: false }),
+        sb.from('orders').select('*').order('created_at', { ascending: false })
+      ]);
+
+      allLots = lots || [];
+      allUsers = users || [];
+      allOrders = orders || [];
+
+      userMap = {};
+      allUsers.forEach(u => userMap[u.id] = u);
+      lotMap = {};
+      allLots.forEach(l => lotMap[l.id] = l);
+      orderByLotMap = {};
+      allOrders.forEach(o => {
+        if (!orderByLotMap[o.lot_id]) orderByLotMap[o.lot_id] = o;
+      });
+
+      document.getElementById('orders-tab-count').textContent = allOrders.length;
+      document.getElementById('users-tab-count').textContent = allUsers.length;
+
+      const buyersCount = allUsers.filter(u => u.role === 'buyer').length;
+      const sellersCount = allUsers.length - buyersCount;
+      document.getElementById('kpi-users-count').textContent = `${allUsers.length} Users`;
+      document.getElementById('kpi-users-split').textContent = `${buyersCount} Buyers • ${sellersCount} Sellers`;
+
+      applyFilters();
+      renderUsersDirectory();
+      renderMonthlyTable();
+
+      if (activeDetailLotId) {
+        openFullDetail(activeDetailLotId, false);
+      }
+    }
+
+    function renderUsersDirectory() {
+      const q = (document.getElementById('usr-search')?.value || '').trim().toLowerCase();
+      const roleFlt = document.getElementById('usr-role-flt')?.value || 'ALL';
+
+      const filtered = allUsers.filter(u => {
+        if (roleFlt === 'buyer' && u.role !== 'buyer') return false;
+        if (roleFlt === 'seller' && u.role === 'buyer') return false;
+        if (q) {
+          const hay = `${u.full_name || ''} ${u.phone || ''} ${u.zone || ''} ${u.role || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('usr-showing-badge').textContent = `${filtered.length} Users`;
+      const box = document.getElementById('users-list');
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi registered user nahi hai.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(u => {
+        const joined = u.created_at ? new Date(u.created_at).toLocaleDateString() : 'N/A';
+        const isBuyer = u.role === 'buyer';
+        const welcomeMsg = `Assalam-o-Alaikum ${u.full_name}, Lotix team se rabta kiya hai.`;
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${isBuyer ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-400/20 text-orange-300'}">${esc(u.role || 'member')}</span>
+                <span class="text-[11px] text-slate-500">Joined: ${joined}</span>
+              </div>
+              <p class="font-bold text-white text-sm">${esc(u.full_name || 'N/A')}</p>
+              <p class="text-xs text-slate-300 font-semibold">${esc(u.phone || 'N/A')}</p>
+              <p class="text-[11px] text-slate-400">${esc(u.zone || 'Area not specified')}</p>
+            </div>
+            ${u.phone ? `<a href="${formatWhatsAppLink(u.phone, welcomeMsg)}" target="_blank" class="shrink-0 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-bold">WhatsApp</a>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getOrderFinancials(o) {
+      const lot = lotMap[o.lot_id] || {};
+      const base = Number(lot.base_rate || 0);
+      const listed = Number(o.final_price || 0);
+      const settled = o.negotiated_price !== null && o.negotiated_price !== undefined && o.negotiated_price !== ''
+        ? Number(o.negotiated_price)
+        : listed;
+      const deliv = Number(o.delivery_cost || 0);
+      const outcome = o.deal_outcome || 'cracked';
+      const bargainDiff = Math.max(0, listed - settled);
+      const netProfit = outcome === 'cracked' ? (settled - base - deliv) : -deliv;
+      return { lot, base, listed, settled, deliv, outcome, bargainDiff, netProfit };
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('flt-search').value.trim().toLowerCase();
+      const cat = document.getElementById('flt-cat').value;
+      const mode = document.getElementById('flt-mode').value;
+      const st = document.getElementById('flt-status').value;
+
+      const filteredOrders = allOrders.filter(o => {
+        if (!matchesPeriod(o.created_at)) return false;
+        const f = getOrderFinancials(o);
+        const buyer = userMap[o.buyer_id] || {};
+        const seller = userMap[f.lot.seller_id] || {};
+        if (cat !== 'ALL' && f.lot.category !== cat) return false;
+        if (mode !== 'ALL' && f.lot.mode !== mode) return false;
+        if ((st === 'cracked' || st === 'lost') && f.outcome !== st) return false;
+        if (q) {
+          const hay = `${o.blind_slip_code} ${f.lot.title} ${buyer.full_name} ${buyer.phone} ${seller.full_name} ${seller.phone}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const filteredLots = allLots.filter(l => {
+        if (!matchesPeriod(l.created_at)) return false;
+        const seller = userMap[l.seller_id] || {};
+        if (cat !== 'ALL' && l.category !== cat) return false;
+        if (mode !== 'ALL' && l.mode !== mode) return false;
+        if ((st === 'pending_approval' || st === 'live' || st === 'sold' || st === 'lost') && l.status !== st) return false;
+        if (q) {
+          const hay = `${l.title} ${l.category} ${l.sizes_or_qty} ${seller.full_name} ${seller.phone}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      renderOrdersAndKPIs(filteredOrders);
+      renderLots(filteredLots);
+    }
+
+    function renderOrdersAndKPIs(filteredOrders) {
+      let gmv = 0, totalBase = 0, totalProfit = 0, crackedCount = 0, lostCount = 0;
+
+      filteredOrders.forEach(o => {
+        const f = getOrderFinancials(o);
+        if (f.outcome === 'cracked') {
+          crackedCount++;
+          gmv += f.settled;
+          totalBase += f.base;
+          totalProfit += f.netProfit;
+        } else {
+          lostCount++;
+          totalProfit += f.netProfit;
+        }
+      });
+
+      const totalDeals = crackedCount + lostCount;
+      const winRate = totalDeals > 0 ? Math.round((crackedCount / totalDeals) * 100) : 0;
+      const netMargin = gmv > 0 ? ((totalProfit / gmv) * 100).toFixed(1) : 0;
+
+      document.getElementById('kpi-gmv').textContent = `Rs. ${gmv.toLocaleString()}`;
+      document.getElementById('kpi-base').textContent = `Seller Payout: Rs. ${totalBase.toLocaleString()}`;
+      document.getElementById('kpi-profit').textContent = `Rs. ${totalProfit.toLocaleString()}`;
+      document.getElementById('kpi-profit').className = `text-xl font-black mt-1 ${totalProfit >= 0 ? 'text-orange-400' : 'text-rose-400'}`;
+      document.getElementById('kpi-margin').textContent = `Net Margin: ${netMargin}%`;
+      document.getElementById('kpi-deals').textContent = `${crackedCount} Cracked / ${lostCount} Lost`;
+      document.getElementById('kpi-conv').textContent = `Win Rate: ${winRate}%`;
+
+      const list = document.getElementById('orders-list');
+      if (filteredOrders.length === 0) {
+        list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi booked / done deal nahi hai.</div>`;
+        return;
+      }
+
+      list.innerHTML = filteredOrders.map(o => {
+        const f = getOrderFinancials(o);
+        const buyer = userMap[o.buyer_id] || {};
+        const seller = userMap[f.lot.seller_id] || {};
+        const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString() : '';
+
+        return `
+          <div onclick="openFullDetail('${o.lot_id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 transition border ${f.outcome === 'lost' ? 'border-rose-500/40' : 'border-emerald-500/30'} rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black text-orange-400">${esc(o.blind_slip_code)}</span>
+                <span class="text-[11px] text-slate-400">${dateStr}</span>
+                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${f.outcome === 'cracked' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(f.outcome)}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold ${f.netProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">Net Profit/Loss: Rs. ${f.netProfit.toLocaleString()}</span>
+                <span class="text-[11px] text-orange-400 font-semibold underline">Open Full Page →</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+              <div>
+                <p class="font-bold text-white text-sm">${esc(f.lot.title || 'Item')}</p>
+                <p class="text-slate-400 mt-0.5">Seller: <strong class="text-slate-200">${esc(seller.full_name || 'N/A')}</strong> (${esc(seller.phone || '')}) • Base: <strong>Rs. ${f.base.toLocaleString()}</strong></p>
+                <p class="text-slate-400">Buyer: <strong class="text-slate-200">${esc(buyer.full_name || 'N/A')}</strong> (${esc(buyer.phone || '')}) — ${esc(buyer.zone || '')}</p>
+              </div>
+              <div class="flex items-center justify-end text-xs text-slate-300">
+                <span>Settled: <strong class="text-white">Rs. ${f.settled.toLocaleString()}</strong> • Delivery: Rs. ${f.deliv.toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLots(filteredLots) {
+      const box = document.getElementById('lots-list');
+      box.innerHTML = filteredLots.map(l => {
+        const seller = userMap[l.seller_id] || {};
+        const parsed = parseLotDetails(l.sizes_or_qty);
+        const finalP = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
+        const dateStr = l.created_at ? new Date(l.created_at).toLocaleDateString() : '';
+        const statusBadge = l.status === 'live'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : l.status === 'sold'
+          ? 'bg-amber-400/20 text-amber-300'
+          : l.status === 'lost'
+          ? 'bg-rose-500/20 text-rose-300'
+          : 'bg-sky-500/20 text-sky-300';
+
+        const statusLabel = l.status === 'pending_approval' ? 'Pending / Revision' : (l.status === 'sold' ? 'SOLD / DONE' : l.status);
+
+        return `
+          <div onclick="openFullDetail('${l.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 transition border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              ${parsed.mediaUrl ? `<img src="${esc(parsed.mediaUrl)}" alt="Pic" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />` : ''}
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${esc(statusLabel)}</span>
+                  <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
+                  <span class="text-[11px] text-slate-500">${dateStr}</span>
+                  ${parsed.mediaUrl ? `<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">Photo/Media Attached</span>` : ''}
+                </div>
+                <h3 class="font-bold text-white text-base">${esc(l.title)}</h3>
+                <p class="text-xs text-slate-400">Seller: <strong class="text-slate-200">${esc(seller.full_name || 'N/A')}</strong> (${esc(seller.phone || '')})</p>
+                <p class="text-xs text-slate-400">Net Worth: <strong class="text-white">Rs. ${Number(l.base_rate).toLocaleString()}</strong> → Buyer (${l.markup_pct}%): <strong class="text-orange-400">Rs. ${finalP.toLocaleString()}</strong></p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+              <button onclick="openFullDetail('${l.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3.5 py-2 rounded-xl text-xs">
+                Open Full Details →
+              </button>
+              ${l.status !== 'live' && l.status !== 'sold' ? `
+                <button onclick="quickApproveLot('${l.id}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+                  Approve &amp; Live
+                </button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi listing nahi hai.</div>`;
+    }
+
+    function openFullDetail(lotId, scrollTop = true) {
+      const lot = lotMap[lotId];
+      if (!lot) return;
+
+      activeDetailLotId = lotId;
+      const seller = userMap[lot.seller_id] || {};
+      const order = orderByLotMap[lot.id] || null;
+      const buyer = order ? (userMap[order.buyer_id] || {}) : null;
+      const parsed = parseLotDetails(lot.sizes_or_qty);
+
+      const nameParts = String(seller.full_name || '').split('—').map(s => s.trim());
+      const personName = nameParts[0] || 'N/A';
+      const shopName = nameParts[1] || nameParts[0] || 'N/A';
+      const metaParts = String(seller.zone || '').split('|').map(s => s.trim());
+
+      const baseRate = Number(lot.base_rate || 0);
+      const markupPct = Number(lot.markup_pct || 8);
+      const buyerRate = Math.round(baseRate * (1 + markupPct / 100));
+      const estProfit = buyerRate - baseRate;
+      const createdDate = lot.created_at ? new Date(lot.created_at).toLocaleString() : 'N/A';
+      const lotCode = `LTX-${String(lot.id).slice(0, 4).toUpperCase()}`;
+
+      document.getElementById('detail-top-badges').innerHTML = `
+        <span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">Lot #${lotCode}</span>
+        <span class="text-xs font-bold bg-orange-400/20 text-orange-300 px-3 py-1 rounded-lg">${lot.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
+        <span class="text-xs uppercase font-extrabold px-3 py-1 rounded-lg ${lot.status === 'live' ? 'bg-emerald-500/20 text-emerald-300' : lot.status === 'sold' ? 'bg-amber-400/20 text-amber-300' : lot.status === 'lost' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">${esc(lot.status === 'pending_approval' ? 'Pending / Revision' : (lot.status === 'sold' ? 'SOLD / DONE' : lot.status))}</span>
+      `;
+
+      let orderSectionHTML = '';
+      if (order) {
+        const f = getOrderFinancials(order);
+        const orderDate = order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A';
+        orderSectionHTML = `
+          <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-emerald-300">Buyer Booking, Bargaining &amp; Delivery Ledger</h3>
+                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Booked: ${orderDate}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] text-slate-400">Actual Net Profit / Loss</p>
+                <p class="text-lg font-black ${f.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Rs. ${f.netProfit.toLocaleString()}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <p class="text-slate-400 text-[11px]">Buyer Name / Shop</p>
+                <p class="font-bold text-white text-sm mt-0.5">${esc(buyer.full_name || 'N/A')}</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <p class="text-slate-400 text-[11px]">Buyer WhatsApp</p>
+                  <p class="font-bold text-white text-sm mt-0.5">${esc(buyer.phone || 'N/A')}</p>
+                </div>
+                ${buyer.phone ? `<a href="${formatWhatsAppLink(buyer.phone)}" target="_blank" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">WhatsApp</a>` : ''}
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <p class="text-slate-400 text-[11px]">Delivery City / Zone</p>
+                <p class="font-bold text-white text-sm mt-0.5">${esc(buyer.zone || 'N/A')}</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Settled Price (After Bargaining)</label>
+                <input type="number" id="det-settled" value="${f.settled}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Delivery / Rider Cost (PKR)</label>
+                <input type="number" id="det-deliv" value="${f.deliv}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Deal Outcome</label>
+                <select id="det-outcome" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                  <option value="cracked" ${f.outcome === 'cracked' ? 'selected' : ''}>Cracked (Won)</option>
+                  <option value="lost" ${f.outcome === 'lost' ? 'selected' : ''}>Lost / Cancelled</option>
+                </select>
+              </div>
+              <button onclick="saveDetailOrder('${order.id}', '${lot.id}')" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">
+                Save Order &amp; Profit
+              </button>
+              <div class="col-span-full">
+                <label class="block text-[11px] text-slate-400 mb-1">Bargaining / Delivery / Loss Notes</label>
+                <input type="text" id="det-notes" value="${esc(order.admin_notes || '')}" placeholder="Bargaining discount ya loss ki wajah likhein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const defaultImproveMsg = `Assalam-o-Alaikum ${personName}, Lotix se baat kar raha hoon aapki deal "${lot.title}" (#${lotCode}) ke hawale se.`;
+
+      document.getElementById('full-detail-content').innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="border-b border-slate-800 pb-3">
+            <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">${esc(lot.title)}</h2>
+            <p class="text-xs text-slate-400 mt-1">Submitted On: ${createdDate}</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-orange-300">Uploaded Stock Photo / Video</p>
+            ${renderMediaBlock(parsed.mediaUrl)}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Items / Lot Category</p>
+              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(parsed.lotCat || 'Standard')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Quantity</p>
+              <p class="font-bold text-white text-sm mt-0.5">${esc(parsed.quantity || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">1–2 Pc Publicity Status</p>
+              <p class="font-bold text-white text-sm mt-0.5">${parsed.brandPublicity ? 'Public: ' + esc(parsed.brandPublicity) : '100% Blind-Drop'}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
+            <span class="text-slate-500 block text-[10px] uppercase font-bold mb-1">Full Raw Listing String</span>
+            ${esc(lot.sizes_or_qty)}
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div>
+              <h3 class="text-base font-bold text-sky-300">Deal Improvement / Counter Offer (Without Rejecting)</h3>
+              <p class="text-xs text-slate-400">Deal ko reject karne ke bajay rate improve karein, hold/revision mein rakhein, ya seller ko WhatsApp counter bhejein</p>
+            </div>
+            ${seller.phone ? `<a id="wa-improve-btn" href="${formatWhatsAppLink(seller.phone, defaultImproveMsg)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold">Send Counter on WhatsApp →</a>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Improved Net Worth / Seller Rate (PKR)</label>
+              <input type="number" id="det-improved-base" value="${baseRate}" oninput="syncImproveLivePreview()" class="w-full bg-slate-950 border border-sky-500/40 rounded-xl px-3 py-2 text-sm text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Improvement / Revision Note</label>
+              <input type="text" id="det-improve-note" oninput="syncImproveWhatsApp('${lot.id}', '${esc(personName)}', '${esc(lot.title)}', '${lotCode}')" placeholder="e.g. Rate Rs. 1500 karein ya saaf photo bhejein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button onclick="saveDealImprovement('${lot.id}')" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">
+              Save Improvement (Keep Safe)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-orange-400/30 rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-bold text-orange-300">Pricing Breakdown &amp; Deal Status Control</h3>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-[11px] text-slate-400">Seller Original Worth</p>
+              <p class="text-base font-bold text-slate-300 mt-0.5">${parsed.origWorth ? 'Rs. ' + parsed.origWorth.toLocaleString() : 'Not Specified'}</p>
+              <p class="text-[11px] text-amber-300">${parsed.offPct !== null ? parsed.offPct + '% OFF Clearance' : ''}</p>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-[11px] text-slate-400">Seller Net Payout (Base)</p>
+              <p id="det-base-display" class="text-lg font-black text-white mt-0.5">Rs. ${baseRate.toLocaleString()}</p>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-[11px] text-slate-400">Buyer Listed Price</p>
+              <p id="det-buyer-rate" class="text-lg font-black text-orange-400 mt-0.5">Rs. ${buyerRate.toLocaleString()}</p>
+            </div>
+
+            <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3">
+              <p class="text-[11px] text-emerald-300">Lotix Markup Profit</p>
+              <p id="det-est-profit" class="text-lg font-black text-emerald-400 mt-0.5">Rs. ${estProfit.toLocaleString()}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-end justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Admin Markup % (5% – 12%)</label>
+                <input type="number" id="det-markup" value="${markupPct}" step="any" oninput="syncImproveLivePreview()" class="w-28 bg-slate-900 border border-orange-400/50 rounded-xl px-3 py-2 text-sm text-orange-300 font-bold" />
+              </div>
+              <button onclick="updateDetailLotStatus('${lot.id}', 'live')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs">
+                Approve &amp; Go Live
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="updateDetailLotStatus('${lot.id}', 'pending_approval')" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold px-3.5 py-2 rounded-xl text-xs">
+                Hold / Revision
+              </button>
+              <button onclick="confirmRejectLot('${lot.id}', '${esc(lot.title)}')" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-2 rounded-xl text-xs">
+                Reject / Mark Lost
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-white">Seller &amp; Sourcing Intelligence (Admin Only)</h3>
+            ${seller.phone ? `<a href="${formatWhatsAppLink(seller.phone)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3.5 py-1.5 rounded-xl text-xs font-bold">Chat on WhatsApp (${esc(seller.phone)})</a>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Contact Person Name</p>
+              <p class="font-bold text-white text-sm mt-0.5">${esc(personName)}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Shop / Brand Name</p>
+              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(shopName)}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">WhatsApp Number</p>
+              <p class="font-bold text-white text-sm mt-0.5">${esc(seller.phone || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Seller Type</p>
+              <p class="font-bold text-white mt-0.5">${esc(metaParts[0] || seller.role || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Market / Area / City</p>
+              <p class="font-bold text-white mt-0.5">${esc(metaParts[1] || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Stock Source / Origin</p>
+              <p class="font-bold text-white mt-0.5">${esc(parsed.source || metaParts[2] || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Pickup / Dispatch Mode</p>
+              <p class="font-bold text-white mt-0.5">${esc(parsed.dispatch || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Payment Mode</p>
+              <p class="font-bold text-white mt-0.5">${esc(parsed.payment || metaParts[3] || 'N/A')}</p>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <p class="text-slate-400 text-[11px]">Business / NTN Status</p>
+              <p class="font-bold text-white mt-0.5">${esc(parsed.tax || 'N/A')}</p>
+            </div>
+          </div>
+        </div>
+
+        ${orderSectionHTML}
+      `;
+
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('full-detail-page').classList.remove('hidden');
+      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeFullDetail() {
+      activeDetailLotId = null;
+      document.getElementById('full-detail-page').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+    }
+
+    function syncImproveLivePreview() {
+      const impBase = Number(document.getElementById('det-improved-base')?.value);
+      const lot = lotMap[activeDetailLotId] || {};
+      const baseRate = (!isNaN(impBase) && impBase > 0) ? impBase : Number(lot.base_rate || 0);
+      const mk = Number(document.getElementById('det-markup')?.value) || 0;
+      const buyerR = Math.round(baseRate * (1 + mk / 100));
+      const profit = buyerR - baseRate;
+
+      const baseDisp = document.getElementById('det-base-display');
+      if (baseDisp) baseDisp.textContent = `Rs. ${baseRate.toLocaleString()}`;
+      document.getElementById('det-buyer-rate').textContent = `Rs. ${buyerR.toLocaleString()}`;
+      document.getElementById('det-est-profit').textContent = `Rs. ${profit.toLocaleString()}`;
+    }
+
+    function syncImproveWhatsApp(lotId, personName, title, lotCode) {
+      const lot = lotMap[lotId];
+      if (!lot) return;
+      const seller = userMap[lot.seller_id] || {};
+      if (!seller.phone) return;
+      const note = document.getElementById('det-improve-note')?.value.trim() || '';
+      const rate = document.getElementById('det-improved-base')?.value || lot.base_rate;
+      const msg = `Assalam-o-Alaikum ${personName}, Lotix se "${title}" (#${lotCode}) deal improve karne ke liye rabta kiya hai. Target Rate: Rs. ${rate}. ${note}`;
+      const btn = document.getElementById('wa-improve-btn');
+      if (btn) btn.href = formatWhatsAppLink(seller.phone, msg);
+    }
+
+    async function saveDealImprovement(lotId) {
+      const lot = lotMap[lotId];
+      if (!lot) return;
+      const newBase = Number(document.getElementById('det-improved-base')?.value) || Number(lot.base_rate);
+      const newMk = Number(document.getElementById('det-markup')?.value) ?? Number(lot.markup_pct || 8);
+      const impNote = document.getElementById('det-improve-note')?.value.trim() || '';
+
+      const updatedSpecs = impNote
+        ? `${lot.sizes_or_qty} • ImproveNote: ${impNote}`
+        : lot.sizes_or_qty;
+
+      const { error } = await sb.from('lots').update({
+        base_rate: newBase,
+        markup_pct: newMk,
+        sizes_or_qty: updatedSpecs,
+        status: 'pending_approval'
+      }).eq('id', lotId);
+
+      if (error) return alert("Save Error: " + error.message);
+      alert("Deal improvement save ho gayi aur deal safe (Pending / Revision) mein rakhi gayi hai—reject nahi hui!");
+      await loadAllData();
+    }
+
+    function confirmRejectLot(lotId, title) {
+      const ok = confirm(`Kya aap waqai "${title}" ko REJECT / LOST mark karna chahte hain?\n\nAgar deal improve karni hai to Cancel daba kar upar "Save Improvement (Keep Safe)" use karein.`);
+      if (!ok) return;
+      updateDetailLotStatus(lotId, 'lost');
+    }
+
+    async function updateDetailLotStatus(lotId, newStatus) {
+      const mk = Number(document.getElementById('det-markup')?.value) || 8;
+      const { error } = await sb.from('lots').update({ status: newStatus, markup_pct: mk }).eq('id', lotId);
+      if (error) return alert("Update Error: " + error.message);
+      alert(`Status update ho kar "${newStatus}" ho gaya!`);
+      await loadAllData();
+    }
+
+    async function quickApproveLot(lotId) {
+      const { error } = await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
+      if (error) return alert("Error: " + error.message);
+      await loadAllData();
+    }
+
+    async function saveDetailOrder(orderId, lotId) {
+      const settled = Number(document.getElementById('det-settled').value);
+      const deliv = Number(document.getElementById('det-deliv').value) || 0;
+      const outcome = document.getElementById('det-outcome').value;
+      const note = document.getElementById('det-notes').value.trim();
+
+      const { error } = await sb.from('orders').update({
+        negotiated_price: settled,
+        delivery_cost: deliv,
+        deal_outcome: outcome,
+        admin_notes: note
+      }).eq('id', orderId);
+
+      if (error) return alert("Order Update Error: " + error.message);
+
+      if (outcome === 'lost' && lotId) {
+        await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
+      }
+
+      alert("Order, Bargaining aur Net Profit record save ho gaya!");
+      await loadAllData();
+    }
+
+    function getMonthlySummaryRows() {
+      const months = {};
+      allOrders.forEach(o => {
+        const d = o.created_at ? new Date(o.created_at) : new Date();
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        if (!months[key]) months[key] = { cracked: 0, lost: 0, gmv: 0, bargain: 0, deliv: 0, profit: 0 };
+        const f = getOrderFinancials(o);
+        if (f.outcome === 'cracked') {
+          months[key].cracked++;
+          months[key].gmv += f.settled;
+          months[key].bargain += f.bargainDiff;
+          months[key].deliv += f.deliv;
+          months[key].profit += f.netProfit;
+        } else {
+          months[key].lost++;
+          months[key].deliv += f.deliv;
+          months[key].profit += f.netProfit;
+        }
+      });
+      return months;
+    }
+
+    function renderMonthlyTable() {
+      const months = getMonthlySummaryRows();
+      const rows = Object.keys(months).sort().reverse().map(m => {
+        const x = months[m];
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-white">${m}</td>
+            <td class="py-2.5 px-3 text-amber-300 font-semibold">${x.cracked}</td>
+            <td class="py-2.5 px-3 text-rose-400 font-semibold">${x.lost}</td>
+            <td class="py-2.5 px-3">Rs. ${x.gmv.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-orange-300">Rs. ${x.bargain.toLocaleString()}</td>
+            <td class="py-2.5 px-3">Rs. ${x.deliv.toLocaleString()}</td>
+            <td class="py-2.5 px-3 font-black ${x.profit >= 0 ? 'text-orange-400' : 'text-rose-400'}">Rs. ${x.profit.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthly-tbody').innerHTML = rows || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Abhi monthly data nahi hai.</td></tr>`;
+    }
+
+    // AUTO-FIT COLUMN WIDTHS & AUTO-FILTER FOR EXCEL
+    function buildStyledSheet(headers, rows) {
+      const aoa = [headers, ...rows];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      if (rows.length > 0 && headers.length > 0) {
+        const endCol = XLSX.utils.encode_col(headers.length - 1);
+        ws['!autofilter'] = { ref: `A1:${endCol}${rows.length + 1}` };
+      }
+      ws['!cols'] = headers.map((h, colIdx) => {
+        let maxLen = String(h || '').length;
+        rows.forEach(r => {
+          const valLen = String(r[colIdx] ?? '').length;
+          if (valLen > maxLen) maxLen = valLen;
+        });
+        return { wch: Math.min(Math.max(maxLen + 4, 14), 52) };
+      });
+      return ws;
+    }
+
+    function exportMasterExcel() {
+      const wb = XLSX.utils.book_new();
+
+      const orderHeaders = ['Date', 'Slip Code', 'Outcome', 'Mode', 'Category', 'Item', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Buyer Name', 'Buyer Phone', 'Zone', 'Seller Base Rate', 'Listed Price', 'Settled Price', 'Bargaining Cut', 'Delivery Cost', 'Net Profit/Loss', 'Notes'];
+      const orderRows = allOrders.map(o => {
+        const f = getOrderFinancials(o);
+        const buyer = userMap[o.buyer_id] || {};
+        const seller = userMap[f.lot.seller_id] || {};
+        return [
+          o.created_at ? new Date(o.created_at).toLocaleDateString() : '',
+          o.blind_slip_code,
+          f.outcome,
+          f.lot.mode || '',
+          f.lot.category || '',
+          f.lot.title || '',
+          f.lot.sizes_or_qty || '',
+          seller.full_name || '',
+          seller.phone || '',
+          buyer.full_name || '',
+          buyer.phone || '',
+          buyer.zone || '',
+          f.base,
+          f.listed,
+          f.settled,
+          f.bargainDiff,
+          f.deliv,
+          f.netProfit,
+          o.admin_notes || ''
+        ];
+      });
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(orderHeaders, orderRows), "Profit_&_Orders");
+
+      const lotHeaders = ['Created Date', 'Lot Code', 'Mode', 'Category', 'Title', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Seller Meta', 'Base Rate', 'Markup %', 'Buyer Rate', 'Status'];
+      const lotRows = allLots.map(l => {
+        const seller = userMap[l.seller_id] || {};
+        const buyerRate = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
+        return [
+          l.created_at ? new Date(l.created_at).toLocaleDateString() : '',
+          `LTX-${String(l.id).slice(0,4).toUpperCase()}`,
+          l.mode,
+          l.category,
+          l.title,
+          l.sizes_or_qty,
+          seller.full_name || '',
+          seller.phone || '',
+          seller.zone || '',
+          Number(l.base_rate),
+          Number(l.markup_pct),
+          buyerRate,
+          l.status
+        ];
+      });
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(lotHeaders, lotRows), "Stock_&_Lots");
+
+      const months = getMonthlySummaryRows();
+      const monthHeaders = ['Month', 'Cracked Deals', 'Lost Deals', 'GMV (PKR)', 'Bargaining Discount (PKR)', 'Delivery Cost (PKR)', 'Net Profit (PKR)'];
+      const monthRows = Object.keys(months).sort().reverse().map(m => {
+        const x = months[m];
+        return [m, x.cracked, x.lost, x.gmv, x.bargain, x.deliv, x.profit];
+      });
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(monthHeaders, monthRows), "Monthly_VC_Summary");
+
+      const userHeaders = ['Joined Date', 'Role', 'Person & Shop Name', 'Phone', 'Area / City & Email'];
+      const userRows = allUsers.map(u => [
+        u.created_at ? new Date(u.created_at).toLocaleDateString() : '',
+        u.role,
+        u.full_name,
+        u.phone,
+        u.zone || ''
+      ]);
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(userHeaders, userRows), "Users_Directory");
+
+      XLSX.writeFile(wb, `Lotix_Master_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+  </script>
+</body>
+</html>
