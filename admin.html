@@ -7,6 +7,62 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    /* Eye-Friendly Warm Charcoal & Soft Terracotta Override for Admin */
+    body.bg-slate-950,
+    .bg-slate-950 {
+      background-color: #14171c !important;
+    }
+    .bg-slate-900 {
+      background-color: #1c2026 !important;
+    }
+    .bg-slate-900\/80,
+    .bg-slate-900\/90 {
+      background-color: rgba(28, 32, 38, 0.9) !important;
+    }
+    .bg-slate-950\/60,
+    .bg-slate-950\/70,
+    .bg-slate-950\/90 {
+      background-color: rgba(20, 23, 28, 0.78) !important;
+    }
+    .bg-slate-800 {
+      background-color: #262b33 !important;
+    }
+    .border-slate-800,
+    .border-slate-700 {
+      border-color: #2f3540 !important;
+    }
+
+    /* Soft Muted Orange / Terracotta Accents (No Glare) */
+    .bg-orange-500,
+    .bg-orange-400 {
+      background-color: #d97736 !important;
+      color: #ffffff !important;
+    }
+    .hover\:bg-orange-400:hover,
+    .hover\:bg-orange-300:hover {
+      background-color: #c66829 !important;
+    }
+    .text-orange-400 {
+      color: #ea9a63 !important;
+    }
+    .text-orange-300 {
+      color: #f1b388 !important;
+    }
+    .bg-orange-500\/15,
+    .bg-orange-500\/20,
+    .bg-orange-400\/10,
+    .bg-orange-400\/15 {
+      background-color: rgba(217, 119, 54, 0.14) !important;
+    }
+    .border-orange-500,
+    .border-orange-500\/30,
+    .border-orange-500\/40,
+    .border-orange-400\/30,
+    .border-orange-400\/50 {
+      border-color: rgba(217, 119, 54, 0.35) !important;
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
@@ -35,7 +91,7 @@
         <div class="w-9 h-9 rounded-xl bg-orange-400 flex items-center justify-center font-black text-slate-950 text-lg">L</div>
         <div>
           <h1 class="font-bold text-base text-white leading-none">LOTIX FOUNDER OS</h1>
-          <p class="text-[11px] text-orange-300">Full Deal Inspector • Registered Users • VC Metrics</p>
+          <p class="text-[11px] text-orange-300">Full Deal Inspector • Q&amp;A • Date &amp; Time • VC Metrics</p>
         </div>
       </div>
 
@@ -84,10 +140,10 @@
         <select id="flt-cat" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
           <option value="ALL">All Categories</option>
           <option value="Footwear / Shoes">Footwear / Shoes</option>
-          <option value="Cosmetics & Beauty">Cosmetics & Beauty</option>
-          <option value="Garments & Fashion">Garments & Fashion</option>
-          <option value="Bags & Accessories">Bags & Accessories</option>
-          <option value="Electronics & Gadgets">Electronics & Gadgets</option>
+          <option value="Cosmetics & Beauty">Cosmetics &amp; Beauty</option>
+          <option value="Garments & Fashion">Garments &amp; Fashion</option>
+          <option value="Bags & Accessories">Bags &amp; Accessories</option>
+          <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
           <option value="General / Other Stock">General / Other Stock</option>
         </select>
 
@@ -210,6 +266,34 @@
         .replace(/"/g, '&quot;');
     }
 
+    function formatDateTime(isoOrDate) {
+      if (!isoOrDate) return 'N/A';
+      const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+      if (isNaN(d.getTime())) return String(isoOrDate);
+      const dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      return `${dateStr} • ${timeStr}`;
+    }
+
+    function extractQAEntries(rawStr) {
+      const str = String(rawStr || '');
+      const list = [];
+      const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g;
+      let m;
+      while ((m = regex.exec(str)) !== null) {
+        const meta = m[1].trim();
+        const body = m[2].trim();
+        const ansParts = body.split(/\s*\|\|\s*Ans:\s*/i);
+        list.push({
+          rawMatch: m[0],
+          meta,
+          question: ansParts[0]?.trim() || '',
+          answer: ansParts[1]?.trim() || ''
+        });
+      }
+      return list;
+    }
+
     function formatWhatsAppLink(phone, customText = '') {
       const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '#';
@@ -220,7 +304,8 @@
 
     function parseLotDetails(rawStr) {
       const raw = String(rawStr || '');
-      const segments = raw.split('•').map(s => s.trim()).filter(Boolean);
+      const cleanRaw = raw.replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '');
+      const segments = cleanRaw.split('•').map(s => s.trim()).filter(Boolean);
       const parsed = {
         lotCat: '',
         quantity: '',
@@ -412,7 +497,7 @@
       }
 
       box.innerHTML = filtered.map(u => {
-        const joined = u.created_at ? new Date(u.created_at).toLocaleDateString() : 'N/A';
+        const joined = formatDateTime(u.created_at);
         const isBuyer = u.role === 'buyer';
         const welcomeMsg = `Assalam-o-Alaikum ${u.full_name}, Lotix team se rabta kiya hai.`;
         return `
@@ -420,7 +505,7 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${isBuyer ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-400/20 text-orange-300'}">${esc(u.role || 'member')}</span>
-                <span class="text-[11px] text-slate-500">Joined: ${joined}</span>
+                <span class="text-[11px] text-slate-500">Joined: ${esc(joined)}</span>
               </div>
               <p class="font-bold text-white text-sm">${esc(u.full_name || 'N/A')}</p>
               <p class="text-xs text-slate-300 font-semibold">${esc(u.phone || 'N/A')}</p>
@@ -522,14 +607,17 @@
         const f = getOrderFinancials(o);
         const buyer = userMap[o.buyer_id] || {};
         const seller = userMap[f.lot.seller_id] || {};
-        const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString() : '';
+        const sellTimeStr = formatDateTime(o.created_at);
+        const doneMatch = String(o.admin_notes || '').match(/Done Deal Time:\s*([^•\n]+)/i);
+        const doneTimeStr = doneMatch ? doneMatch[1].trim() : ((o.delivery_status === 'dispatched' || o.delivery_status === 'delivered') ? 'Completed' : 'Pending');
 
         return `
           <div onclick="openFullDetail('${o.lot_id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 transition border ${f.outcome === 'lost' ? 'border-rose-500/40' : 'border-emerald-500/30'} rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-black text-orange-400">${esc(o.blind_slip_code)}</span>
-                <span class="text-[11px] text-slate-400">${dateStr}</span>
+                <span class="text-[11px] text-slate-400">Sell Time: <strong class="text-slate-200">${esc(sellTimeStr)}</strong></span>
+                <span class="text-[11px] text-emerald-300">Done Time: <strong>${esc(doneTimeStr)}</strong></span>
                 <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${f.outcome === 'cracked' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${esc(f.outcome)}</span>
               </div>
               <div class="flex items-center gap-3">
@@ -558,8 +646,9 @@
       box.innerHTML = filteredLots.map(l => {
         const seller = userMap[l.seller_id] || {};
         const parsed = parseLotDetails(l.sizes_or_qty);
+        const qaItems = extractQAEntries(l.sizes_or_qty);
         const finalP = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
-        const dateStr = l.created_at ? new Date(l.created_at).toLocaleDateString() : '';
+        const uploadTimeStr = formatDateTime(l.created_at);
         const statusBadge = l.status === 'live'
           ? 'bg-emerald-500/20 text-emerald-300'
           : l.status === 'sold'
@@ -578,8 +667,9 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${esc(statusLabel)}</span>
                   <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
-                  <span class="text-[11px] text-slate-500">${dateStr}</span>
+                  <span class="text-[11px] text-slate-400">Uploaded: <strong class="text-slate-200">${esc(uploadTimeStr)}</strong></span>
                   ${parsed.mediaUrl ? `<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">Photo/Media Attached</span>` : ''}
+                  ${qaItems.length ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">${qaItems.length} Q&amp;A</span>` : ''}
                 </div>
                 <h3 class="font-bold text-white text-base">${esc(l.title)}</h3>
                 <p class="text-xs text-slate-400">Seller: <strong class="text-slate-200">${esc(seller.full_name || 'N/A')}</strong> (${esc(seller.phone || '')})</p>
@@ -610,6 +700,7 @@
       const order = orderByLotMap[lot.id] || null;
       const buyer = order ? (userMap[order.buyer_id] || {}) : null;
       const parsed = parseLotDetails(lot.sizes_or_qty);
+      const qaItems = extractQAEntries(lot.sizes_or_qty);
 
       const nameParts = String(seller.full_name || '').split('—').map(s => s.trim());
       const personName = nameParts[0] || 'N/A';
@@ -620,7 +711,7 @@
       const markupPct = Number(lot.markup_pct || 8);
       const buyerRate = Math.round(baseRate * (1 + markupPct / 100));
       const estProfit = buyerRate - baseRate;
-      const createdDate = lot.created_at ? new Date(lot.created_at).toLocaleString() : 'N/A';
+      const createdDate = formatDateTime(lot.created_at);
       const lotCode = `LTX-${String(lot.id).slice(0, 4).toUpperCase()}`;
 
       document.getElementById('detail-top-badges').innerHTML = `
@@ -632,13 +723,15 @@
       let orderSectionHTML = '';
       if (order) {
         const f = getOrderFinancials(order);
-        const orderDate = order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A';
+        const orderDate = formatDateTime(order.created_at);
+        const doneMatch = String(order.admin_notes || '').match(/Done Deal Time:\s*([^•\n]+)/i);
+        const doneTimeDisplay = doneMatch ? doneMatch[1].trim() : ((order.delivery_status === 'dispatched' || order.delivery_status === 'delivered') ? 'Handed Over' : 'Pending');
         orderSectionHTML = `
           <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
                 <h3 class="text-base font-bold text-emerald-300">Buyer Booking, Bargaining &amp; Delivery Ledger</h3>
-                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Booked: ${orderDate}</p>
+                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Sell / Booked: <strong class="text-slate-200">${orderDate}</strong> • Done Deal: <strong class="text-emerald-300">${esc(doneTimeDisplay)}</strong></p>
               </div>
               <div class="text-right">
                 <p class="text-[11px] text-slate-400">Actual Net Profit / Loss</p>
@@ -692,6 +785,28 @@
         `;
       }
 
+      const qaSectionHTML = qaItems.length
+        ? `
+          <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-emerald-300">Buyer ↔ Seller Q&amp;A Thread (${qaItems.length})</h3>
+              <span class="text-[11px] text-slate-400">In-App Inquiries</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${qaItems.map(q => `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                  <p class="text-[10px] text-slate-400">${esc(q.meta)}</p>
+                  <p class="text-orange-300 font-semibold">Q: ${esc(q.question)}</p>
+                  ${q.answer
+                    ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(q.answer)}</span></p>`
+                    : `<p class="text-[11px] text-slate-500 italic">Seller reply pending</p>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
       const defaultImproveMsg = `Assalam-o-Alaikum ${personName}, Lotix se baat kar raha hoon aapki deal "${lot.title}" (#${lotCode}) ke hawale se.`;
 
       document.getElementById('full-detail-content').innerHTML = `
@@ -699,7 +814,7 @@
           <div class="border-b border-slate-800 pb-3">
             <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}</span>
             <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">${esc(lot.title)}</h2>
-            <p class="text-xs text-slate-400 mt-1">Submitted On: ${createdDate}</p>
+            <p class="text-xs text-slate-400 mt-1">Uploaded On: <strong class="text-slate-200">${createdDate}</strong></p>
           </div>
 
           <div class="space-y-1.5">
@@ -727,6 +842,8 @@
             ${esc(lot.sizes_or_qty)}
           </div>
         </div>
+
+        ${qaSectionHTML}
 
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -994,7 +1111,6 @@
       document.getElementById('monthly-tbody').innerHTML = rows || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Abhi monthly data nahi hai.</td></tr>`;
     }
 
-    // AUTO-FIT COLUMN WIDTHS & AUTO-FILTER FOR EXCEL
     function buildStyledSheet(headers, rows) {
       const aoa = [headers, ...rows];
       const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -1016,13 +1132,13 @@
     function exportMasterExcel() {
       const wb = XLSX.utils.book_new();
 
-      const orderHeaders = ['Date', 'Slip Code', 'Outcome', 'Mode', 'Category', 'Item', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Buyer Name', 'Buyer Phone', 'Zone', 'Seller Base Rate', 'Listed Price', 'Settled Price', 'Bargaining Cut', 'Delivery Cost', 'Net Profit/Loss', 'Notes'];
+      const orderHeaders = ['Sell Date & Time', 'Slip Code', 'Outcome', 'Mode', 'Category', 'Item', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Buyer Name', 'Buyer Phone', 'Zone', 'Seller Base Rate', 'Listed Price', 'Settled Price', 'Bargaining Cut', 'Delivery Cost', 'Net Profit/Loss', 'Notes'];
       const orderRows = allOrders.map(o => {
         const f = getOrderFinancials(o);
         const buyer = userMap[o.buyer_id] || {};
         const seller = userMap[f.lot.seller_id] || {};
         return [
-          o.created_at ? new Date(o.created_at).toLocaleDateString() : '',
+          formatDateTime(o.created_at),
           o.blind_slip_code,
           f.outcome,
           f.lot.mode || '',
@@ -1045,12 +1161,12 @@
       });
       XLSX.utils.book_append_sheet(wb, buildStyledSheet(orderHeaders, orderRows), "Profit_&_Orders");
 
-      const lotHeaders = ['Created Date', 'Lot Code', 'Mode', 'Category', 'Title', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Seller Meta', 'Base Rate', 'Markup %', 'Buyer Rate', 'Status'];
+      const lotHeaders = ['Upload Date & Time', 'Lot Code', 'Mode', 'Category', 'Title', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Seller Meta', 'Base Rate', 'Markup %', 'Buyer Rate', 'Status'];
       const lotRows = allLots.map(l => {
         const seller = userMap[l.seller_id] || {};
         const buyerRate = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
         return [
-          l.created_at ? new Date(l.created_at).toLocaleDateString() : '',
+          formatDateTime(l.created_at),
           `LTX-${String(l.id).slice(0,4).toUpperCase()}`,
           l.mode,
           l.category,
@@ -1075,9 +1191,9 @@
       });
       XLSX.utils.book_append_sheet(wb, buildStyledSheet(monthHeaders, monthRows), "Monthly_VC_Summary");
 
-      const userHeaders = ['Joined Date', 'Role', 'Person & Shop Name', 'Phone', 'Area / City & Email'];
+      const userHeaders = ['Joined Date & Time', 'Role', 'Person & Shop Name', 'Phone', 'Area / City & Email'];
       const userRows = allUsers.map(u => [
-        u.created_at ? new Date(u.created_at).toLocaleDateString() : '',
+        formatDateTime(u.created_at),
         u.role,
         u.full_name,
         u.phone,
