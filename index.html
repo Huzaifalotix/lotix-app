@@ -173,27 +173,32 @@
       }
     ];
 
-    // INTERACTIVE FAQ ITEMS
+    // INTERACTIVE FAQ ITEMS WITH TOPICS
     const FAQ_ITEMS = [
       {
+        topic: "buying",
         q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?",
         a: "Bulk Lots wholesalers, shopkeepers, aur resellers ke liye poora lot/carton ya running bundle hota hai, jabke Single / 1–2 Pcs mein aap bina bulk liye kam pieces bhi book kar sakte hain."
       },
       {
+        topic: "buying",
         q: "Seller se kisi item ke baare mein sawal kaise poochhein?",
         a: "Kisi bhi item card par click karein, neeche 'Ask Seller / Q&A' box mein apna sawal likh kar bhej dein—seller apne dashboard se jawab dega aur aapka phone number hidden rahega."
       },
       {
+        topic: "seller",
+        q: "Apna stock list karne ke baad status aur Excel report kaise dekhun?",
+        a: "3-line menu se 'Sell Stock' kholein, apna stock submit karein, aur neeche 'Apna Stock Status & Ledger' mein apna WhatsApp number daal kar 'Check Status' ya 'Download Excel (.xlsx)' dabayein."
+      },
+      {
+        topic: "loyalty",
         q: "Loyalty Card kaise kaam karta hai aur 75% OFF reward kab milta hai?",
         a: "Jab aap koi deal book ya cart checkout karte hain to aapke Loyalty Card mein 1 stamp add ho jata hai. 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai."
       },
       {
+        topic: "loyalty",
         q: "Meri contact details (phone / exact location) kitni mehfooz hain?",
         a: "Bulk lot deals mein blind-drop protection rehti hai aur 1–2 pc mein bhi agar aap shop publicity on rakhein tab bhi aapka zaati number aur exact address public nahi hota."
-      },
-      {
-        q: "Apna stock list karne ke baad status aur Excel report kaise dekhun?",
-        a: "3-line menu se 'Sell Stock' kholein, apna stock submit karein, aur neeche 'Apna Stock Status & Ledger' mein apna WhatsApp number daal kar 'Check Status' ya 'Download Excel (.xlsx)' dabayein."
       }
     ];
   </script>
@@ -347,10 +352,6 @@
             <button type="button" onclick="toggleHeaderSearch(false)" class="text-[11px] text-slate-400 hover:text-white px-1 font-bold">✕</button>
           </div>
 
-          <button type="button" onclick="switchAppView('account')" id="header-round-account-btn" title="Account" class="shrink-0 w-9 h-9 rounded-full bg-slate-800 hover:bg-orange-500 border border-slate-700 hover:border-orange-400 text-orange-300 hover:text-white font-black text-xs flex items-center justify-center transition">
-            A
-          </button>
-
           <button type="button" onclick="openCartDrawer()" class="shrink-0 relative bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
             <span>Cart</span>
             <span id="cart-badge" class="bg-orange-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
@@ -361,18 +362,18 @@
           </button>
         </div>
 
-        <!-- 3-LINE MENU DROPDOWN (SELLER PAGE, ACCOUNT & MORE) -->
+        <!-- 3-LINE MENU DROPDOWN (ACCOUNT, SELLER PAGE & MORE) -->
         <div id="three-line-menu" class="hidden absolute right-4 top-16 w-56 bg-slate-900 border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
           <button type="button" onclick="selectMenuView('deals')" id="menu-item-deals" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between">
             <span>Marketplace (Lots / 1–2 Pc)</span>
             <span>›</span>
           </button>
-          <button type="button" onclick="selectMenuView('sell')" id="menu-item-sell" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
-            <span>Sell Stock &amp; Q&amp;A</span>
-            <span>›</span>
-          </button>
           <button type="button" onclick="selectMenuView('account')" id="menu-item-account" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
             <span>Account &amp; Loyalty</span>
+            <span>›</span>
+          </button>
+          <button type="button" onclick="selectMenuView('sell')" id="menu-item-sell" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
+            <span>Sell Stock &amp; Q&amp;A</span>
             <span>›</span>
           </button>
           <div class="border-t border-slate-800 my-1"></div>
@@ -430,10 +431,7 @@
             <h2 class="text-lg font-bold text-white">Bulk Lots &amp; 1–2 Pc Stock</h2>
             <p class="text-xs text-slate-400">Card par click karein details, upload time, ya seller se sawal poochhne ke liye</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="exportDealsCSV()" class="text-xs bg-orange-500/15 border border-orange-500/30 text-orange-300 hover:bg-orange-500/25 px-3 py-1.5 rounded-lg font-semibold">Export List</button>
-            <button type="button" onclick="loadDeals()" id="refresh-btn" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg font-semibold">Refresh</button>
-          </div>
+          <button type="button" onclick="loadDeals()" id="refresh-btn" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg font-semibold">Refresh</button>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
@@ -451,21 +449,21 @@
             </button>
           </div>
 
-          <div class="pt-1 space-y-2.5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p class="text-xs font-semibold text-slate-300">Step 2: Category &amp; Search</p>
-              <input type="text" id="search-input" oninput="renderDeals()" placeholder="Search item, shade, size, colour..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64" />
+          <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-xs font-semibold text-slate-300">Step 2: Category</p>
+              <select id="cat-filter-select" onchange="setCat(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white">
+                <option value="ALL">All Categories</option>
+                <option value="Footwear / Shoes">Footwear / Shoes</option>
+                <option value="Cosmetics & Beauty">Cosmetics &amp; Beauty</option>
+                <option value="Garments & Fashion">Garments &amp; Fashion</option>
+                <option value="Bags & Accessories">Bags &amp; Accessories</option>
+                <option value="Electronics & Gadgets">Electronics</option>
+                <option value="General / Other Stock">General / Other</option>
+              </select>
             </div>
 
-            <div class="flex flex-wrap gap-2" id="cat-pills">
-              <button type="button" onclick="setCat('ALL')" data-cat="ALL" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-950">All Categories</button>
-              <button type="button" onclick="setCat('Footwear / Shoes')" data-cat="Footwear / Shoes" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Footwear / Shoes</button>
-              <button type="button" onclick="setCat('Cosmetics & Beauty')" data-cat="Cosmetics & Beauty" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Cosmetics &amp; Beauty</button>
-              <button type="button" onclick="setCat('Garments & Fashion')" data-cat="Garments & Fashion" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Garments &amp; Fashion</button>
-              <button type="button" onclick="setCat('Bags & Accessories')" data-cat="Bags & Accessories" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Bags &amp; Accessories</button>
-              <button type="button" onclick="setCat('Electronics & Gadgets')" data-cat="Electronics & Gadgets" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Electronics</button>
-              <button type="button" onclick="setCat('General / Other Stock')" data-cat="General / Other Stock" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">General / Other</button>
-            </div>
+            <input type="text" id="search-input" oninput="renderDeals()" placeholder="Search item, shade, size, colour..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64" />
           </div>
         </div>
 
@@ -475,10 +473,19 @@
           </div>
         </div>
 
-        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div>
-            <h2 class="text-base font-bold text-white">Frequently Asked Questions (FAQ)</h2>
-            <p class="text-xs text-slate-400">Kisi bhi sawaal par click karein to uska jawab khud-ba-khud khul jayega</p>
+        <!-- FAQ WITH TOPIC DROPDOWN FILTER -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Frequently Asked Questions (FAQ)</h2>
+              <p class="text-xs text-slate-400">Topic chunein aur kisi bhi sawaal par click kar ke jawab dekhein</p>
+            </div>
+            <select id="faq-topic-select" onchange="setFAQTopic(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white">
+              <option value="ALL">All FAQ Topics</option>
+              <option value="buying">Buying &amp; Q&amp;A</option>
+              <option value="seller">Seller &amp; Stock</option>
+              <option value="loyalty">Loyalty &amp; Safety</option>
+            </select>
           </div>
           <div id="faq-accordion-list" class="space-y-2.5"></div>
         </section>
@@ -1005,6 +1012,7 @@
     let loyaltyStamps = 0;
     let activeAdIdx = 0;
     let issuedLoginCode = "";
+    let selectedFAQTopic = "ALL";
 
     function esc(str) {
       return String(str ?? '')
@@ -1014,7 +1022,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ==================== EXACT DATE & TIME FORMATTER ====================
     function formatDateTime(isoOrDate) {
       if (!isoOrDate) return '—';
       const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
@@ -1040,7 +1047,6 @@
       return "PIN_" + (h >>> 0).toString(16);
     }
 
-    // ==================== IN-APP Q&A PARSER & HELPER ====================
     function parseQAEntries(rawText) {
       const str = String(rawText || '');
       const entries = [];
@@ -1060,7 +1066,6 @@
       return entries;
     }
 
-    // ==================== 3-LINE MENU ====================
     function toggleThreeLineMenu() {
       const menu = document.getElementById('three-line-menu');
       if (menu) menu.classList.toggle('hidden');
@@ -1085,7 +1090,6 @@
       }
     });
 
-    // ==================== LEGAL / PRIVACY MODAL ====================
     function openLegalModal() {
       document.getElementById('legal-modal').classList.remove('hidden');
     }
@@ -1100,7 +1104,6 @@
       closeLegalModal();
     }
 
-    // ==================== LOYALTY CARD SYSTEM ====================
     function loadLoyaltyStamps() {
       try {
         loyaltyStamps = Number(localStorage.getItem(LOYALTY_KEY)) || 0;
@@ -1199,17 +1202,27 @@
       }
     }
 
-    // ==================== FAQ ACCORDION ====================
+    function setFAQTopic(topic) {
+      selectedFAQTopic = topic;
+      const sel = document.getElementById('faq-topic-select');
+      if (sel && sel.value !== topic) sel.value = topic;
+      renderFAQAccordion();
+    }
+
     function renderFAQAccordion() {
       const box = document.getElementById('faq-accordion-list');
       if (!box) return;
-      box.innerHTML = FAQ_ITEMS.map((item, idx) => `
+      const items = FAQ_ITEMS
+        .map((item, origIdx) => ({ ...item, origIdx }))
+        .filter(item => selectedFAQTopic === 'ALL' || item.topic === selectedFAQTopic);
+
+      box.innerHTML = items.map(item => `
         <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
-          <button type="button" onclick="toggleFAQ(${idx})" class="w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-slate-900/60 transition">
+          <button type="button" onclick="toggleFAQ(${item.origIdx})" class="w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-slate-900/60 transition">
             <span class="text-xs sm:text-sm font-bold text-white">${esc(item.q)}</span>
-            <span id="faq-icon-${idx}" class="text-orange-400 font-black text-base shrink-0">+</span>
+            <span id="faq-icon-${item.origIdx}" class="text-orange-400 font-black text-base shrink-0">+</span>
           </button>
-          <div id="faq-ans-${idx}" class="hidden px-4 pb-3.5 text-xs text-slate-300 leading-relaxed border-t border-slate-800/70 pt-2.5">
+          <div id="faq-ans-${item.origIdx}" class="hidden px-4 pb-3.5 text-xs text-slate-300 leading-relaxed border-t border-slate-800/70 pt-2.5">
             ${esc(item.a)}
           </div>
         </div>
@@ -1225,7 +1238,6 @@
       icon.textContent = willOpen ? '−' : '+';
     }
 
-    // ==================== COLLAB STORIES, AD BANNER & REVIEWS ====================
     function renderCollabStories() {
       const strip = document.getElementById('collab-stories-strip');
       if (!strip) return;
@@ -1314,7 +1326,6 @@
       renderPromoBanner();
     }
 
-    // ==================== CART SYSTEM ====================
     function loadCartFromStorage() {
       try {
         const raw = localStorage.getItem(CART_KEY);
@@ -1489,7 +1500,6 @@
       }
     }
 
-    // ==================== AUTH & SESSION (WITH AUTH CODE / PASSWORD + SET NUMBER) ====================
     function setAuthTab(tab) {
       const isSignup = tab === 'signup';
       document.getElementById('signup-form').classList.toggle('hidden', !isSignup);
@@ -1721,13 +1731,6 @@
         activeMenuBtn.className = "w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between";
       }
 
-      const roundBtn = document.getElementById('header-round-account-btn');
-      if (roundBtn) {
-        roundBtn.className = viewName === 'account'
-          ? "shrink-0 w-9 h-9 rounded-full bg-orange-500 border border-orange-400 text-white font-black text-xs flex items-center justify-center transition"
-          : "shrink-0 w-9 h-9 rounded-full bg-slate-800 hover:bg-orange-500 border border-slate-700 hover:border-orange-400 text-orange-300 hover:text-white font-black text-xs flex items-center justify-center transition";
-      }
-
       if (viewName === 'deals') loadDeals();
       if (viewName === 'sell' && currentUser?.phone) {
         loadMyLots();
@@ -1737,7 +1740,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== BUYER DEALS LOGIC ====================
     let allLiveLots = [];
     let selectedMode = 'lot';
     let selectedCat = 'ALL';
@@ -1756,11 +1758,8 @@
 
     function setCat(cat) {
       selectedCat = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        btn.className = btn.dataset.cat === cat
-          ? "cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-950"
-          : "cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300";
-      });
+      const sel = document.getElementById('cat-filter-select');
+      if (sel && sel.value !== cat) sel.value = cat;
       renderDeals();
     }
 
@@ -2039,7 +2038,6 @@
           </div>
         </div>
 
-        <!-- IN-APP BUYER <-> SELLER Q&A SECTION -->
         <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2097,28 +2095,6 @@
     function closeBuyerDetail() {
       document.getElementById('buyer-detail-page').classList.add('hidden');
       document.getElementById('buyer-main-page').classList.remove('hidden');
-    }
-
-    function exportDealsCSV() {
-      const deals = getFilteredDeals();
-      if (!deals.length) return alert("Export karne ke liye is filter mein koi live stock nahi hai.");
-      const headers = ['Lot Code', 'Upload Date & Time', 'Mode', 'Category', 'Item Title', 'Details', 'Price (PKR)'];
-      const rows = deals.map(l => [
-        `LTX-${String(l.id || '').slice(0,4).toUpperCase()}`,
-        formatDateTime(l.created_at),
-        l.mode === 'lot' ? 'Bulk Lot' : 'Single / 1-2 Pc',
-        l.category || '',
-        l.title || '',
-        l.sizes_or_qty || '',
-        calcPrice(l.base_rate, l.markup_pct)
-      ]);
-      const escapeCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
-      const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Lotix_Live_Stock_${selectedMode}_${new Date().toISOString().slice(0,10)}.csv`;
-      link.click();
     }
 
     function openBook(id) {
@@ -2207,7 +2183,6 @@
       }
     }
 
-    // ==================== SELLER LOGIC, Q&A INBOX & FAST HANDOVER ====================
     const COMMON_COLOURS = ["Black", "Brown / Tan", "White / Off-White", "Blue / Navy", "Red / Maroon", "Pink / Rose / Nude", "Grey / Silver", "Gold / Beige", "Green", "Multi / Mix Colours", "Other"];
     const FOOTWEAR_TYPES = ["Shoes", "Loafer", "Heel", "Bridal", "Kito", "Softy", "Joggers", "Sandals / Chappal", "Slippers", "Khussa", "Boots", "Other"];
     const FOOTWEAR_GENDERS = ["Gents", "Ladies", "Bachkana", "Baby", "Baba", "Unisex"];
