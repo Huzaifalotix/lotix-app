@@ -62,6 +62,22 @@
     .border-orange-400\/50 {
       border-color: rgba(217, 119, 54, 0.35) !important;
     }
+
+    /* Blind-Drop Slip Print Card */
+    .lotix-slip-card {
+      background: #ffffff;
+      color: #111827;
+      border: 2px solid #111827;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    @media print {
+      #login-screen, header, #view-deals, #view-account, #cart-modal, #legal-modal, #collab-modal, #booking-modal, #seller-proposal-modal, #guide-modal, .no-print {
+        display: none !important;
+      }
+      body { background: #fff !important; color: #000 !important; }
+      .lotix-slip-card { border: 2px solid #000 !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
@@ -160,7 +176,7 @@
       {
         tag: "FEATURED DROP • KARACHI & NATIONWIDE",
         title: "Cut-Size & Factory Surplus — Up to 50% OFF Clearance!",
-        subtitle: "Single 1–2 pairs lein ya poora wholesale lot book karein. Quality checked & blind-drop safe.",
+        subtitle: "Single 1–2 pairs lein ya poora wholesale lot book karein. Blind-drop safe & 24–48h direct payout.",
         ctaText: "Explore 1–2 Pc Deals →",
         actionMode: "single"
       },
@@ -173,8 +189,13 @@
       }
     ];
 
-    // INTERACTIVE FAQ ITEMS WITH TOPICS
+    // INTERACTIVE FAQ ITEMS WITH TOPICS (EXPANDED FROM NOTES)
     const FAQ_ITEMS = [
+      {
+        topic: "account",
+        q: "Phone code / OTP na aaye ya password bhool jayein to kya karein?",
+        a: "Login screen par 'Send OTP' dabayein ya 'Forgot Password?' par click kar ke apna 11-digit WhatsApp number (03XXXXXXXXX) aur naya password set kar ke login kar sakte hain."
+      },
       {
         topic: "buying",
         q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?",
@@ -187,13 +208,23 @@
       },
       {
         topic: "seller",
+        q: "Direct Cash Payout (24–48h) aur Blind-Drop Slip kaise kaam karte hain?",
+        a: "Jab order book hota hai to customer ka data seller se hidden rehta hai. Seller 'Confirm & Generate LOTIX Slip' dabata hai to slip unlock hoti hai, aur delivery done hone ke 24–48 ghanton mein direct payout status track hota hai."
+      },
+      {
+        topic: "seller",
         q: "Apna stock list karne ke baad status aur Excel report kaise dekhun?",
         a: "3-line menu se 'Sell Stock' kholein, apna stock submit karein, aur neeche 'Apna Stock Status & Ledger' mein apna WhatsApp number daal kar 'Check Status' ya 'Download Excel (.xlsx)' dabayein."
       },
       {
         topic: "loyalty",
         q: "Loyalty Card kaise kaam karta hai aur 75% OFF reward kab milta hai?",
-        a: "Jab aap koi deal book ya cart checkout karte hain to aapke Loyalty Card mein 1 stamp add ho jata hai. 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai."
+        a: "Jab aap koi deal book ya cart checkout karte hain to aapke Loyalty Card mein 1 stamp add ho jata hai. 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai (non-transferable aur fair-use rules ke sath)."
+      },
+      {
+        topic: "delivery",
+        q: "Parcel galat, damaged, ya missing ho to kitni der mein report karni chahiye?",
+        a: "Parcel receive karte waqt packaging check karein; agar koi masla ho to 2 ghanton ke andar photo proof ke sath report karein. Sirf mind change par return/refund nahi hota."
       },
       {
         topic: "loyalty",
@@ -201,10 +232,30 @@
         a: "Bulk lot deals mein blind-drop protection rehti hai aur 1–2 pc mein bhi agar aap shop publicity on rakhein tab bhi aapka zaati number aur exact address public nahi hota."
       }
     ];
+
+    // STEP-BY-STEP WALKTHROUGH STEPS
+    const GUIDE_STEPS = [
+      {
+        title: "Step 1: Bulk Lot vs 1–2 Pc Chunein",
+        desc: "Marketplace mein 'Bulk Lots' wholesale/shop stock ke liye aur 'Single / 1–2 Pcs' kam pieces ya trial ke liye hai."
+      },
+      {
+        title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein",
+        desc: "Kisi bhi card par click kar ke 'Ask Seller / Q&A' se sawal poochh sakte hain, ya '+ Cart' / 'Book' se order lock kar sakte hain."
+      },
+      {
+        title: "Step 3: Blind-Drop Slip & 24–48h Direct Payout",
+        desc: "Order lock hone par LTX slip banti hai; seller confirm karne ke baad slip unlock hoti hai aur delivery ke 24–48h mein direct payout track hota hai."
+      },
+      {
+        title: "Step 4: 8 Stamps = 75% OFF Loyalty Card",
+        desc: "Har order par 1 stamp milta hai; 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai."
+      }
+    ];
   </script>
 
   <!-- ===================================================================== -->
-  <!-- STEP 0: SIGN UP & LOGIN GATE (AUTH CODE / PASSWORD + NUMBER SET)      -->
+  <!-- STEP 0: SIGN UP & LOGIN GATE (ROLE FIRST + COMPLETE ADDRESS + FORGOT) -->
   <!-- ===================================================================== -->
   <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
@@ -224,13 +275,35 @@
       </div>
 
       <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3">
+        <!-- ROLE SELECTION FIRST (BUYER vs SELLER) -->
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Aapka Naam *</label>
-          <input type="text" id="signup-name" required placeholder="e.g. Huzaifa Imran" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <label class="block text-xs font-bold text-orange-300 mb-1.5">1. Aap Kya Hain? (Account Type) *</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="signup_role" value="buyer" checked onchange="syncSignupRoleFields()" class="peer hidden" />
+              <div class="peer-checked:border-orange-500 peer-checked:bg-orange-500/15 border border-slate-700 bg-slate-950 rounded-xl py-2.5 px-2 text-center">
+                <p class="text-xs font-bold text-white">Buyer</p>
+                <p class="text-[10px] text-slate-400">Stock Khareedna Hai</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="signup_role" value="seller" onchange="syncSignupRoleFields()" class="peer hidden" />
+              <div class="peer-checked:border-orange-500 peer-checked:bg-orange-500/15 border border-slate-700 bg-slate-950 rounded-xl py-2.5 px-2 text-center">
+                <p class="text-xs font-bold text-white">Seller</p>
+                <p class="text-[10px] text-slate-400">Stock Bechna Hai</p>
+              </div>
+            </label>
+          </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Shop / Brand Name (Optional)</label>
+          <label id="signup-name-label" class="block text-xs font-semibold text-slate-300 mb-1">Aapka Naam (Buyer) *</label>
+          <input type="text" id="signup-name" required placeholder="e.g. Huzaifa Imran" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <!-- SHOWN ONLY WHEN SELLER IS SELECTED -->
+        <div id="signup-seller-shop-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Shop / Brand Name (Seller)</label>
           <input type="text" id="signup-shop" placeholder="e.g. Ansari Shoes / Hoor Beauty Store" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
@@ -249,28 +322,25 @@
           <input type="email" id="signup-email" placeholder="you@example.com (recovery &amp; updates ke liye)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">City / Area *</label>
-          <input type="text" id="signup-zone" required placeholder="e.g. Saddar Karachi, Bolton Market" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Account Type</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <label class="cursor-pointer">
-              <input type="radio" name="signup_role" value="buyer" checked class="peer hidden" />
-              <div class="peer-checked:border-orange-500 peer-checked:bg-orange-500/15 border border-slate-700 bg-slate-950 rounded-xl py-2 px-2 text-center">
-                <p class="text-xs font-bold text-white">Buyer</p>
-                <p class="text-[10px] text-slate-400">Stock Khareedna Hai</p>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="signup_role" value="seller" class="peer hidden" />
-              <div class="peer-checked:border-orange-500 peer-checked:bg-orange-500/15 border border-slate-700 bg-slate-950 rounded-xl py-2 px-2 text-center">
-                <p class="text-xs font-bold text-white">Seller</p>
-                <p class="text-[10px] text-slate-400">Stock Bechna Hai</p>
-              </div>
-            </label>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <p id="signup-addr-heading" class="text-[11px] font-bold text-orange-300">Buyer Delivery Address Details *</p>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">City / Area *</label>
+            <input type="text" id="signup-zone" required placeholder="e.g. Orangi Town, Saddar Karachi, Bolton Market" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Street / Sector / Lane No *</label>
+              <input type="text" id="signup-street" required placeholder="e.g. Street 4 / Sector 11-A" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label id="signup-house-label" class="block text-[11px] text-slate-400 mb-1">House / Flat / Plot No *</label>
+              <input type="text" id="signup-house" required placeholder="e.g. House B-42 / Flat 6" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nearest Location / Landmark *</label>
+            <input type="text" id="signup-landmark" required placeholder="e.g. Near Masjid / Main Stop / Chowrangi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
         </div>
 
@@ -299,13 +369,31 @@
 
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
-            <label class="block text-xs font-semibold text-slate-300">Password / Verification Code *</label>
-            <button type="button" onclick="sendLoginAuthCode()" class="text-[11px] text-orange-300 hover:text-orange-200 underline font-semibold">
-              Send Code / Hint
+            <label class="block text-xs font-semibold text-slate-300">Password / Number OTP *</label>
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="requestNumberOtp()" class="text-[11px] text-orange-300 hover:text-orange-200 underline font-semibold">
+                Send OTP
+              </button>
+              <button type="button" onclick="toggleForgotPasswordBox()" class="text-[11px] text-amber-300 hover:text-amber-200 underline font-semibold">
+                Forgot Password?
+              </button>
+            </div>
+          </div>
+          <input type="password" id="login-passcode" required placeholder="Apna password ya number par aaya OTP likhein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <p id="login-otp-status" class="text-[11px] text-amber-300 mt-1 hidden"></p>
+        </div>
+
+        <!-- FORGOT PASSWORD RESET PANEL -->
+        <div id="forgot-password-panel" class="hidden bg-slate-950 border border-amber-400/40 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-bold text-amber-300">Reset / Naya Password Set Karein</p>
+          <p class="text-[11px] text-slate-400">Upar apna WhatsApp number daalein aur neeche apna naya password likh kar update karein.</p>
+          <input type="password" id="reset-new-passcode" minlength="4" placeholder="Naya Password / PIN (min 4 chars)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleForgotPasswordBox(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300">Cancel</button>
+            <button type="button" onclick="handleResetPassword()" id="reset-pass-btn" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold">
+              Save New Password ✓
             </button>
           </div>
-          <input type="password" id="login-passcode" required placeholder="Apna password ya bheja gaya 4-digit code likhein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
-          <p id="login-code-hint" class="text-[11px] text-amber-300 mt-1 hidden"></p>
         </div>
 
         <p id="login-msg" class="text-xs text-rose-400 hidden"></p>
@@ -362,7 +450,7 @@
           </button>
         </div>
 
-        <!-- 3-LINE MENU DROPDOWN (ACCOUNT, SELLER PAGE & MORE) -->
+        <!-- 3-LINE MENU DROPDOWN (ACCOUNT, SELLER PAGE, GUIDE & MORE) -->
         <div id="three-line-menu" class="hidden absolute right-4 top-16 w-56 bg-slate-900 border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
           <button type="button" onclick="selectMenuView('deals')" id="menu-item-deals" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between">
             <span>Marketplace (Lots / 1–2 Pc)</span>
@@ -375,6 +463,10 @@
           <button type="button" onclick="selectMenuView('sell')" id="menu-item-sell" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
             <span>Sell Stock &amp; Q&amp;A</span>
             <span>›</span>
+          </button>
+          <button type="button" onclick="closeThreeLineMenu(); openGuideModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center justify-between">
+            <span>How Lotix Works (Guide)</span>
+            <span>?</span>
           </button>
           <div class="border-t border-slate-800 my-1"></div>
           <button type="button" onclick="closeThreeLineMenu(); logoutUser();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15">
@@ -399,6 +491,34 @@
       </section>
 
       <main id="buyer-main-page" class="max-w-5xl mx-auto px-4 py-6 space-y-5">
+
+        <!-- TRUST & DIRECT PAYOUT BAR -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="text-emerald-400 font-black text-sm">🛡</span>
+            <div>
+              <p class="text-xs font-bold text-white">100% Blind-Drop Protection</p>
+              <p class="text-[10px] text-slate-400">Data hidden until seller confirms; shipped under LOTIX</p>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="text-orange-400 font-black text-sm">⚡</span>
+            <div>
+              <p class="text-xs font-bold text-white">24–48h Direct Cash Payout</p>
+              <p class="text-[10px] text-slate-400">No wallet lock • Direct settlement after delivery</p>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-sky-400 font-black text-sm">📦</span>
+              <div>
+                <p class="text-xs font-bold text-white">PostEx &amp; Managed Delivery</p>
+                <p class="text-[10px] text-slate-400">Karachi &amp; nationwide lot / 1–2 pc dispatch</p>
+              </div>
+            </div>
+            <button type="button" onclick="openGuideModal()" class="text-[10px] font-extrabold text-orange-300 underline shrink-0">Guide</button>
+          </div>
+        </section>
 
         <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -482,8 +602,10 @@
             </div>
             <select id="faq-topic-select" onchange="setFAQTopic(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-white">
               <option value="ALL">All FAQ Topics</option>
+              <option value="account">Account &amp; Login</option>
               <option value="buying">Buying &amp; Q&amp;A</option>
               <option value="seller">Seller &amp; Stock</option>
+              <option value="delivery">Delivery &amp; Disputes</option>
               <option value="loyalty">Loyalty &amp; Safety</option>
             </select>
           </div>
@@ -518,13 +640,13 @@
               <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein Ya <span class="text-orange-400">Brand Collab</span> Karein</h2>
               <p class="text-xs text-slate-400 mt-0.5">Category-wise smart listing—cut-size pieces ho, bulk lot ho, ya store collaboration.</p>
             </div>
-            <span class="text-[11px] bg-slate-950 border border-slate-700 text-orange-300 px-2.5 py-1 rounded-full">Phone &amp; Address Protected</span>
+            <span class="text-[11px] bg-slate-950 border border-slate-700 text-orange-300 px-2.5 py-1 rounded-full">24–48h Direct Payout</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
             <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Original Worth &amp; % OFF aap khud set karein</span></div>
             <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Bulk lot mein 100% blind-drop &amp; bypass safety</span></div>
-            <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Buyers ke sawalon ka seedha in-app jawab dein</span></div>
+            <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Confirm karte hi LOTIX slip unlock + 24–48h direct payout</span></div>
             <div class="flex items-center gap-2"><span class="text-emerald-400 font-bold">✓</span><span>Upload, Sell, aur Done Deal ka exact Date &amp; Time record</span></div>
           </div>
         </div>
@@ -565,7 +687,7 @@
             </div>
 
             <div id="bulk-lot-banner" class="hidden bg-amber-400/10 border border-amber-400/30 rounded-xl px-3.5 py-2 text-xs text-amber-300">
-              Bulk Lot Selected: 100% Blind-Drop rahega (shop naam, phone aur dispatch Lotix team control karegi).
+              Bulk Lot Selected: 100% Blind-Drop &amp; 24–48h Direct Cash Payout flow active (shop naam, phone aur dispatch Lotix team control karegi).
             </div>
 
             <div id="separate-cat-panel" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3.5"></div>
@@ -598,10 +720,10 @@
             </div>
 
             <div class="bg-slate-950 border border-orange-400/30 rounded-2xl p-4 space-y-3">
-              <p class="text-xs font-bold text-orange-300">Rate Category — Original Worth &amp; % OFF Ke Baad Worth</p>
+              <p class="text-xs font-bold text-orange-300">Rate Category — Original Worth (Fair Market Value) &amp; % OFF</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Original Worth (PKR)</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Original Worth (PKR — Non-Inflated)</label>
                   <input type="number" id="sel-orig-worth" min="1" oninput="calcWorthPreview()" placeholder="e.g. 2000" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
                 </div>
 
@@ -713,11 +835,11 @@
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Payment Mode</label>
                   <select id="sel-pay-opt" onchange="toggleCustom('sel-pay-opt', 'sel-pay-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="Direct Transfer (24–48h)">Direct Transfer (24–48h)</option>
                     <option value="Cash on Pickup">Cash on Pickup</option>
                     <option value="Raast">Raast</option>
                     <option value="Easypaisa">Easypaisa</option>
                     <option value="Bank Transfer">Bank Transfer</option>
-                    <option value="Credit / Terms">Credit / Terms</option>
                     <option value="Other">Other</option>
                   </select>
                   <input type="text" id="sel-pay-other" placeholder="Payment mode likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
@@ -738,7 +860,7 @@
               <input type="text" id="sel-details" placeholder="Details (e.g. shade numbers, fabric, condition, notes...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
 
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Photo / Video Upload</label>
+                <label class="block text-xs text-slate-400 mb-1">Photo / Video Upload (Packing &amp; Stock Proof)</label>
                 <input type="file" id="sel-file" accept="image/*,video/*" class="text-xs text-slate-300" />
               </div>
             </div>
@@ -752,7 +874,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-bold text-emerald-300 text-sm">Customer Questions (Q&amp;A Inbox)</h3>
-              <p class="text-[11px] text-slate-400">Buyers ne aapke items par jo sawal poochhe hain unka jawab dein</p>
+              <p class="text-[11px] text-slate-400">Buyers item detail page ke Q&amp;A box se sawal poochhte hain—yahin unka jawab dein</p>
             </div>
             <button type="button" onclick="loadMyLots()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Q&amp;A</button>
           </div>
@@ -761,12 +883,12 @@
           </div>
         </div>
 
-        <!-- FAST SELLER HANDOVER SECTION (WITH SELL TIME & DONE DEAL TIME) -->
+        <!-- FAST SELLER HANDOVER, BLIND-DROP SLIP & DIRECT PAYOUT SECTION -->
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sky-300 text-sm">Booked Orders — Quick Delivery Handover</h3>
-              <p class="text-[11px] text-slate-400">Sell time aur Done Deal time ke sath ek click handover</p>
+              <h3 class="font-bold text-sky-300 text-sm">Booked Orders — Blind-Drop Slip, Handover &amp; Direct Payout</h3>
+              <p class="text-[11px] text-slate-400">Confirm karne par slip unlock hoti hai; delivery ke 24–48h mein direct payout track hota hai</p>
             </div>
             <button type="button" onclick="loadSellerOrdersFlow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Orders</button>
           </div>
@@ -844,13 +966,32 @@
 
   </div>
 
+  <!-- STEP-BY-STEP WALKTHROUGH / GUIDE MODAL -->
+  <div id="guide-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Quick Guide</span>
+          <h3 class="text-base font-black text-white mt-1">Lotix Kaise Kaam Karta Hai?</h3>
+        </div>
+        <button type="button" onclick="closeGuideModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
+      </div>
+      <div id="guide-step-body" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-1.5"></div>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="prevGuideStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">← Peeche</button>
+        <span id="guide-step-counter" class="text-[11px] text-slate-400 font-semibold">1 / 4</span>
+        <button type="button" onclick="nextGuideStep()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-extrabold">Aage →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PRIVACY POLICY & TERMS POPUP MODAL (ENGLISH + URDU) -->
   <div id="legal-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-2xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="text-base sm:text-lg font-black text-white">Lotix — Privacy Policy &amp; Terms of Service</h3>
-          <p class="text-[11px] text-orange-300">English &amp; اردو • Marketplace &amp; Wholesale Lot Rules</p>
+          <p class="text-[11px] text-orange-300">English &amp; اردو • Karachi Wholesale &amp; Clearance Marketplace</p>
         </div>
         <button type="button" onclick="closeLegalModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
@@ -858,21 +999,22 @@
       <div class="overflow-y-auto space-y-4 pr-1 text-xs text-slate-300 leading-relaxed">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
           <h4 class="text-sm font-bold text-orange-400">1. Privacy Policy (English)</h4>
-          <p><strong>Information Collected:</strong> When you sign up, log in, list stock, ask product questions, book deals, or check out via Cart on Lotix, we collect your name, optional shop/brand name, WhatsApp/phone number, optional email, city/market area, account role, stock listing specs, uploaded media, and order slips (LTX-XXXXXX) with timestamps.</p>
-          <p><strong>How We Use Data:</strong> Your data is used to manage your session, verify buyer/seller accounts, review and approve stock, relay buyer Q&amp;A safely, coordinate bookings/deliveries, track your 8-stamp Loyalty Card, and maintain operational ledgers.</p>
-          <p><strong>Contact &amp; Location Protection:</strong> Personal phone numbers and exact shop/warehouse addresses are never exposed publicly on the catalog or inside Q&amp;A.</p>
+          <p><strong>Information Collected:</strong> When you sign up, log in, list stock, ask product questions, book deals, or check out via Cart on Lotix, we collect your name, optional seller shop/brand name, WhatsApp/phone number, optional email, complete address (city/area, street/sector, house/shop/flat no, nearest landmark), account role, stock specs, uploaded media, and order slips (LTX-XXXXXX) with timestamps, plus lightweight first-party visit/link metrics in your browser.</p>
+          <p><strong>Role-Based Data Protection &amp; Blind-Drop:</strong> Personal phone numbers and exact addresses are never exposed publicly in the catalog or Q&amp;A. Sellers only receive necessary fulfillment/slip details once confirmed, and delivery/courier details are used strictly for order fulfillment and fraud/anti-bypass protection.</p>
+          <p><strong>Retention, Rights &amp; Law:</strong> You can ask to update or correct your profile details. Operational/accounting records may be retained for tax, dispute, and fraud-prevention needs in line with applicable laws of Pakistan, including PECA 2016 and the Electronic Transactions Ordinance 2002.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
           <h4 class="text-sm font-bold text-orange-400">2. Terms of Service (English)</h4>
-          <p><strong>Approval &amp; Pricing:</strong> Submitted stock enters review (pending_approval) before going live. Lotix may adjust markup/pricing or request revisions to keep deals accurate and fair.</p>
-          <p><strong>Bookings, Cart &amp; Loyalty Card:</strong> Locking a deal or checking out via Cart generates an order slip (LTX-XXXXXX) with booking time and reserves the item until seller handover to delivery (recording Done Deal time). Each purchase adds 1 stamp toward the 8-stamp Loyalty Card, unlocking 75% OFF once 8 stamps are reached.</p>
-          <p><strong>Anti-Bypass &amp; Accuracy:</strong> Sellers must provide genuine stock details and honest pricing. Sharing phone numbers in Q&amp;A or bypassing Lotix is prohibited.</p>
+          <p><strong>Marketplace Role &amp; Fair Worth:</strong> Lotix connects buyers with independent sellers/wholesalers/shops. Sellers must state honest, non-inflated Original Worth and accurate stock specs; Lotix may review listings, adjust pricing/markup, or cancel obvious listing errors.</p>
+          <p><strong>Orders, 24–48h Direct Payout &amp; Loyalty Card:</strong> Booking or Cart checkout generates an order slip (LTX-XXXXXX). Seller confirmation unlocks blind-drop dispatch slip details, with direct payout tracked within 24–48 hours after delivery confirmation (no in-app wallet lock). Each completed order adds 1 stamp toward the 8-stamp Loyalty Card (75% OFF reward); rewards are non-transferable and subject to fair-use anti-abuse rules.</p>
+          <p><strong>2-Hour Photo-Proof Dispute Window &amp; Disputes:</strong> Check parcels upon arrival. If an order is wrong, missing items, or damaged, report within <strong>2 hours</strong> with clear photos. Change-of-mind requests are not eligible for refund. Complaints are handled first via support and are subject to applicable consumer laws, including the Sindh Consumer Protection Act 2014, before courts in Karachi.</p>
         </div>
 
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 text-right" dir="rtl">
           <h4 class="text-sm font-bold text-amber-300">پرائیویسی پالیسی اور شرائط و ضوابط (اردو)</h4>
-          <p><strong>معلومات کا تحفظ:</strong> سائن اپ، اسٹاک لسٹنگ، سوال و جواب، اور آرڈر بکنگ کے دوران لیا گیا نام، شاپ کا نام، واٹس ایپ نمبر، اور علاقہ صرف آرڈر کوآرڈینیشن اور لائلٹی کارڈ (۸ اسٹیمپس) کے لیے استعمال ہوتا ہے۔ آپ کا ذاتی نمبر اور پتہ پبلک کیٹلاگ یا سوال و جواب میں ظاہر نہیں کیا جاتا۔</p>
+          <p><strong>معلومات کا تحفظ:</strong> سائن اپ، اسٹاک لسٹنگ، سوال و جواب، اور آرڈر بکنگ میں لیا گیا نام، شاپ کا نام (سیلر کے لیے)، واٹس ایپ نمبر، اور مکمل پتہ (علاقہ، گلی/سیکٹر، مکان/دکان نمبر، قریبی مقام) صرف آرڈر تکمیل، بلائنڈ ڈراپ پرچی، ۲۴ سے ۴۸ گھنٹے ڈائریکٹ پے آؤٹ ٹریکنگ، اور ۸ اسٹیمپس لائلٹی کارڈ (۷۵٪ آف) کے لیے استعمال ہوتا ہے۔ ذاتی نمبر اور مکمل پتہ پبلک کیٹلاگ یا سوال و جواب میں ظاہر نہیں ہوتا۔</p>
+          <p><strong>۲ گھنٹے فوٹو پروف اور شرائط:</strong> سیلر کو درست اور غیر مبالغہ آمیز اصل مالیت (Original Worth) لکھنی ہوگی۔ پارسل ملنے پر غلط، خراب، یا کم سامان کی شکایت فوٹو پروف کے ساتھ ۲ گھنٹے کے اندر درج کرانی ہوگی؛ صرف رائے بدلنے پر واپسی نہیں ہوگی۔ فراڈ یا بائی پاس کی صورت میں اکاؤنٹ/ریوارڈ پر کارروائی ہو سکتی ہے۔</p>
         </div>
       </div>
 
@@ -914,10 +1056,13 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input type="text" id="cart-buy-name" placeholder="Aapka Naam / Shop" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
-          <input type="text" id="cart-buy-phone" placeholder="WhatsApp Number" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
-          <input type="text" id="cart-buy-zone" placeholder="City / Area" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" id="cart-buy-name" placeholder="Aapka Naam *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="cart-buy-phone" placeholder="WhatsApp Number *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="cart-buy-zone" placeholder="City / Area *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="cart-buy-street" placeholder="Street / Sector / Lane No *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="cart-buy-house" placeholder="House / Flat / Plot No *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="cart-buy-landmark" placeholder="Nearest Location / Landmark *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
         </div>
 
         <div class="flex gap-2">
@@ -946,14 +1091,26 @@
 
   <!-- SINGLE ITEM BOOKING MODAL -->
   <div id="booking-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3.5">
-      <h3 class="text-lg font-bold text-white">Order Lock Karein</h3>
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-bold text-white">Order Lock Karein</h3>
+        <button type="button" onclick="jumpToItemQAFromBooking()" class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline">
+          Sawal Poochhein (Q&amp;A) →
+        </button>
+      </div>
       <p id="modal-summary" class="text-xs text-orange-300 font-semibold"></p>
       <div id="single-loyalty-note" class="bg-slate-950 border border-amber-400/30 rounded-xl px-3 py-2 text-[11px] text-amber-200"></div>
-      <p class="text-[11px] text-slate-400">Lotix Quality Checked • Book hone ke baad seller parcel delivery ke hawale karega.</p>
-      <input type="text" id="buy-name" placeholder="Aapka Naam / Shop Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
-      <input type="text" id="buy-phone" placeholder="WhatsApp Number (e.g. 03001234567)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
-      <input type="text" id="buy-zone" placeholder="City / Area (e.g. Saddar Karachi, Gulshan)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+      <p class="text-[11px] text-slate-400">Lotix Quality Checked • Blind-drop protected; seller confirm karne ke baad slip &amp; dispatch flow chalega.</p>
+
+      <input type="text" id="buy-name" placeholder="Aapka Naam *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+      <input type="text" id="buy-phone" placeholder="WhatsApp Number (e.g. 03001234567) *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+      <input type="text" id="buy-zone" placeholder="City / Area (e.g. Orangi Town, Saddar Karachi) *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input type="text" id="buy-street" placeholder="Street / Sector / Lane No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+        <input type="text" id="buy-house" placeholder="House / Flat / Plot No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+      <input type="text" id="buy-landmark" placeholder="Nearest Location / Landmark (e.g. Near Masjid / Stop) *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold">Cancel</button>
         <button type="button" onclick="confirmOrder()" id="confirm-book-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-bold">Confirm Booking</button>
@@ -1006,13 +1163,60 @@
     const SESSION_KEY = "lotix_user_session_v1";
     const CART_KEY = "lotix_cart_v1";
     const LOYALTY_KEY = "lotix_loyalty_stamps_v1";
+    const ANALYTICS_KEY = "lotix_first_party_analytics_v1";
 
     let currentUser = null;
     let cartItems = [];
     let loyaltyStamps = 0;
     let activeAdIdx = 0;
-    let issuedLoginCode = "";
     let selectedFAQTopic = "ALL";
+    let guideStepIdx = 0;
+
+    function recordFirstPartyVisit() {
+      try {
+        const raw = localStorage.getItem(ANALYTICS_KEY);
+        const cur = raw ? JSON.parse(raw) : { visits: 0, lastVisit: '', referrer: '' };
+        cur.visits = (Number(cur.visits) || 0) + 1;
+        cur.lastVisit = new Date().toISOString();
+        cur.referrer = document.referrer || cur.referrer || 'Direct';
+        localStorage.setItem(ANALYTICS_KEY, JSON.stringify(cur));
+      } catch (_) {}
+    }
+
+    function openGuideModal() {
+      guideStepIdx = 0;
+      renderGuideStep();
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    function renderGuideStep() {
+      const step = GUIDE_STEPS[guideStepIdx] || GUIDE_STEPS[0];
+      document.getElementById('guide-step-body').innerHTML = `
+        <p class="text-sm font-black text-orange-300">${esc(step.title)}</p>
+        <p class="text-xs text-slate-300 leading-relaxed">${esc(step.desc)}</p>
+      `;
+      document.getElementById('guide-step-counter').textContent = `${guideStepIdx + 1} / ${GUIDE_STEPS.length}`;
+    }
+
+    function nextGuideStep() {
+      if (guideStepIdx < GUIDE_STEPS.length - 1) {
+        guideStepIdx++;
+        renderGuideStep();
+      } else {
+        closeGuideModal();
+      }
+    }
+
+    function prevGuideStep() {
+      if (guideStepIdx > 0) {
+        guideStepIdx--;
+        renderGuideStep();
+      }
+    }
 
     function esc(str) {
       return String(str ?? '')
@@ -1020,6 +1224,52 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function toTitleCase(str) {
+      return String(str ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+    }
+
+    // Auto-capitalize each word for text inputs/textareas (excluding passwords, emails, phones, search, numbers)
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el || !['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
+      const type = (el.type || '').toLowerCase();
+      if (['password', 'email', 'tel', 'number', 'date', 'month', 'file', 'hidden', 'checkbox', 'radio'].includes(type)) return;
+      if (['search-input', 'top-search-input', 'buyer-qa-input'].includes(el.id)) return;
+      if (el.dataset.noTitleCase === 'true') return;
+
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const formatted = String(el.value || '').replace(/\b([a-zA-Z])([a-zA-Z']*)/g, (_, first, rest) => first.toUpperCase() + rest.toLowerCase());
+      if (formatted !== el.value) {
+        el.value = formatted;
+        if (typeof start === 'number' && typeof end === 'number') {
+          el.setSelectionRange(start, end);
+        }
+      }
+    });
+
+    function syncSignupRoleFields() {
+      const role = document.querySelector('input[name="signup_role"]:checked')?.value || 'buyer';
+      const isSeller = role === 'seller';
+      const shopWrap = document.getElementById('signup-seller-shop-wrap');
+      const nameLbl = document.getElementById('signup-name-label');
+      const addrHeading = document.getElementById('signup-addr-heading');
+      const houseLbl = document.getElementById('signup-house-label');
+      const houseInp = document.getElementById('signup-house');
+
+      if (shopWrap) shopWrap.classList.toggle('hidden', !isSeller);
+      if (!isSeller && document.getElementById('signup-shop')) {
+        document.getElementById('signup-shop').value = '';
+      }
+      if (nameLbl) nameLbl.textContent = isSeller ? 'Seller / Contact Person Name *' : 'Aapka Naam (Buyer) *';
+      if (addrHeading) addrHeading.textContent = isSeller ? 'Seller / Shop Pickup Address Details *' : 'Buyer Delivery Address Details *';
+      if (houseLbl) houseLbl.textContent = isSeller ? 'Shop / Godam / Plot No *' : 'House / Flat / Plot No *';
+      if (houseInp) houseInp.placeholder = isSeller ? 'e.g. Shop 12 / Godam B-42' : 'e.g. House B-42 / Flat 6';
     }
 
     function formatDateTime(isoOrDate) {
@@ -1047,6 +1297,16 @@
       return "PIN_" + (h >>> 0).toString(16);
     }
 
+    function composeFullAddress(cityArea, street, house, landmark) {
+      const parts = [
+        house ? `House/Shop: ${toTitleCase(house)}` : '',
+        street ? `Street/Sec: ${toTitleCase(street)}` : '',
+        landmark ? `Near: ${toTitleCase(landmark)}` : '',
+        cityArea ? `Area: ${toTitleCase(cityArea)}` : ''
+      ].filter(Boolean);
+      return parts.join(', ');
+    }
+
     function parseQAEntries(rawText) {
       const str = String(rawText || '');
       const entries = [];
@@ -1064,6 +1324,51 @@
         });
       }
       return entries;
+    }
+
+    function isSellerConfirmedOrder(ord) {
+      const notes = String(ord?.admin_notes || '');
+      const st = String(ord?.delivery_status || '').toLowerCase();
+      return /SellerConfirmed:/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(st);
+    }
+
+    function extractConfirmedAt(ord) {
+      const m = String(ord?.admin_notes || '').match(/SellerConfirmed:\s*([^|•\n]+)/i);
+      return m ? m[1].trim() : '';
+    }
+
+    function extractPostExTracking(ord) {
+      const m = String(ord?.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i);
+      return m ? m[1].trim() : '';
+    }
+
+    function extractDirectPayoutInfo(ord) {
+      const notes = String(ord?.admin_notes || '');
+      const paidMatch = notes.match(/Payout:\s*Paid Direct(?:\s*\(([^)]+)\))?/i);
+      if (paidMatch || String(ord?.deal_outcome || '').toLowerCase() === 'paid_direct') {
+        return {
+          paid: true,
+          ref: paidMatch && paidMatch[1] ? paidMatch[1].trim() : '24–48h Direct Settled'
+        };
+      }
+      return { paid: false, ref: '' };
+    }
+
+    function parseBuyerMetaFromUser(buyerUser) {
+      const full = String(buyerUser?.full_name || '');
+      const zoneRaw = String(buyerUser?.zone || '');
+      const parts = full.split('—').map(s => s.trim());
+      const name = toTitleCase(parts[0] || 'Buyer');
+      const cityMatch = zoneRaw.match(/City:\s*([^|]+)/i);
+      const addrMatch = zoneRaw.match(/Addr:\s*([^|]+)/i);
+      const city = cityMatch ? cityMatch[1].trim() : (zoneRaw.split('|')[0]?.trim() || 'Karachi');
+      const addr = addrMatch ? addrMatch[1].trim() : city;
+      return {
+        name,
+        phone: buyerUser?.phone || 'N/A',
+        city,
+        addr
+      };
     }
 
     function toggleThreeLineMenu() {
@@ -1175,26 +1480,28 @@
             <div class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all" style="width:${pct}%"></div>
           </div>
           <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">${slots}</div>
-          <p class="text-[11px] text-slate-400 pt-1">Jab card ${LOYALTY_GOAL}/${LOYALTY_GOAL} poora ho jata hai, to aapke agle Cart/Order par ${LOYALTY_REWARD_PCT}% OFF reward automatic apply ho jata hai.</p>
+          <p class="text-[11px] text-slate-400 pt-1">Jab card ${LOYALTY_GOAL}/${LOYALTY_GOAL} poora ho jata hai, to aapke agle Cart/Order par ${LOYALTY_REWARD_PCT}% OFF reward automatic apply ho jata hai (non-transferable &amp; fair-use rules apply).</p>
         `;
       }
 
       const prof = document.getElementById('account-profile-box');
       if (prof && currentUser) {
+        const fullAddrText = composeFullAddress(currentUser.zone, currentUser.street, currentUser.house, currentUser.landmark) || currentUser.zone || 'N/A';
+        const roleLabel = currentUser.role === 'seller' ? 'Seller' : 'Buyer';
         prof.innerHTML = `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-            <span class="text-slate-500 text-[10px] block">Name</span>
-            <strong class="text-white">${esc(currentUser.name || 'N/A')}</strong>
+            <span class="text-slate-500 text-[10px] block">Name (${roleLabel})</span>
+            <strong class="text-white">${esc(currentUser.name || 'N/A')}${currentUser.shop ? ' — ' + esc(currentUser.shop) : ''}</strong>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <span class="text-slate-500 text-[10px] block">Saved WhatsApp</span>
             <strong class="text-white">${esc(currentUser.phone || 'N/A')}</strong>
           </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-            <span class="text-slate-500 text-[10px] block">City / Area</span>
-            <strong class="text-white">${esc(currentUser.zone || 'N/A')}</strong>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:col-span-2">
+            <span class="text-slate-500 text-[10px] block">Complete Address (City, Street/Sector, House/Shop, Landmark)</span>
+            <strong class="text-white">${esc(fullAddrText)}</strong>
           </div>
-          <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3">
+          <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3 sm:col-span-2">
             <span class="text-slate-500 text-[10px] block">Auth &amp; Legal Status</span>
             <strong class="text-emerald-300">✓ Verified (${esc(currentUser.termsAcceptedAt || 'Active')})</strong>
           </div>
@@ -1382,9 +1689,12 @@
     function openCartDrawer() {
       closeThreeLineMenu();
       if (currentUser) {
-        if (!document.getElementById('cart-buy-name').value) document.getElementById('cart-buy-name').value = currentUser.shop || currentUser.name || '';
+        if (!document.getElementById('cart-buy-name').value) document.getElementById('cart-buy-name').value = toTitleCase(currentUser.name || '');
         if (!document.getElementById('cart-buy-phone').value) document.getElementById('cart-buy-phone').value = currentUser.phone || '';
-        if (!document.getElementById('cart-buy-zone').value) document.getElementById('cart-buy-zone').value = currentUser.zone || '';
+        if (!document.getElementById('cart-buy-zone').value) document.getElementById('cart-buy-zone').value = toTitleCase(currentUser.zone || '');
+        if (!document.getElementById('cart-buy-street').value) document.getElementById('cart-buy-street').value = toTitleCase(currentUser.street || '');
+        if (!document.getElementById('cart-buy-house').value) document.getElementById('cart-buy-house').value = toTitleCase(currentUser.house || '');
+        if (!document.getElementById('cart-buy-landmark').value) document.getElementById('cart-buy-landmark').value = toTitleCase(currentUser.landmark || '');
       }
       renderCartDrawer();
       document.getElementById('cart-modal').classList.remove('hidden');
@@ -1440,11 +1750,15 @@
 
     async function confirmCartCheckout() {
       if (!cartItems.length) return;
-      const name = document.getElementById('cart-buy-name').value.trim();
+      const name = toTitleCase(document.getElementById('cart-buy-name').value);
       const phoneRaw = document.getElementById('cart-buy-phone').value.trim();
       const phone = normalizeAndValidatePhone(phoneRaw) || phoneRaw;
-      const zone = document.getElementById('cart-buy-zone').value.trim();
-      if (!name || !phone) return alert("Naam aur WhatsApp number lazmi likhein.");
+      const zone = toTitleCase(document.getElementById('cart-buy-zone').value);
+      const street = toTitleCase(document.getElementById('cart-buy-street').value);
+      const house = toTitleCase(document.getElementById('cart-buy-house').value);
+      const landmark = toTitleCase(document.getElementById('cart-buy-landmark').value);
+
+      if (!name || !phone || !zone) return alert("Naam, WhatsApp number, aur City/Area lazmi likhein.");
 
       const btn = document.getElementById('cart-checkout-btn');
       btn.disabled = true;
@@ -1453,11 +1767,13 @@
       const wasRewardReady = loyaltyStamps >= LOYALTY_GOAL;
       const discountFactor = wasRewardReady ? (1 - LOYALTY_REWARD_PCT / 100) : 1;
       const sellTimeLabel = formatDateTime(new Date());
+      const fullAddr = composeFullAddress(zone, street, house, landmark) || zone;
+      const buyerZoneTagged = `City: ${zone} | Addr: ${fullAddr}`;
 
       try {
         const { data: buyer, error: bErr } = await sb
           .from('users')
-          .upsert({ full_name: name, phone: phone, role: 'buyer', zone: zone }, { onConflict: 'phone' })
+          .upsert({ full_name: name, phone: phone, role: 'buyer', zone: buyerZoneTagged }, { onConflict: 'phone' })
           .select()
           .single();
 
@@ -1473,7 +1789,7 @@
             final_price: itemFinalPrice,
             blind_slip_code: slip,
             delivery_status: 'booked',
-            admin_notes: `Sell Time: ${sellTimeLabel}`
+            admin_notes: `Sell Time: ${sellTimeLabel} | Payout: Pending Payout (24–48h)`
           });
           if (!oErr) {
             await sb.from('lots').update({ status: 'reserved' }).eq('id', item.id);
@@ -1489,7 +1805,7 @@
         saveLoyaltyStamps();
 
         const rewardMsg = wasRewardReady ? `\n🎁 ${LOYALTY_REWARD_PCT}% OFF Loyalty Reward Applied!` : `\nLoyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} Stamps`;
-        alert(`Mubarak! ${slips.length} Items Reserved/Booked:\n${slips.join('\n')}\nSell Time: ${sellTimeLabel}${rewardMsg}`);
+        alert(`Mubarak! ${slips.length} Items Reserved/Booked:\n${slips.join('\n')}\nAddress: ${fullAddr}\nSell Time: ${sellTimeLabel}${rewardMsg}`);
         clearCart();
         closeCartDrawer();
         closeBuyerDetail();
@@ -1511,12 +1827,88 @@
         ? "py-2 rounded-lg text-xs font-bold bg-orange-500 text-slate-950"
         : "py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white";
       document.getElementById('login-msg')?.classList.add('hidden');
+      if (isSignup) syncSignupRoleFields();
     }
 
-    function sendLoginAuthCode() {
+    function toggleForgotPasswordBox(forceOpen = null) {
+      const panel = document.getElementById('forgot-password-panel');
+      if (!panel) return;
+      const willShow = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willShow);
+      const passInp = document.getElementById('login-passcode');
+      if (passInp) {
+        passInp.required = !willShow;
+      }
+      if (willShow) {
+        setTimeout(() => document.getElementById('reset-new-passcode')?.focus(), 100);
+      }
+    }
+
+    async function handleResetPassword() {
       const rawPhone = document.getElementById('login-identifier').value.trim();
       const validPhone = normalizeAndValidatePhone(rawPhone);
-      const hintEl = document.getElementById('login-code-hint');
+      const msgEl = document.getElementById('login-msg');
+      msgEl.classList.add('hidden');
+
+      if (!validPhone) {
+        msgEl.textContent = "Pehle upar sahi 11-digit WhatsApp number likhein (e.g. 03001234567).";
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const newPass = document.getElementById('reset-new-passcode').value.trim();
+      if (newPass.length < 4) {
+        msgEl.textContent = "Naya password kam az kam 4 characters ka hona chahiye.";
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('reset-pass-btn');
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const { data: matched } = await sb
+          .from('users')
+          .select('*')
+          .eq('phone', validPhone)
+          .maybeSingle();
+
+        if (!matched) {
+          msgEl.textContent = "Is number par koi account nahi mila. Sign Up tab se account banayein.";
+          msgEl.classList.remove('hidden');
+          return;
+        }
+
+        const newHash = simpleHash(newPass);
+        let zoneStr = String(matched.zone || '');
+        if (/Auth:PIN_[a-f0-9]+/i.test(zoneStr)) {
+          zoneStr = zoneStr.replace(/Auth:PIN_[a-f0-9]+/i, `Auth:${newHash}`);
+        } else {
+          zoneStr = `${zoneStr ? zoneStr + ' | ' : ''}Auth:${newHash}`;
+        }
+
+        const { error } = await sb.from('users').update({ zone: zoneStr }).eq('id', matched.id);
+        if (error) {
+          msgEl.textContent = "Reset error: " + error.message;
+          msgEl.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('login-passcode').value = newPass;
+        document.getElementById('reset-new-passcode').value = '';
+        toggleForgotPasswordBox(false);
+        alert(`Naya password ${validPhone} ke liye save ho gaya! Ab Verify & Login dabayein.`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save New Password ✓";
+      }
+    }
+
+    function requestNumberOtp() {
+      const rawPhone = document.getElementById('login-identifier').value.trim();
+      const validPhone = normalizeAndValidatePhone(rawPhone);
+      const statusEl = document.getElementById('login-otp-status');
       const msgEl = document.getElementById('login-msg');
       msgEl.classList.add('hidden');
 
@@ -1527,16 +1919,25 @@
       }
 
       document.getElementById('login-identifier').value = validPhone;
-      issuedLoginCode = String(Math.floor(1000 + Math.random() * 9000));
-      if (hintEl) {
-        hintEl.textContent = `Verification Code for ${validPhone}: ${issuedLoginCode} (ya apna saved password likhein)`;
-        hintEl.classList.remove('hidden');
+      if (statusEl) {
+        statusEl.textContent = `OTP request sent for ${validPhone}. Agar SMS/WhatsApp OTP gateway abhi live nahi hai to apna account password likhein ya Forgot Password use karein.`;
+        statusEl.classList.remove('hidden');
       }
     }
 
     function applyUserSession(userObj, targetView = null) {
       const cleanPhone = normalizeAndValidatePhone(userObj.phone) || userObj.phone || '';
-      currentUser = { ...userObj, phone: cleanPhone };
+      const isSeller = userObj.role === 'seller';
+      currentUser = {
+        ...userObj,
+        name: toTitleCase(userObj.name || ''),
+        shop: isSeller ? toTitleCase(userObj.shop || '') : '',
+        zone: toTitleCase(userObj.zone || ''),
+        street: toTitleCase(userObj.street || ''),
+        house: toTitleCase(userObj.house || ''),
+        landmark: toTitleCase(userObj.landmark || ''),
+        phone: cleanPhone
+      };
       localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
 
       document.getElementById('login-screen').classList.add('hidden');
@@ -1544,16 +1945,19 @@
       const shopPart = currentUser.shop ? ` (${currentUser.shop})` : '';
       document.getElementById('header-user-tag').textContent = `${currentUser.name}${shopPart} • ${currentUser.phone || currentUser.zone || 'Lotix Member'}`;
 
-      if (document.getElementById('buy-name')) document.getElementById('buy-name').value = currentUser.shop || currentUser.name || '';
+      if (document.getElementById('buy-name')) document.getElementById('buy-name').value = currentUser.name || '';
       if (document.getElementById('buy-phone')) document.getElementById('buy-phone').value = currentUser.phone || '';
       if (document.getElementById('buy-zone')) document.getElementById('buy-zone').value = currentUser.zone || '';
+      if (document.getElementById('buy-street')) document.getElementById('buy-street').value = currentUser.street || '';
+      if (document.getElementById('buy-house')) document.getElementById('buy-house').value = currentUser.house || '';
+      if (document.getElementById('buy-landmark')) document.getElementById('buy-landmark').value = currentUser.landmark || '';
       if (document.getElementById('sel-person-name')) document.getElementById('sel-person-name').value = currentUser.name || '';
       if (document.getElementById('sel-shop-name') && currentUser.shop) document.getElementById('sel-shop-name').value = currentUser.shop;
       if (document.getElementById('sel-phone')) document.getElementById('sel-phone').value = currentUser.phone || '';
       if (document.getElementById('check-phone')) document.getElementById('check-phone').value = currentUser.phone || '';
 
       renderAccountLoyaltyPage();
-      const startView = targetView || (currentUser.role === 'seller' ? 'sell' : 'deals');
+      const startView = targetView || (isSeller ? 'sell' : 'deals');
       switchAppView(startView);
       if (startView === 'sell' && currentUser.phone) {
         loadMyLots();
@@ -1585,16 +1989,21 @@
       btn.disabled = true;
       btn.textContent = "Creating Account...";
 
-      const name = document.getElementById('signup-name').value.trim();
-      const shop = document.getElementById('signup-shop').value.trim();
-      const email = document.getElementById('signup-email').value.trim();
-      const zone = document.getElementById('signup-zone').value.trim();
       const role = document.querySelector('input[name="signup_role"]:checked')?.value || 'buyer';
+      const isSeller = role === 'seller';
+      const name = toTitleCase(document.getElementById('signup-name').value);
+      const shop = isSeller ? toTitleCase(document.getElementById('signup-shop').value) : '';
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const zone = toTitleCase(document.getElementById('signup-zone').value);
+      const street = toTitleCase(document.getElementById('signup-street').value);
+      const house = toTitleCase(document.getElementById('signup-house').value);
+      const landmark = toTitleCase(document.getElementById('signup-landmark').value);
       const acceptedDate = formatDateTime(new Date());
       const pinHash = simpleHash(passcode);
 
-      const combinedName = shop ? `${name} — ${shop}` : name;
-      const metaParts = [zone];
+      const fullAddressCombined = composeFullAddress(zone, street, house, landmark) || zone;
+      const combinedName = (isSeller && shop) ? `${name} — ${shop}` : name;
+      const metaParts = [fullAddressCombined];
       if (email) metaParts.push(`Email: ${email}`);
       metaParts.push(`Auth:${pinHash}`);
       metaParts.push(`TermsAccepted (${acceptedDate})`);
@@ -1613,6 +2022,9 @@
         phone: validPhone,
         email,
         zone,
+        street,
+        house,
+        landmark,
         role,
         authHash: pinHash,
         termsAcceptedAt: acceptedDate
@@ -1639,7 +2051,7 @@
 
       const enteredCodeOrPass = document.getElementById('login-passcode').value.trim();
       if (!enteredCodeOrPass) {
-        msgEl.textContent = "Password ya verification code likhein.";
+        msgEl.textContent = "Password ya number par aaya OTP likhein.";
         msgEl.classList.remove('hidden');
         return;
       }
@@ -1666,11 +2078,10 @@
         const zoneRaw = String(matched.zone || '');
         const authMatch = zoneRaw.match(/Auth:(PIN_[a-f0-9]+)/i);
         const savedHash = authMatch ? authMatch[1] : null;
-        const codeMatches = issuedLoginCode && enteredCodeOrPass === issuedLoginCode;
         const passMatches = savedHash ? (simpleHash(enteredCodeOrPass) === savedHash) : (enteredCodeOrPass.length >= 4);
 
-        if (!codeMatches && !passMatches) {
-          msgEl.textContent = "Ghalat password ya code. 'Send Code / Hint' dabayein ya sahi password likhein.";
+        if (!passMatches) {
+          msgEl.textContent = "Ghalat password ya OTP. Sahi password likhein ya 'Forgot Password?' se reset karein.";
           msgEl.classList.remove('hidden');
           btn.disabled = false;
           btn.textContent = "Verify & Login to Lotix →";
@@ -1679,15 +2090,24 @@
 
         const parts = String(matched.full_name || '').split('—').map(s => s.trim());
         const zoneParts = zoneRaw.split('|').map(s => s.trim());
+        const fullAddrStr = zoneParts[0] || '';
+        const areaMatch = fullAddrStr.match(/Area:\s*([^,]+)/i);
+        const streetMatch = fullAddrStr.match(/Street\/Sec:\s*([^,]+)/i);
+        const houseMatch = fullAddrStr.match(/House\/Shop:\s*([^,]+)/i);
+        const nearMatch = fullAddrStr.match(/Near:\s*([^,]+)/i);
         const emailMatch = zoneRaw.match(/Email:\s*([^\s|]+)/i);
         const termsMatch = zoneRaw.match(/TermsAccepted\s*\(([^)]+)\)/i);
+        const isSeller = matched.role === 'seller';
 
         const sessionObj = {
-          name: parts[0] || matched.full_name || 'User',
-          shop: parts[1] || '',
+          name: toTitleCase(parts[0] || matched.full_name || 'User'),
+          shop: isSeller ? toTitleCase(parts[1] || '') : '',
           phone: validPhone,
           email: emailMatch ? emailMatch[1] : '',
-          zone: zoneParts[0] || '',
+          zone: toTitleCase(areaMatch ? areaMatch[1].trim() : fullAddrStr),
+          street: toTitleCase(streetMatch ? streetMatch[1].trim() : ''),
+          house: toTitleCase(houseMatch ? houseMatch[1].trim() : ''),
+          landmark: toTitleCase(nearMatch ? nearMatch[1].trim() : ''),
           role: matched.role || 'buyer',
           authHash: savedHash || simpleHash(enteredCodeOrPass),
           termsAcceptedAt: termsMatch ? termsMatch[1] : 'Verified'
@@ -1707,7 +2127,6 @@
       const lastPhone = currentUser?.phone || '';
       localStorage.removeItem(SESSION_KEY);
       currentUser = null;
-      issuedLoginCode = "";
       document.getElementById('main-app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       setAuthTab('login');
@@ -1896,7 +2315,7 @@
           ? (info.brandBadge
               ? `<span class="inline-flex items-center gap-1 text-[10px] bg-orange-500/15 border border-orange-500/30 text-orange-300 px-2.5 py-0.5 rounded-md font-semibold">Verified Shop: ${esc(info.brandBadge)}</span>`
               : `<span class="inline-flex items-center gap-1 text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-semibold">1–2 Pc Stock • Lotix Verified</span>`)
-          : `<span class="inline-flex items-center gap-1 text-[10px] bg-amber-400/15 text-amber-300 px-2.5 py-0.5 rounded-md font-semibold">Blind-Drop Verified Lot</span>`;
+          : `<span class="inline-flex items-center gap-1 text-[10px] bg-amber-400/15 text-amber-300 px-2.5 py-0.5 rounded-md font-semibold">Blind-Drop • 24–48h Payout</span>`;
 
         const quickChips = [info.qty, ...info.buyerSpecs.slice(0, 2)].filter(Boolean);
 
@@ -1909,7 +2328,7 @@
                 ${info.offPct ? `<span class="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full font-extrabold">${info.offPct}% OFF</span>` : `<span class="text-slate-400">#LTX-${code}</span>`}
               </div>
 
-              <h3 class="font-bold text-white text-base leading-snug">${esc(lot.title || 'Stock Item')}</h3>
+              <h3 class="font-bold text-white text-base leading-snug">${esc(toTitleCase(lot.title || 'Stock Item'))}</h3>
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 ${sourceBadge}
                 ${qaList.length ? `<span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">${qaList.length} Q&amp;A</span>` : ''}
@@ -1937,7 +2356,7 @@
       }).join('');
     }
 
-    function openBuyerDetail(lotId) {
+    function openBuyerDetail(lotId, focusQA = false) {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId));
       if (!lot) return;
 
@@ -1964,11 +2383,11 @@
         ? qaList.map(q => `
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
               <div class="flex items-center justify-between text-[10px] text-slate-400">
-                <span class="font-bold text-orange-300">Q: ${esc(q.question)}</span>
+                <span class="font-bold text-orange-300">Q: ${esc(toTitleCase(q.question))}</span>
                 <span>${esc(q.meta)}</span>
               </div>
               ${q.answer
-                ? `<p class="text-emerald-300 font-semibold">Seller Reply: <span class="text-slate-200 font-normal">${esc(q.answer)}</span></p>`
+                ? `<p class="text-emerald-300 font-semibold">Seller Reply: <span class="text-slate-200 font-normal">${esc(toTitleCase(q.answer))}</span></p>`
                 : `<p class="text-[11px] text-slate-500 italic">Seller ke jawab ka intezar hai...</p>`}
             </div>
           `).join('')
@@ -1981,11 +2400,11 @@
           <div class="flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p>
-              <h2 class="text-2xl font-black text-white leading-tight">${esc(lot.title || 'Stock Item')}</h2>
+              <h2 class="text-2xl font-black text-white leading-tight">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2>
 
               ${lot.mode === 'single' && info.brandBadge
                 ? `<div class="inline-block bg-orange-500/15 border border-orange-500/30 text-orange-300 px-3 py-1 rounded-lg text-xs font-semibold">Verified Shop: ${esc(info.brandBadge)}</div>`
-                : `<div class="inline-block bg-slate-800 text-slate-300 px-3 py-1 rounded-lg text-xs font-semibold">${lot.mode === 'single' ? '1–2 Pc Direct Stock • Lotix Quality Checked' : 'Blind-Drop Verified Lot • Direct Order Via Lotix'}</div>`
+                : `<div class="inline-block bg-slate-800 text-slate-300 px-3 py-1 rounded-lg text-xs font-semibold">${lot.mode === 'single' ? '1–2 Pc Direct Stock • Lotix Quality Checked' : 'Blind-Drop Verified Lot • 24–48h Direct Payout'}</div>`
               }
 
               <div class="bg-slate-950 border border-orange-500/30 rounded-2xl p-4 space-y-1">
@@ -2023,7 +2442,7 @@
               ${info.notes ? `
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
                   <span class="text-slate-500 block text-[10px] font-bold uppercase mb-0.5">Additional Details</span>
-                  ${esc(info.notes)}
+                  ${esc(toTitleCase(info.notes))}
                 </div>` : ''}
             </div>
 
@@ -2038,7 +2457,7 @@
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3.5">
+        <div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3>
@@ -2060,7 +2479,12 @@
 
       document.getElementById('buyer-main-page').classList.add('hidden');
       document.getElementById('buyer-detail-page').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (focusQA) {
+        document.getElementById('buyer-qa-section')?.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => document.getElementById('buyer-qa-input')?.focus(), 200);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     async function submitBuyerQuestion(lotId) {
@@ -2069,11 +2493,11 @@
 
       const inp = document.getElementById('buyer-qa-input');
       const btn = document.getElementById('buyer-qa-btn');
-      const rawQ = (inp?.value || '').trim();
+      const rawQ = toTitleCase(inp?.value || '');
       if (!rawQ) return alert("Pehle apna sawal likhein.");
 
       const safeQ = rawQ.replace(/•/g, '-').replace(/\|\|/g, '/');
-      const asker = (currentUser?.name || 'Buyer').replace(/[\[\]•]/g, '');
+      const asker = toTitleCase(currentUser?.name || 'Buyer').replace(/[\[\]•]/g, '');
       const stamp = formatDateTime(new Date());
       const updatedSpecs = `${lot.sizes_or_qty || ''} • QA[${asker} • ${stamp}]: ${safeQ}`;
 
@@ -2089,12 +2513,18 @@
       lot.sizes_or_qty = updatedSpecs;
       inp.value = '';
       alert("Aapka sawal seller ko bhej diya gaya hai! Jawab yahin Q&A mein show hoga.");
-      openBuyerDetail(lot.id);
+      openBuyerDetail(lot.id, true);
     }
 
     function closeBuyerDetail() {
       document.getElementById('buyer-detail-page').classList.add('hidden');
       document.getElementById('buyer-main-page').classList.remove('hidden');
+    }
+
+    function jumpToItemQAFromBooking() {
+      const targetId = activeLot?.id;
+      closeModal();
+      if (targetId) openBuyerDetail(targetId, true);
     }
 
     function openBook(id) {
@@ -2122,11 +2552,15 @@
 
     async function confirmOrder() {
       if (!activeLot) return;
-      const name = document.getElementById('buy-name').value.trim();
+      const name = toTitleCase(document.getElementById('buy-name').value);
       const phoneRaw = document.getElementById('buy-phone').value.trim();
       const phone = normalizeAndValidatePhone(phoneRaw) || phoneRaw;
-      const zone = document.getElementById('buy-zone').value.trim();
-      if (!name || !phone) return alert("Naam aur WhatsApp number lazmi likhein.");
+      const zone = toTitleCase(document.getElementById('buy-zone').value);
+      const street = toTitleCase(document.getElementById('buy-street').value);
+      const house = toTitleCase(document.getElementById('buy-house').value);
+      const landmark = toTitleCase(document.getElementById('buy-landmark').value);
+
+      if (!name || !phone || !zone) return alert("Naam, WhatsApp number, aur City/Area lazmi likhein.");
 
       const btn = document.getElementById('confirm-book-btn');
       btn.disabled = true;
@@ -2136,11 +2570,13 @@
       const wasRewardReady = loyaltyStamps >= LOYALTY_GOAL;
       const finalPrice = wasRewardReady ? Math.round(basePrice * (1 - LOYALTY_REWARD_PCT / 100)) : basePrice;
       const sellTimeLabel = formatDateTime(new Date());
+      const fullAddr = composeFullAddress(zone, street, house, landmark) || zone;
+      const buyerZoneTagged = `City: ${zone} | Addr: ${fullAddr}`;
 
       try {
         const { data: buyer, error: bErr } = await sb
           .from('users')
-          .upsert({ full_name: name, phone: phone, role: 'buyer', zone: zone }, { onConflict: 'phone' })
+          .upsert({ full_name: name, phone: phone, role: 'buyer', zone: buyerZoneTagged }, { onConflict: 'phone' })
           .select()
           .single();
 
@@ -2154,7 +2590,7 @@
           final_price: finalPrice,
           blind_slip_code: slip,
           delivery_status: 'booked',
-          admin_notes: `Sell Time: ${sellTimeLabel}`
+          admin_notes: `Sell Time: ${sellTimeLabel} | Payout: Pending Payout (24–48h)`
         });
 
         if (oErr) return alert("Order Error: " + oErr.message);
@@ -2173,7 +2609,7 @@
           ? `\n🎁 ${LOYALTY_REWARD_PCT}% OFF Loyalty Reward Use Ho Gaya! (New Stamp: 1/${LOYALTY_GOAL})`
           : `\nLoyalty Card Stamp: ${loyaltyStamps}/${LOYALTY_GOAL}`;
 
-        alert(`Mubarak! Order Reserved/Booked.\nOrder Code: ${slip}\nSell Time: ${sellTimeLabel}${rewardNote}\nSeller parcel delivery ke hawale karega.`);
+        alert(`Mubarak! Order Reserved/Booked.\nOrder Code: ${slip}\nAddress: ${fullAddr}\nSell Time: ${sellTimeLabel}${rewardNote}\nSeller confirm karne ke baad slip & dispatch flow chalega.`);
         closeModal();
         closeBuyerDetail();
         loadDeals();
@@ -2389,7 +2825,7 @@
     function getVal(id) {
       const sel = document.getElementById(id);
       if (!sel) return "";
-      if (sel.value === "Other") return document.getElementById(id + "-other")?.value.trim() || "Other";
+      if (sel.value === "Other") return toTitleCase(document.getElementById(id + "-other")?.value || "Other");
       return sel.value;
     }
 
@@ -2450,7 +2886,7 @@
         return `<button type="button" onclick="openSellerProposalModal('${lot.id}')" class="cursor-pointer text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 hover:bg-amber-400/30">SOLD / DONE</button>`;
       }
       if (st === 'reserved') {
-        return `<button type="button" onclick="openSellerProposalModal('${lot.id}')" class="cursor-pointer text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-orange-400/20 border border-orange-400/50 text-orange-300">RESERVED (Handover Needed)</button>`;
+        return `<button type="button" onclick="openSellerProposalModal('${lot.id}')" class="cursor-pointer text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-orange-400/20 border border-orange-400/50 text-orange-300">RESERVED (Slip / Handover)</button>`;
       }
       if (st === 'live') {
         return `<button type="button" onclick="openSellerProposalModal('${lot.id}')" class="cursor-pointer text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">LIVE (Click)</button>`;
@@ -2491,7 +2927,7 @@
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Reply to Admin →';
       submitBtn.onclick = async () => {
-        const replyVal = document.getElementById('prop-seller-reply-input').value.trim();
+        const replyVal = toTitleCase(document.getElementById('prop-seller-reply-input').value);
         const rateVal = Number(document.getElementById('prop-seller-rate-input').value);
 
         if (!replyVal && !(rateVal > 0)) {
@@ -2554,12 +2990,12 @@
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <strong class="text-white">${esc(lot.title)}</strong>
+              <strong class="text-white">${esc(toTitleCase(lot.title))}</strong>
               <span class="text-[10px] text-slate-400">${esc(q.meta)}</span>
             </div>
-            <p class="text-orange-300 font-semibold">Q: ${esc(q.question)}</p>
+            <p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>
             ${q.answer
-              ? `<p class="text-emerald-300 text-[11px]">Aapka Jawab: <span class="text-slate-200">${esc(q.answer)}</span></p>`
+              ? `<p class="text-emerald-300 text-[11px]">Aapka Jawab: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>`
               : ''}
             <div class="flex flex-col sm:flex-row gap-2 pt-1">
               <input type="text" id="${inputId}" placeholder="${q.answer ? 'Jawab update karein...' : 'Customer ke sawal ka jawab likhein...'}" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
@@ -2576,7 +3012,7 @@
       const lot = myLoadedLots.find(l => String(l.id) === String(lotId));
       if (!lot) return;
 
-      const replyRaw = document.getElementById(inputId)?.value.trim() || '';
+      const replyRaw = toTitleCase(document.getElementById(inputId)?.value || '');
       if (!replyRaw) return alert("Pehle jawab likhein.");
 
       const qaList = parseQAEntries(lot.sizes_or_qty);
@@ -2596,6 +3032,22 @@
       await loadDeals();
     }
 
+    async function sellerConfirmOrderSlip(orderId) {
+      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
+      if (!ord) return;
+
+      const confirmedStamp = formatDateTime(new Date());
+      const baseNotes = String(ord.admin_notes || '').trim();
+      const cleanedNotes = baseNotes.replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '');
+      const nextNotes = `${cleanedNotes ? cleanedNotes + ' | ' : ''}SellerConfirmed: ${confirmedStamp} | ReadyForSlip:YES`;
+
+      const { error } = await sb.from('orders').update({ admin_notes: nextNotes }).eq('id', orderId);
+      if (error) return alert("Confirm Error: " + error.message);
+
+      alert(`Order ${ord.blind_slip_code} Confirm Ho Gaya!\nCustomer details un-mask ho gayi hain aur LOTIX Blind-Drop Slip ready hai.`);
+      await loadSellerOrdersFlow();
+    }
+
     async function loadSellerOrdersFlow() {
       const phoneRaw = document.getElementById('check-phone')?.value.trim() || currentUser?.phone || '';
       const phone = normalizeAndValidatePhone(phoneRaw) || phoneRaw;
@@ -2606,11 +3058,14 @@
         return;
       }
 
-      const { data: sellerUser } = await sb.from('users').select('id').eq('phone', phone).maybeSingle();
+      const { data: sellerUser } = await sb.from('users').select('id, full_name, zone').eq('phone', phone).maybeSingle();
       if (!sellerUser) {
         box.innerHTML = `<p class="text-xs text-slate-400">Is number par koi seller orders nahi mile.</p>`;
         return;
       }
+
+      const sellerParts = String(sellerUser.full_name || '').split('—').map(s => s.trim());
+      const sellerPickupLabel = toTitleCase(sellerParts[1] || sellerUser.zone || 'LOTIX Pickup Hub');
 
       const { data: sellerLots } = await sb
         .from('lots')
@@ -2636,35 +3091,90 @@
         return;
       }
 
+      const buyerIds = [...new Set(orders.map(o => o.buyer_id).filter(Boolean))];
+      let buyersMap = {};
+      if (buyerIds.length) {
+        const { data: buyersList } = await sb.from('users').select('id, full_name, phone, zone').in('id', buyerIds);
+        (buyersList || []).forEach(b => { buyersMap[b.id] = parseBuyerMetaFromUser(b); });
+      }
+
       box.innerHTML = orders.map(ord => {
         const l = lotById[ord.lot_id] || {};
         const step = ord.delivery_status || 'booked';
         const isDone = step === 'dispatched' || step === 'delivered';
+        const confirmed = isSellerConfirmedOrder(ord);
+        const confirmedAt = extractConfirmedAt(ord);
+        const postexTrack = extractPostExTracking(ord);
+        const payoutInfo = extractDirectPayoutInfo(ord);
+        const buyerInfo = buyersMap[ord.buyer_id] || { name: 'Buyer', phone: 'Hidden', city: 'Karachi', addr: 'Hidden' };
         const riderInputId = `rider-${ord.id}`;
         const sellTime = formatDateTime(ord.created_at);
+
+        const payoutBadge = payoutInfo.paid
+          ? `<span class="text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300">Paid Direct ✓ (${esc(payoutInfo.ref)})</span>`
+          : `<span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300">Pending Payout (24–48h)</span>`;
 
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="font-black text-orange-400">${esc(ord.blind_slip_code)}</span>
-                <strong class="text-white ml-2">${esc(l.title || 'Stock Item')}</strong>
+                <strong class="text-white ml-2">${esc(toTitleCase(l.title || 'Stock Item'))}</strong>
                 <span class="text-slate-400 ml-1">• Rs. ${Number(ord.final_price || 0).toLocaleString()}</span>
               </div>
-              <span class="text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">
-                ${isDone ? 'DONE DEAL ✓' : esc(step)}
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${payoutBadge}
+                <span class="text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/20 text-emerald-300' : (confirmed ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-500/20 text-orange-300')}">
+                  ${isDone ? 'DONE DEAL ✓' : (confirmed ? 'SLIP READY' : 'CONFIRM NEEDED')}
+                </span>
+              </div>
             </div>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-400">
               <span>Sell / Booked Time: <strong class="text-slate-200">${esc(sellTime)}</strong></span>
+              ${confirmedAt ? `<span>Confirmed: <strong class="text-emerald-300">${esc(confirmedAt)}</strong></span>` : ''}
             </div>
 
-            ${ord.admin_notes ? `<p class="text-[11px] text-amber-300">${esc(ord.admin_notes)}</p>` : ''}
+            ${!confirmed ? `
+              <div class="bg-rose-500/10 border border-dashed border-rose-500/40 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p class="text-[11px] text-rose-200">
+                  <strong>Customer Data Masked:</strong> Phone &amp; complete address tabhi dikhenge jab aap <strong>Confirm &amp; Generate LOTIX Slip</strong> dabayenge.
+                </p>
+                <button type="button" onclick="sellerConfirmOrderSlip('${ord.id}')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-3.5 py-2 rounded-lg text-[11px] shrink-0">
+                  Confirm &amp; Generate LOTIX Slip ✓
+                </button>
+              </div>
+            ` : `
+              <div class="lotix-slip-card space-y-2">
+                <div class="flex items-center justify-between border-b border-dashed border-gray-400 pb-1.5">
+                  <div>
+                    <p class="font-black text-xs tracking-wide">LOTIX — BLIND-DROP DISPATCH SLIP</p>
+                    <p class="text-[10px] text-gray-600">Order: <strong>${esc(ord.blind_slip_code)}</strong> • Shipper: <strong>LOTIX</strong></p>
+                  </div>
+                  <button type="button" onclick="window.print()" class="no-print bg-gray-900 text-white px-2.5 py-1 rounded text-[10px] font-bold">Print Slip</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <p class="font-bold text-gray-500 text-[10px] uppercase">Pickup / Hub</p>
+                    <p class="font-semibold">${esc(sellerPickupLabel)}</p>
+                  </div>
+                  <div>
+                    <p class="font-bold text-gray-500 text-[10px] uppercase">Consignee (Full Address)</p>
+                    <p class="font-semibold">${esc(buyerInfo.name)} (${esc(buyerInfo.phone)})</p>
+                    <p class="text-gray-800">${esc(buyerInfo.addr)}</p>
+                  </div>
+                  <div>
+                    <p class="font-bold text-gray-500 text-[10px] uppercase">COD &amp; Courier</p>
+                    <p class="font-bold">COD: Rs. ${Number(ord.final_price || 0).toLocaleString()}</p>
+                    <p class="text-gray-700">PostEx Ref: ${esc(postexTrack || 'Assigned by LOTIX')}</p>
+                  </div>
+                </div>
+              </div>
+            `}
 
             ${!isDone ? `
               <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                <input type="text" id="${riderInputId}" placeholder="Bykea / Rider / Cargo detail (optional)" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
+                <input type="text" id="${riderInputId}" placeholder="Bykea / Rider / PostEx tracking detail (optional)" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
                 <button type="button" onclick="advanceOrderStage('${ord.id}', '${ord.lot_id}', 'dispatched', '${riderInputId}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">
                   Handed to Delivery ✓
                 </button>
@@ -2672,25 +3182,29 @@
                   Out of Stock
                 </button>
               </div>
-            ` : `<p class="text-[11px] text-emerald-300">Parcel delivery ke hawale ho chuka hai — Done Deal mukammal.</p>`}
+            ` : `<p class="text-[11px] text-emerald-300">Parcel delivery ke hawale ho chuka hai — Done Deal mukammal (24–48h direct payout track active).</p>`}
           </div>
         `;
       }).join('');
     }
 
     async function advanceOrderStage(orderId, lotId, stage, riderInputId) {
-      const riderVal = document.getElementById(riderInputId)?.value.trim() || '';
+      const riderVal = toTitleCase(document.getElementById(riderInputId)?.value || '');
       const doneTimeLabel = formatDateTime(new Date());
+      const { data: curOrd } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
+      const existingNotes = String(curOrd?.admin_notes || '').trim();
       const updateObj = { delivery_status: stage };
 
       if (stage === 'dispatched') {
         updateObj.deal_outcome = 'cracked';
-        updateObj.admin_notes = riderVal
+        const donePart = riderVal
           ? `Done Deal Time: ${doneTimeLabel} • Dispatched: ${riderVal}`
           : `Done Deal Time: ${doneTimeLabel}`;
+        const payoutPart = /Payout:/i.test(existingNotes) ? '' : ' | Payout: Pending Payout (24–48h)';
+        updateObj.admin_notes = `${existingNotes ? existingNotes + ' | ' : ''}${donePart}${payoutPart}`;
       } else if (stage === 'out_of_stock') {
         updateObj.deal_outcome = 'lost';
-        updateObj.admin_notes = `Out of Stock Time: ${doneTimeLabel}`;
+        updateObj.admin_notes = `${existingNotes ? existingNotes + ' | ' : ''}Out of Stock Time: ${doneTimeLabel}`;
       }
 
       const { error: oErr } = await sb.from('orders').update(updateObj).eq('id', orderId);
@@ -2728,11 +3242,11 @@
       const qtyNum = document.getElementById('sel-qty-num').value.trim();
       const qtyUnit = document.getElementById('sel-qty-unit').value;
 
-      const personName = document.getElementById('sel-person-name').value.trim();
-      const shopName = document.getElementById('sel-shop-name').value.trim();
+      const personName = toTitleCase(document.getElementById('sel-person-name').value);
+      const shopName = toTitleCase(document.getElementById('sel-shop-name').value);
       const phoneRaw = document.getElementById('sel-phone').value.trim();
       const phone = normalizeAndValidatePhone(phoneRaw) || phoneRaw;
-      const title = document.getElementById('sel-title').value.trim();
+      const title = toTitleCase(document.getElementById('sel-title').value);
       const showBrandOnSingle = mode === "single" && document.getElementById('sel-show-brand')?.checked;
 
       const roleOpt = getVal("sel-role-opt");
@@ -2741,7 +3255,7 @@
       const pickupOpt = mode === "single" ? getVal("sel-pickup-opt") : "Lotix Managed Blind-Drop";
       const payOpt = getVal("sel-pay-opt");
       const ntnOpt = getVal("sel-ntn-opt");
-      const extraDetails = document.getElementById('sel-details').value.trim();
+      const extraDetails = toTitleCase(document.getElementById('sel-details').value);
       const fileInput = document.getElementById('sel-file');
 
       let uploadedMediaUrl = "";
@@ -2878,7 +3392,7 @@
         return `
           <div onclick="openSellerProposalModal('${l.id}')" class="cursor-pointer bg-slate-950 hover:border-amber-400/60 transition border ${note ? 'border-amber-400/50' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-3">
             <div class="space-y-0.5">
-              <p class="text-xs font-bold text-white">${esc(l.title)}</p>
+              <p class="text-xs font-bold text-white">${esc(toTitleCase(l.title))}</p>
               <p class="text-[10px] text-orange-300">Uploaded: ${esc(uploadedWhen)}</p>
               <p class="text-[11px] text-slate-400">${esc(l.category)} • ${esc(l.sizes_or_qty)}</p>
               ${note ? `<p class="text-[11px] text-amber-300 font-semibold">Admin Proposal: ${esc(note)}</p>` : ''}
@@ -2899,7 +3413,7 @@
         formatDateTime(l.created_at),
         l.mode,
         l.category,
-        l.title,
+        toTitleCase(l.title),
         l.sizes_or_qty,
         Number(l.base_rate),
         l.status
@@ -2942,6 +3456,8 @@
     }
 
     // ==================== INITIAL BOOT ====================
+    recordFirstPartyVisit();
+    syncSignupRoleFields();
     loadLoyaltyStamps();
     renderCollabStories();
     renderPromoBanner();
