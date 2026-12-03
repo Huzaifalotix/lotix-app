@@ -288,7 +288,6 @@
         </div>
 
         <form onsubmit="addCrmLead(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-start">
-          <!-- Column 1: Brand Name + Contact Role Dropdown & Contact Name directly below -->
           <div class="space-y-2">
             <input type="text" id="crm-brand" required placeholder="Brand / Factory / Dealer Name *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -306,7 +305,6 @@
             </div>
           </div>
 
-          <!-- Column 2: WhatsApp / Phone + Category Dropdown -->
           <div class="space-y-2">
             <input type="text" id="crm-phone" required placeholder="WhatsApp / Phone *" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             <select id="crm-cat" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
@@ -317,7 +315,6 @@
             </select>
           </div>
 
-          <!-- Column 3: Area Dropdown + Pipeline Stage Dropdown -->
           <div class="space-y-2">
             <select id="crm-area-opt" onchange="toggleCrmCustom('crm-area-opt', 'crm-area-other')" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
               <option value="Karachi — SITE">Karachi — SITE</option>
@@ -338,7 +335,6 @@
             </select>
           </div>
 
-          <!-- Column 4: Follow-Up Date + Notes + Submit -->
           <div class="space-y-2">
             <input type="date" id="crm-followup" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             <input type="text" id="crm-notes" placeholder="Leftover / cut-size notes &amp; next step..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
@@ -403,7 +399,6 @@
         .replace(/\b\w+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
     }
 
-    // Auto-capitalize each word for text inputs/textareas in Admin (excluding passwords, numbers, search)
     document.addEventListener('input', (e) => {
       const el = e.target;
       if (!el || !['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
@@ -688,6 +683,7 @@
       const cleanRaw = raw.replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '');
       const segments = cleanRaw.split('•').map(s => s.trim()).filter(Boolean);
       const parsed = {
+        subCat: '',
         lotCat: '',
         quantity: '',
         specs: [],
@@ -703,11 +699,13 @@
       };
 
       segments.forEach((seg, idx) => {
-        if (seg.startsWith('LotCat:')) {
+        if (seg.startsWith('SubCat:')) {
+          parsed.subCat = seg.replace('SubCat:', '').trim();
+        } else if (seg.startsWith('LotCat:')) {
           parsed.lotCat = seg.replace('LotCat:', '').trim();
         } else if (seg.startsWith('Media:')) {
           parsed.mediaUrl = seg.replace('Media:', '').trim();
-        } else if (idx === 1 || (idx === 0 && !seg.startsWith('LotCat:'))) {
+        } else if (idx === 2 || (idx === 1 && !parsed.subCat && !seg.startsWith('LotCat:'))) {
           parsed.quantity = seg;
         } else if (seg.startsWith('Brand:')) {
           parsed.brandPublicity = seg.replace('Brand:', '').trim();
@@ -1075,7 +1073,7 @@
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${esc(statusLabel)}</span>
-                  <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
+                  <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
                   <span class="text-[11px] text-slate-400">Uploaded: <strong class="text-slate-200">${esc(uploadTimeStr)}</strong></span>
                   ${parsed.mediaUrl ? `<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">Photo/Media Attached</span>` : ''}
                   ${qaItems.length ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">${qaItems.length} Q&amp;A</span>` : ''}
@@ -1227,20 +1225,20 @@
       document.getElementById('full-detail-content').innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="border-b border-slate-800 pb-3">
-            <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}</span>
+            <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''}</span>
             <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">${esc(toTitleCase(lot.title))}</h2>
             <p class="text-xs text-slate-400 mt-1">Uploaded On: <strong class="text-slate-200">${createdDate}</strong></p>
           </div>
 
           <div class="space-y-1.5">
-            <p class="text-xs font-bold text-orange-300">Uploaded Stock Photo / Video</p>
+            <p class="text-xs font-bold text-orange-300">Uploaded Stock Photo / Video (Pre-Dispatch Proof)</p>
             ${renderMediaBlock(parsed.mediaUrl)}
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Items / Lot Category</p>
-              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(parsed.lotCat || 'Standard')}</p>
+              <p class="text-slate-400 text-[11px]">Sub-Category / Lot Type</p>
+              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(parsed.subCat || parsed.lotCat || 'Standard')}</p>
             </div>
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
               <p class="text-slate-400 text-[11px]">Quantity</p>
