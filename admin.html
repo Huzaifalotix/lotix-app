@@ -8,69 +8,70 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    /* Eye-Friendly Warm Charcoal & Soft Terracotta Override for Admin */
-    body.bg-slate-950,
-    .bg-slate-950 {
-      background-color: #14171c !important;
+    /* Fallback Layout & Base Styling in case Tailwind CDN is blocked or slow */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #14171c;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .bg-slate-900 {
-      background-color: #1c2026 !important;
+    .hidden { display: none !important; }
+    #pin-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #14171c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .bg-slate-900\/80,
-    .bg-slate-900\/90 {
-      background-color: rgba(28, 32, 38, 0.9) !important;
+    #pin-gate > div {
+      background-color: #1c2026;
+      border: 1px solid #2f3540;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
     }
-    .bg-slate-950\/60,
-    .bg-slate-950\/70,
-    .bg-slate-950\/90 {
-      background-color: rgba(20, 23, 28, 0.78) !important;
+    input, select, textarea {
+      background-color: #14171c;
+      color: #ffffff;
+      border: 1px solid #3a414e;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
     }
-    .bg-slate-800 {
-      background-color: #262b33 !important;
-    }
-    .border-slate-800,
-    .border-slate-700 {
-      border-color: #2f3540 !important;
-    }
-
-    /* Soft Muted Orange / Terracotta Accents (No Glare) */
-    .bg-orange-500,
-    .bg-orange-400 {
-      background-color: #d97736 !important;
-      color: #ffffff !important;
-    }
-    .hover\:bg-orange-400:hover,
-    .hover\:bg-orange-300:hover {
-      background-color: #c66829 !important;
-    }
-    .text-orange-400 {
-      color: #ea9a63 !important;
-    }
-    .text-orange-300 {
-      color: #f1b388 !important;
-    }
-    .bg-orange-500\/15,
-    .bg-orange-500\/20,
-    .bg-orange-400\/10,
-    .bg-orange-400\/15 {
-      background-color: rgba(217, 119, 54, 0.14) !important;
-    }
-    .border-orange-500,
-    .border-orange-500\/30,
-    .border-orange-500\/40,
-    .border-orange-400\/30,
-    .border-orange-400\/50 {
-      border-color: rgba(217, 119, 54, 0.35) !important;
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    /* Blinking Alert Animation for Ready-to-Send Slips */
+    body.bg-slate-950, .bg-slate-950 { background-color: #14171c !important; }
+    .bg-slate-900 { background-color: #1c2026 !important; }
+    .bg-slate-900\/80, .bg-slate-900\/90 { background-color: rgba(28, 32, 38, 0.9) !important; }
+    .bg-slate-950\/60, .bg-slate-950\/70, .bg-slate-950\/90 { background-color: rgba(20, 23, 28, 0.78) !important; }
+    .bg-slate-800 { background-color: #262b33 !important; }
+    .border-slate-800, .border-slate-700 { border-color: #2f3540 !important; }
+    .bg-orange-500, .bg-orange-400 { background-color: #d97736 !important; color: #ffffff !important; }
+    .hover\:bg-orange-400:hover, .hover\:bg-orange-300:hover { background-color: #c66829 !important; }
+    .text-orange-400 { color: #ea9a63 !important; }
+    .text-orange-300 { color: #f1b388 !important; }
+    .bg-orange-500\/15, .bg-orange-500\/20, .bg-orange-400\/10, .bg-orange-400\/15 { background-color: rgba(217, 119, 54, 0.14) !important; }
+    .border-orange-500, .border-orange-500\/30, .border-orange-500\/40, .border-orange-400\/30, .border-orange-400\/50 { border-color: rgba(217, 119, 54, 0.35) !important; }
+
     @keyframes lotixBlink {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.99); }
     }
-    .slip-blink-alert {
-      animation: lotixBlink 1.15s infinite;
-    }
+    .slip-blink-alert { animation: lotixBlink 1.15s infinite; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
@@ -100,7 +101,7 @@
         <div class="w-9 h-9 rounded-xl bg-orange-400 flex items-center justify-center font-black text-slate-950 text-lg">L</div>
         <div>
           <h1 class="font-bold text-base text-white leading-none">LOTIX FOUNDER OS</h1>
-          <p class="text-[11px] text-orange-300">Blind-Drop Slips • 24–48h Payout • Sourcing CRM • VC Metrics</p>
+          <p class="text-[11px] text-orange-300">Order Approval Gate • Blind-Drop Slips • 24–48h Payout</p>
         </div>
       </div>
 
@@ -113,7 +114,7 @@
     </div>
   </header>
 
-  <!-- ==================== FULL-PAGE DETAIL VIEW ==================== -->
+  <!-- FULL-PAGE DETAIL VIEW -->
   <section id="full-detail-page" class="hidden max-w-5xl mx-auto px-4 py-6 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
       <button onclick="closeFullDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
@@ -125,20 +126,20 @@
     <div id="full-detail-content" class="space-y-5"></div>
   </section>
 
-  <!-- ==================== MAIN DASHBOARD VIEW ==================== -->
+  <!-- MAIN DASHBOARD VIEW -->
   <main id="main-dashboard" class="max-w-6xl mx-auto px-4 py-6 space-y-5">
 
-    <!-- BLINKING ALERT FOR NEW READY-TO-SEND SELLER SLIPS -->
+    <!-- BLINKING ALERT ONLY FOR NEW UN-APPROVED ORDERS OR UN-SENT READY SLIPS -->
     <div id="slip-blink-banner" class="hidden slip-blink-alert bg-amber-400/15 border-2 border-amber-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
       <div class="flex items-center gap-3">
         <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block shrink-0"></span>
         <div>
-          <p id="slip-blink-title" class="text-sm font-black text-amber-300">NEW SLIP READY — SEND TO SELLER ON WHATSAPP</p>
-          <p id="slip-blink-sub" class="text-xs text-slate-200">Seller ne order confirm kar diya hai; slip &amp; customer details ready hain.</p>
+          <p id="slip-blink-title" class="text-sm font-black text-amber-300">NEW ORDER / SLIP ACTION REQUIRED</p>
+          <p id="slip-blink-sub" class="text-xs text-slate-200">Approve karne par blink khatam ho jayega.</p>
         </div>
       </div>
       <button onclick="jumpToReadySlips()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
-        Open Ready Slips →
+        Open Orders &amp; Slips →
       </button>
     </div>
 
@@ -214,14 +215,13 @@
       </div>
     </div>
 
-    <!-- FIRST-PARTY LOCAL VISIT / LINK COUNTER STRIP -->
     <div id="first-party-visit-bar" class="bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
       <span>First-Party Browser Visits (Local): <strong id="fp-visits-count" class="text-orange-300">0</strong></span>
       <span>Source / Referrer: <strong id="fp-visits-ref" class="text-slate-200">Direct</strong></span>
       <span>Last Seen: <strong id="fp-visits-last" class="text-slate-200">—</strong></span>
     </div>
 
-    <!-- TABS (1. APPROVALS, 2. SLIPS & DEALS, 3. USERS, 4. MONTHLY VC, 5. SOURCING CRM) -->
+    <!-- TABS -->
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
       <div class="flex flex-wrap gap-2">
         <button onclick="switchTab('approvals')" id="tab-approvals" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950">1. Stock Approvals</button>
@@ -244,7 +244,6 @@
       <div id="orders-list" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 3: REGISTERED USERS DIRECTORY -->
     <section id="sec-users" class="hidden space-y-3">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -257,7 +256,6 @@
         </div>
         <span id="usr-showing-badge" class="text-xs text-sky-300 font-semibold">0 Users</span>
       </div>
-
       <div id="users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
@@ -279,12 +277,11 @@
       </table>
     </section>
 
-    <!-- TAB 5: BRAND & SUPPLIER SOURCING CRM -->
     <section id="sec-crm" class="hidden space-y-4">
       <div class="bg-slate-900 border border-orange-400/35 rounded-2xl p-5 space-y-4">
         <div>
           <h3 class="text-base font-bold text-white">Brand, Factory &amp; Lot Sourcing CRM</h3>
-          <p class="text-xs text-slate-400">Karachi ke brands, warehouse/floor managers, aur lot dealers ke leads, trial lots, aur follow-ups sambhalein</p>
+          <p class="text-xs text-slate-400">Karachi ke brands, warehouse/floor managers, aur lot dealers ke leads sambhalein</p>
         </div>
 
         <form onsubmit="addCrmLead(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 items-start">
@@ -301,7 +298,7 @@
                 <option value="Other">Other (Custom Role)</option>
               </select>
               <input type="text" id="crm-role-other" placeholder="Role type karein..." class="hidden w-full bg-slate-900 border border-orange-400/50 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-              <input type="text" id="crm-contact" required placeholder="Contact Name (e.g. Kashif) *" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <input type="text" id="crm-contact" required placeholder="Contact Name *" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
 
@@ -412,9 +409,7 @@
       const formatted = String(el.value || '').replace(/\b([a-zA-Z])([a-zA-Z']*)/g, (_, first, rest) => first.toUpperCase() + rest.toLowerCase());
       if (formatted !== el.value) {
         el.value = formatted;
-        if (typeof start === 'number' && typeof end === 'number') {
-          el.setSelectionRange(start, end);
-        }
+        if (typeof start === 'number' && typeof end === 'number') el.setSelectionRange(start, end);
       }
     });
 
@@ -422,32 +417,18 @@
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
       if (!sel || !inp) return;
-      if (sel.value === "Other") {
-        inp.classList.remove("hidden");
-        inp.required = true;
-      } else {
-        inp.classList.add("hidden");
-        inp.required = false;
-        inp.value = "";
-      }
+      if (sel.value === "Other") { inp.classList.remove("hidden"); inp.required = true; }
+      else { inp.classList.add("hidden"); inp.required = false; inp.value = ""; }
     }
 
     function getCrmDropdownValue(selectId, inputId) {
       const sel = document.getElementById(selectId);
       if (!sel) return "";
-      if (sel.value === "Other") {
-        return toTitleCase(document.getElementById(inputId)?.value || "Other");
-      }
-      return sel.value;
+      return sel.value === "Other" ? toTitleCase(document.getElementById(inputId)?.value || "Other") : sel.value;
     }
 
     function loadCrmLeads() {
-      try {
-        const raw = localStorage.getItem(CRM_STORAGE_KEY);
-        crmLeads = raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        crmLeads = [];
-      }
+      try { crmLeads = JSON.parse(localStorage.getItem(CRM_STORAGE_KEY) || '[]'); } catch (_) { crmLeads = []; }
       document.getElementById('crm-tab-count').textContent = crmLeads.length;
     }
 
@@ -461,8 +442,7 @@
       const roleVal = getCrmDropdownValue('crm-role', 'crm-role-other');
       const contactName = toTitleCase(document.getElementById('crm-contact').value);
       const areaVal = getCrmDropdownValue('crm-area-opt', 'crm-area-other') || 'Karachi';
-
-      const lead = {
+      crmLeads.unshift({
         id: "CRM-" + Date.now(),
         brand: toTitleCase(document.getElementById('crm-brand').value),
         contact: `${contactName} (${roleVal})`,
@@ -473,8 +453,7 @@
         followUp: document.getElementById('crm-followup').value || '',
         notes: toTitleCase(document.getElementById('crm-notes').value),
         createdAt: formatDateTime(new Date())
-      };
-      crmLeads.unshift(lead);
+      });
       saveCrmLeads();
       e.target.reset();
       toggleCrmCustom('crm-role', 'crm-role-other');
@@ -482,98 +461,35 @@
       renderCrmLeads();
     }
 
-    function updateCrmStage(leadId, newStage) {
-      const target = crmLeads.find(l => l.id === leadId);
-      if (!target) return;
-      target.stage = newStage;
-      saveCrmLeads();
-      renderCrmLeads();
-    }
-
-    function deleteCrmLead(leadId) {
-      crmLeads = crmLeads.filter(l => l.id !== leadId);
-      saveCrmLeads();
-      renderCrmLeads();
-    }
+    function updateCrmStage(leadId, newStage) { const t = crmLeads.find(l => l.id === leadId); if (t) { t.stage = newStage; saveCrmLeads(); renderCrmLeads(); } }
+    function deleteCrmLead(leadId) { crmLeads = crmLeads.filter(l => l.id !== leadId); saveCrmLeads(); renderCrmLeads(); }
 
     function renderCrmLeads() {
       const q = (document.getElementById('crm-search')?.value || '').trim().toLowerCase();
       const stFlt = document.getElementById('crm-stage-flt')?.value || 'ALL';
-
-      const filtered = crmLeads.filter(l => {
-        if (stFlt !== 'ALL' && l.stage !== stFlt) return false;
-        if (q) {
-          const hay = `${l.brand} ${l.contact} ${l.phone} ${l.area} ${l.category} ${l.notes}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
+      const filtered = crmLeads.filter(l => (stFlt === 'ALL' || l.stage === stFlt) && (!q || `${l.brand} ${l.contact} ${l.phone} ${l.area} ${l.category} ${l.notes}`.toLowerCase().includes(q)));
       document.getElementById('crm-showing-badge').textContent = `${filtered.length} Leads`;
       const box = document.getElementById('crm-leads-list');
-      if (!filtered.length) {
-        box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi sourcing lead match nahi hui. Upar form se lead add karein.</div>`;
-        return;
-      }
-
+      if (!filtered.length) { box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi sourcing lead match nahi hui.</div>`; return; }
       box.innerHTML = filtered.map(l => {
-        const pitch = `Assalam-o-Alaikum ${l.contact}, Lotix se baat kar raha hoon (${l.area}). Hum leftover / cut-size stock par 100% blind-drop aur 24–48h direct cash payout dete hain—kya hum 1 chhote trial lot par baat kar sakte hain?`;
-        return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-white text-sm">${esc(toTitleCase(l.brand))}</span>
-                <span class="text-[10px] font-bold bg-orange-400/20 text-orange-300 px-2.5 py-0.5 rounded-full">${esc(l.category)}</span>
-                <span class="text-[11px] text-slate-400">${esc(toTitleCase(l.area))} • ${esc(l.phone)}</span>
-              </div>
-              <p class="text-slate-300">Contact: <strong>${esc(toTitleCase(l.contact))}</strong> ${l.followUp ? `• Follow-Up: <strong class="text-amber-300">${esc(l.followUp)}</strong>` : ''}</p>
-              ${l.notes ? `<p class="text-slate-400">${esc(toTitleCase(l.notes))}</p>` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-              <select onchange="updateCrmStage('${l.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">
-                ${['New Lead', 'Contacted / Pitch Sent', 'Trial Lot Requested', 'Onboarded / Active'].map(st => `<option value="${st}" ${l.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
-              </select>
-              <a href="${formatWhatsAppLink(l.phone, pitch)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3 py-1.5 rounded-xl font-bold">WhatsApp Pitch</a>
-              <button onclick="deleteCrmLead('${l.id}')" class="bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 px-2.5 py-1.5 rounded-xl font-bold">✕</button>
-            </div>
-          </div>
-        `;
+        const pitch = `Assalam-o-Alaikum ${l.contact}, Lotix se baat kar raha hoon (${l.area}). Hum leftover / cut-size stock par 100% blind-drop aur 24–48h direct cash payout dete hain.`;
+        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-white text-sm">${esc(toTitleCase(l.brand))}</span><span class="text-[10px] font-bold bg-orange-400/20 text-orange-300 px-2.5 py-0.5 rounded-full">${esc(l.category)}</span><span class="text-[11px] text-slate-400">${esc(toTitleCase(l.area))} • ${esc(l.phone)}</span></div><p class="text-slate-300">Contact: <strong>${esc(toTitleCase(l.contact))}</strong></p></div><div class="flex flex-wrap items-center gap-2"><select onchange="updateCrmStage('${l.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">${['New Lead', 'Contacted / Pitch Sent', 'Trial Lot Requested', 'Onboarded / Active'].map(st => `<option value="${st}" ${l.stage === st ? 'selected' : ''}>${st}</option>`).join('')}</select><a href="${formatWhatsAppLink(l.phone, pitch)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl font-bold">WhatsApp Pitch</a><button onclick="deleteCrmLead('${l.id}')" class="bg-rose-500/15 text-rose-300 px-2.5 py-1.5 rounded-xl font-bold">✕</button></div></div>`;
       }).join('');
     }
 
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
+    function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function formatDateTime(isoOrDate) {
       if (!isoOrDate) return 'N/A';
       const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
       if (isNaN(d.getTime())) return String(isoOrDate);
-      const dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-      return `${dateStr} • ${timeStr}`;
+      return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} • ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
     }
 
     function extractQAEntries(rawStr) {
-      const str = String(rawStr || '');
-      const list = [];
-      const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g;
-      let m;
-      while ((m = regex.exec(str)) !== null) {
-        const meta = m[1].trim();
-        const body = m[2].trim();
-        const ansParts = body.split(/\s*\|\|\s*Ans:\s*/i);
-        list.push({
-          rawMatch: m[0],
-          meta,
-          question: ansParts[0]?.trim() || '',
-          answer: ansParts[1]?.trim() || ''
-        });
+      const list = []; const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g; let m;
+      while ((m = regex.exec(String(rawStr || ''))) !== null) {
+        const ansParts = m[2].trim().split(/\s*\|\|\s*Ans:\s*/i);
+        list.push({ rawMatch: m[0], meta: m[1].trim(), question: ansParts[0]?.trim() || '', answer: ansParts[1]?.trim() || '' });
       }
       return list;
     }
@@ -582,25 +498,33 @@
       const digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '#';
       const intl = digits.startsWith('0') ? '92' + digits.slice(1) : digits;
-      const q = customText ? `?text=${encodeURIComponent(customText)}` : '';
-      return `https://wa.me/${intl}${q}`;
+      return `https://wa.me/${intl}${customText ? `?text=${encodeURIComponent(customText)}` : ''}`;
     }
 
-    function isSlipReadyToSend(o) {
+    function isOrderApprovedByAdmin(o) {
       const notes = String(o?.admin_notes || '');
-      const confirmed = /SellerConfirmed:/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(String(o?.delivery_status || '').toLowerCase());
-      const alreadySent = /SlipSent:YES/i.test(notes);
-      return confirmed && !alreadySent;
-    }
-
-    function extractPostExFromOrder(o) {
-      const m = String(o?.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i);
-      return m ? m[1].trim() : '';
+      const st = String(o?.delivery_status || '').toLowerCase();
+      return /OrderApproved:YES/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(st) || /SellerConfirmed:/i.test(notes) || /SlipSent:YES/i.test(notes) || isPaidDirectOrder(o);
     }
 
     function isPaidDirectOrder(o) {
       const notes = String(o?.admin_notes || '');
       return /Payout:\s*Paid Direct/i.test(notes) || String(o?.deal_outcome || '').toLowerCase() === 'paid_direct';
+    }
+
+    function shouldBlinkOrder(o) {
+      const notes = String(o?.admin_notes || '');
+      const st = String(o?.delivery_status || '').toLowerCase();
+      if (isPaidDirectOrder(o) || /SlipSent:YES/i.test(notes) || ['dispatched', 'delivered'].includes(st) || String(o?.deal_outcome || '').toLowerCase() === 'lost') {
+        return false;
+      }
+      const awaitingAdminApproval = !isOrderApprovedByAdmin(o);
+      const sellerConfirmedAndUnsent = /SellerConfirmed:/i.test(notes) && !/SlipSent:YES/i.test(notes);
+      return awaitingAdminApproval || sellerConfirmedAndUnsent;
+    }
+
+    function extractPostExFromOrder(o) {
+      return String(o?.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i)?.[1]?.trim() || '';
     }
 
     function buildSellerSlipWhatsAppText(o, lot, seller, buyer) {
@@ -618,20 +542,18 @@
     }
 
     function updateSlipBlinkBanner() {
-      const readySlips = allOrders.filter(isSlipReadyToSend);
+      const activeAlerts = allOrders.filter(shouldBlinkOrder);
       const banner = document.getElementById('slip-blink-banner');
       const badge = document.getElementById('tab-ready-slips-badge');
       if (!banner || !badge) return;
 
-      if (readySlips.length > 0) {
+      if (activeAlerts.length > 0) {
         banner.classList.remove('hidden');
         badge.classList.remove('hidden');
-        badge.textContent = readySlips.length;
-        const firstCode = readySlips[0].blind_slip_code || '';
-        document.getElementById('slip-blink-title').textContent =
-          `${readySlips.length} NEW SLIP${readySlips.length > 1 ? 'S' : ''} READY TO SEND ON SELLER WHATSAPP`;
-        document.getElementById('slip-blink-sub').textContent =
-          `Latest Slip: ${firstCode} — Seller ne confirm kar diya hai; ek click mein free WhatsApp par bhejein.`;
+        badge.textContent = activeAlerts.length;
+        const firstCode = activeAlerts[0].blind_slip_code || '';
+        document.getElementById('slip-blink-title').textContent = `${activeAlerts.length} NEW ORDER / SLIP ACTION${activeAlerts.length > 1 ? 'S' : ''}`;
+        document.getElementById('slip-blink-sub').textContent = `Latest: ${firstCode} — Approve karte hi blink band ho jayega.`;
       } else {
         banner.classList.add('hidden');
         badge.classList.add('hidden');
@@ -643,24 +565,41 @@
       document.getElementById('sec-orders')?.scrollIntoView({ behavior: 'smooth' });
     }
 
+    async function approveOrderForSellerSlip(orderId) {
+      const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
+      let notes = String(cur?.admin_notes || '').trim();
+      notes = notes.replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
+      notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES (${formatDateTime(new Date())})`;
+      await sb.from('orders').update({ admin_notes: notes, delivery_status: 'admin_approved' }).eq('id', orderId);
+      await loadAllData();
+    }
+
+    async function markOrderDeliveredAndStamp(orderId) {
+      const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
+      let notes = String(cur?.admin_notes || '').trim();
+      if (!/Done Deal Time:/i.test(notes)) {
+        notes = `${notes ? notes + ' | ' : ''}Done Deal Time: ${formatDateTime(new Date())}`;
+      }
+      await sb.from('orders').update({ delivery_status: 'delivered', admin_notes: notes }).eq('id', orderId);
+      await loadAllData();
+    }
+
     async function savePostExAndMarkSent(orderId, sellerPhone, slipText) {
       const inp = document.getElementById(`postex-inp-${orderId}`);
       const trackVal = toTitleCase(inp?.value || '');
       const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
       let notes = String(cur?.admin_notes || '').trim();
-      notes = notes.replace(/\s*\|\s*PostEx:[^|]+/gi, '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SlipSent:[^\s|]+/gi, '');
+      notes = notes.replace(/\s*\|\s*PostEx:[^|]+/gi, '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SlipSent:[^\s|]+/gi, '').replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
       if (trackVal) notes = `${notes ? notes + ' | ' : ''}PostEx: ${trackVal}`;
-      notes = `${notes ? notes + ' | ' : ''}SlipSent:YES`;
+      notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES | SlipSent:YES`;
 
-      await sb.from('orders').update({ admin_notes: notes }).eq('id', orderId);
-      if (sellerPhone) {
-        window.open(formatWhatsAppLink(sellerPhone, slipText), '_blank');
-      }
+      await sb.from('orders').update({ admin_notes: notes, delivery_status: 'dispatched' }).eq('id', orderId);
+      if (sellerPhone) window.open(formatWhatsAppLink(sellerPhone, slipText), '_blank');
       await loadAllData();
     }
 
     async function toggleDirectPayoutStatus(orderId) {
-      const { data: cur } = await sb.from('orders').select('admin_notes, deal_outcome').eq('id', orderId).maybeSingle();
+      const { data: cur } = await sb.from('orders').select('admin_notes, deal_outcome, delivery_status').eq('id', orderId).maybeSingle();
       if (!cur) return;
       let notes = String(cur.admin_notes || '').trim();
       const alreadyPaid = /Payout:\s*Paid Direct/i.test(notes) || cur.deal_outcome === 'paid_direct';
@@ -671,9 +610,10 @@
         await sb.from('orders').update({ admin_notes: notes, deal_outcome: 'cracked' }).eq('id', orderId);
       } else {
         const refInput = toTitleCase(document.getElementById(`payout-ref-${orderId}`)?.value || '') || formatDateTime(new Date());
-        notes = notes.replace(/\s*\|\s*Payout:\s*Pending Payout(?:\s*\(24–48h\))?/gi, '');
-        notes = `${notes ? notes + ' | ' : ''}Payout: Paid Direct (${refInput})`;
-        await sb.from('orders').update({ admin_notes: notes }).eq('id', orderId);
+        notes = notes.replace(/\s*\|\s*Payout:\s*Pending Payout(?:\s*\(24–48h\))?/gi, '').replace(/\s*\|\s*SlipSent:[^\s|]+/gi, '').replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
+        if (!/Done Deal Time:/i.test(notes)) notes = `${notes ? notes + ' | ' : ''}Done Deal Time: ${formatDateTime(new Date())}`;
+        notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES | SlipSent:YES | Payout: Paid Direct (${refInput})`;
+        await sb.from('orders').update({ admin_notes: notes, delivery_status: 'delivered' }).eq('id', orderId);
       }
       await loadAllData();
     }
@@ -682,84 +622,33 @@
       const raw = String(rawStr || '');
       const cleanRaw = raw.replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '');
       const segments = cleanRaw.split('•').map(s => s.trim()).filter(Boolean);
-      const parsed = {
-        subCat: '',
-        lotCat: '',
-        quantity: '',
-        specs: [],
-        brandPublicity: '',
-        source: '',
-        dispatch: '',
-        payment: '',
-        tax: '',
-        origWorth: null,
-        offPct: null,
-        mediaUrl: '',
-        raw
-      };
-
+      const parsed = { subCat: '', lotCat: '', quantity: '', specs: [], brandPublicity: '', source: '', dispatch: '', payment: '', tax: '', origWorth: null, offPct: null, mediaUrl: '', raw };
       segments.forEach((seg, idx) => {
-        if (seg.startsWith('SubCat:')) {
-          parsed.subCat = seg.replace('SubCat:', '').trim();
-        } else if (seg.startsWith('LotCat:')) {
-          parsed.lotCat = seg.replace('LotCat:', '').trim();
-        } else if (seg.startsWith('Media:')) {
-          parsed.mediaUrl = seg.replace('Media:', '').trim();
-        } else if (idx === 2 || (idx === 1 && !parsed.subCat && !seg.startsWith('LotCat:'))) {
-          parsed.quantity = seg;
-        } else if (seg.startsWith('Brand:')) {
-          parsed.brandPublicity = seg.replace('Brand:', '').trim();
-        } else if (seg.startsWith('Src:')) {
-          parsed.source = seg.replace('Src:', '').trim();
-        } else if (seg.startsWith('Dispatch:')) {
-          parsed.dispatch = seg.replace('Dispatch:', '').trim();
-        } else if (seg.startsWith('Pay:')) {
-          parsed.payment = seg.replace('Pay:', '').trim();
-        } else if (seg.startsWith('Tax:')) {
-          parsed.tax = seg.replace('Tax:', '').trim();
-        } else if (seg.startsWith('Orig:')) {
-          const origM = seg.match(/Orig:\s*Rs\.?\s*(\d+)/i);
-          const offM = seg.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i);
-          if (origM) parsed.origWorth = Number(origM[1]);
-          if (offM) parsed.offPct = Number(offM[1]);
-        } else {
-          parsed.specs.push(seg);
-        }
+        if (seg.startsWith('SubCat:')) parsed.subCat = seg.replace('SubCat:', '').trim();
+        else if (seg.startsWith('LotCat:')) parsed.lotCat = seg.replace('LotCat:', '').trim();
+        else if (seg.startsWith('Media:')) parsed.mediaUrl = seg.replace('Media:', '').trim();
+        else if (idx === 2 || (idx === 1 && !parsed.subCat && !seg.startsWith('LotCat:'))) parsed.quantity = seg;
+        else if (seg.startsWith('Brand:')) parsed.brandPublicity = seg.replace('Brand:', '').trim();
+        else if (seg.startsWith('Src:')) parsed.source = seg.replace('Src:', '').trim();
+        else if (seg.startsWith('Dispatch:')) parsed.dispatch = seg.replace('Dispatch:', '').trim();
+        else if (seg.startsWith('Pay:')) parsed.payment = seg.replace('Pay:', '').trim();
+        else if (seg.startsWith('Tax:')) parsed.tax = seg.replace('Tax:', '').trim();
+        else if (seg.startsWith('Orig:')) {
+          const origM = seg.match(/Orig:\s*Rs\.?\s*(\d+)/i); const offM = seg.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i);
+          if (origM) parsed.origWorth = Number(origM[1]); if (offM) parsed.offPct = Number(offM[1]);
+        } else parsed.specs.push(seg);
       });
-
       if (!parsed.mediaUrl) {
         const urlM = raw.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
         if (urlM) parsed.mediaUrl = urlM[1];
       }
-
       return parsed;
     }
 
     function renderMediaBlock(mediaUrl) {
-      if (!mediaUrl) {
-        return `
-          <div class="bg-slate-950 border border-dashed border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">
-            Is listing ke sath koi photo/video attach nahi hui.
-          </div>
-        `;
-      }
-      const isVideo = /\.(mp4|mov|webm|ogg)(\?|$)/i.test(mediaUrl);
-      if (isVideo) {
-        return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-            <video src="${esc(mediaUrl)}" controls class="max-h-80 w-full rounded-lg bg-black"></video>
-            <a href="${esc(mediaUrl)}" target="_blank" class="inline-block text-[11px] text-orange-300 underline">Open Video in New Tab →</a>
-          </div>
-        `;
-      }
-      return `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-          <img src="${esc(mediaUrl)}" alt="Uploaded Stock Photo" class="max-h-96 w-auto max-w-full rounded-lg object-contain mx-auto border border-slate-800" onerror="this.outerHTML='<p class=\\'text-xs text-rose-400\\'>Photo load nahi ho saki—check karein ke Supabase bucket public hai ya nahi.</p>'" />
-          <div class="text-right">
-            <a href="${esc(mediaUrl)}" target="_blank" class="text-[11px] text-orange-300 underline">Full Size Image →</a>
-          </div>
-        </div>
-      `;
+      if (!mediaUrl) return `<div class="bg-slate-950 border border-dashed border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">Is listing ke sath koi photo/video attach nahi hui.</div>`;
+      if (/\.(mp4|mov|webm|ogg)(\?|$)/i.test(mediaUrl)) return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><video src="${esc(mediaUrl)}" controls class="max-h-80 w-full rounded-lg bg-black"></video></div>`;
+      return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><img src="${esc(mediaUrl)}" alt="Uploaded Stock Photo" class="max-h-96 w-auto max-w-full rounded-lg object-contain mx-auto border border-slate-800" /></div>`;
     }
 
     function unlockAdmin() {
@@ -785,14 +674,8 @@
     }
 
     function setPeriod(p) {
-      currentPeriod = p;
-      customMonthVal = '';
-      document.getElementById('month-picker').value = '';
-      ['today', 'month', 'all'].forEach(k => {
-        document.getElementById('p-' + k).className = k === p
-          ? "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950"
-          : "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
-      });
+      currentPeriod = p; customMonthVal = ''; document.getElementById('month-picker').value = '';
+      ['today', 'month', 'all'].forEach(k => document.getElementById('p-' + k).className = k === p ? "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950" : "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300");
       applyFilters();
     }
 
@@ -800,23 +683,17 @@
       customMonthVal = document.getElementById('month-picker').value;
       if (customMonthVal) {
         currentPeriod = 'custom';
-        ['today', 'month', 'all'].forEach(k => {
-          document.getElementById('p-' + k).className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
-        });
+        ['today', 'month', 'all'].forEach(k => document.getElementById('p-' + k).className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300");
         applyFilters();
       }
     }
 
     function matchesPeriod(dateStr) {
       if (!dateStr || currentPeriod === 'all') return true;
-      const d = new Date(dateStr);
-      const now = new Date();
+      const d = new Date(dateStr); const now = new Date();
       if (currentPeriod === 'today') return d.toDateString() === now.toDateString();
       if (currentPeriod === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      if (currentPeriod === 'custom' && customMonthVal) {
-        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        return ym === customMonthVal;
-      }
+      if (currentPeriod === 'custom' && customMonthVal) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === customMonthVal;
       return true;
     }
 
@@ -828,18 +705,10 @@
         sb.from('orders').select('*').order('created_at', { ascending: false })
       ]);
 
-      allLots = lots || [];
-      allUsers = users || [];
-      allOrders = orders || [];
-
-      userMap = {};
-      allUsers.forEach(u => userMap[u.id] = u);
-      lotMap = {};
-      allLots.forEach(l => lotMap[l.id] = l);
-      orderByLotMap = {};
-      allOrders.forEach(o => {
-        if (!orderByLotMap[o.lot_id]) orderByLotMap[o.lot_id] = o;
-      });
+      allLots = lots || []; allUsers = users || []; allOrders = orders || [];
+      userMap = {}; allUsers.forEach(u => userMap[u.id] = u);
+      lotMap = {}; allLots.forEach(l => lotMap[l.id] = l);
+      orderByLotMap = {}; allOrders.forEach(o => { if (!orderByLotMap[o.lot_id]) orderByLotMap[o.lot_id] = o; });
 
       document.getElementById('orders-tab-count').textContent = allOrders.length;
       document.getElementById('users-tab-count').textContent = allUsers.length;
@@ -853,53 +722,20 @@
       applyFilters();
       renderUsersDirectory();
       renderMonthlyTable();
-
-      if (activeDetailLotId) {
-        openFullDetail(activeDetailLotId, false);
-      }
+      if (activeDetailLotId) openFullDetail(activeDetailLotId, false);
     }
 
     function renderUsersDirectory() {
       const q = (document.getElementById('usr-search')?.value || '').trim().toLowerCase();
       const roleFlt = document.getElementById('usr-role-flt')?.value || 'ALL';
-
-      const filtered = allUsers.filter(u => {
-        if (roleFlt === 'buyer' && u.role !== 'buyer') return false;
-        if (roleFlt === 'seller' && u.role === 'buyer') return false;
-        if (q) {
-          const hay = `${u.full_name || ''} ${u.phone || ''} ${u.zone || ''} ${u.role || ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
+      const filtered = allUsers.filter(u => (roleFlt !== 'buyer' || u.role === 'buyer') && (roleFlt !== 'seller' || u.role !== 'buyer') && (!q || `${u.full_name || ''} ${u.phone || ''} ${u.zone || ''} ${u.role || ''}`.toLowerCase().includes(q)));
       document.getElementById('usr-showing-badge').textContent = `${filtered.length} Users`;
       const box = document.getElementById('users-list');
-
-      if (!filtered.length) {
-        box.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi registered user nahi hai.</div>`;
-        return;
-      }
-
+      if (!filtered.length) { box.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi registered user nahi hai.</div>`; return; }
       box.innerHTML = filtered.map(u => {
-        const joined = formatDateTime(u.created_at);
         const isBuyer = u.role === 'buyer';
         const displayName = toTitleCase(u.full_name || 'N/A');
-        const welcomeMsg = `Assalam-o-Alaikum ${displayName}, Lotix team se rabta kiya hai.`;
-        return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${isBuyer ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-400/20 text-orange-300'}">${esc(isBuyer ? 'Buyer' : (u.role || 'Seller'))}</span>
-                <span class="text-[11px] text-slate-500">Joined: ${esc(joined)}</span>
-              </div>
-              <p class="font-bold text-white text-sm">${esc(displayName)}</p>
-              <p class="text-xs text-slate-300 font-semibold">${esc(u.phone || 'N/A')}</p>
-              <p class="text-[11px] text-slate-400">${esc(u.zone || 'Area not specified')}</p>
-            </div>
-            ${u.phone ? `<a href="${formatWhatsAppLink(u.phone, welcomeMsg)}" target="_blank" class="shrink-0 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3 py-1.5 rounded-xl text-xs font-bold">WhatsApp</a>` : ''}
-          </div>
-        `;
+        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${isBuyer ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-400/20 text-orange-300'}">${esc(isBuyer ? 'Buyer' : (u.role || 'Seller'))}</span><span class="text-[11px] text-slate-500">Joined: ${esc(formatDateTime(u.created_at))}</span></div><p class="font-bold text-white text-sm">${esc(displayName)}</p><p class="text-xs text-slate-300 font-semibold">${esc(u.phone || 'N/A')}</p><p class="text-[11px] text-slate-400">${esc(u.zone || 'Area not specified')}</p></div>${u.phone ? `<a href="${formatWhatsAppLink(u.phone)}" target="_blank" class="shrink-0 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold">WhatsApp</a>` : ''}</div>`;
       }).join('');
     }
 
@@ -907,9 +743,7 @@
       const lot = lotMap[o.lot_id] || {};
       const base = Number(lot.base_rate || 0);
       const listed = Number(o.final_price || 0);
-      const settled = o.negotiated_price !== null && o.negotiated_price !== undefined && o.negotiated_price !== ''
-        ? Number(o.negotiated_price)
-        : listed;
+      const settled = (o.negotiated_price !== null && o.negotiated_price !== undefined && o.negotiated_price !== '') ? Number(o.negotiated_price) : listed;
       const deliv = Number(o.delivery_cost || 0);
       const outcome = o.deal_outcome === 'lost' ? 'lost' : 'cracked';
       const bargainDiff = Math.max(0, listed - settled);
@@ -926,15 +760,11 @@
       const filteredOrders = allOrders.filter(o => {
         if (!matchesPeriod(o.created_at)) return false;
         const f = getOrderFinancials(o);
-        const buyer = userMap[o.buyer_id] || {};
-        const seller = userMap[f.lot.seller_id] || {};
+        const buyer = userMap[o.buyer_id] || {}; const seller = userMap[f.lot.seller_id] || {};
         if (cat !== 'ALL' && f.lot.category !== cat) return false;
         if (mode !== 'ALL' && f.lot.mode !== mode) return false;
         if ((st === 'cracked' || st === 'lost') && f.outcome !== st) return false;
-        if (q) {
-          const hay = `${o.blind_slip_code} ${f.lot.title} ${buyer.full_name} ${buyer.phone} ${seller.full_name} ${seller.phone}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${o.blind_slip_code} ${f.lot.title} ${buyer.full_name} ${buyer.phone} ${seller.full_name} ${seller.phone}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -944,10 +774,7 @@
         if (cat !== 'ALL' && l.category !== cat) return false;
         if (mode !== 'ALL' && l.mode !== mode) return false;
         if ((st === 'pending_approval' || st === 'live' || st === 'sold' || st === 'lost') && l.status !== st) return false;
-        if (q) {
-          const hay = `${l.title} ${l.category} ${l.sizes_or_qty} ${seller.full_name} ${seller.phone}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${l.title} ${l.category} ${l.sizes_or_qty} ${seller.full_name} ${seller.phone}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -957,59 +784,46 @@
 
     function renderOrdersAndKPIs(filteredOrders) {
       let gmv = 0, totalBase = 0, totalProfit = 0, crackedCount = 0, lostCount = 0;
-
       filteredOrders.forEach(o => {
         const f = getOrderFinancials(o);
-        if (f.outcome === 'cracked') {
-          crackedCount++;
-          gmv += f.settled;
-          totalBase += f.base;
-          totalProfit += f.netProfit;
-        } else {
-          lostCount++;
-          totalProfit += f.netProfit;
-        }
+        if (f.outcome === 'cracked') { crackedCount++; gmv += f.settled; totalBase += f.base; totalProfit += f.netProfit; }
+        else { lostCount++; totalProfit += f.netProfit; }
       });
-
       const totalDeals = crackedCount + lostCount;
-      const winRate = totalDeals > 0 ? Math.round((crackedCount / totalDeals) * 100) : 0;
-      const netMargin = gmv > 0 ? ((totalProfit / gmv) * 100).toFixed(1) : 0;
-
       document.getElementById('kpi-gmv').textContent = `Rs. ${gmv.toLocaleString()}`;
       document.getElementById('kpi-base').textContent = `Seller Payout: Rs. ${totalBase.toLocaleString()}`;
       document.getElementById('kpi-profit').textContent = `Rs. ${totalProfit.toLocaleString()}`;
       document.getElementById('kpi-profit').className = `text-xl font-black mt-1 ${totalProfit >= 0 ? 'text-orange-400' : 'text-rose-400'}`;
-      document.getElementById('kpi-margin').textContent = `Net Margin: ${netMargin}%`;
+      document.getElementById('kpi-margin').textContent = `Net Margin: ${gmv > 0 ? ((totalProfit / gmv) * 100).toFixed(1) : 0}%`;
       document.getElementById('kpi-deals').textContent = `${crackedCount} Cracked / ${lostCount} Lost`;
-      document.getElementById('kpi-conv').textContent = `Win Rate: ${winRate}%`;
+      document.getElementById('kpi-conv').textContent = `Win Rate: ${totalDeals > 0 ? Math.round((crackedCount / totalDeals) * 100) : 0}%`;
 
       const list = document.getElementById('orders-list');
-      if (filteredOrders.length === 0) {
-        list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi booked / done deal nahi hai.</div>`;
-        return;
-      }
+      if (!filteredOrders.length) { list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi booked / done deal nahi hai.</div>`; return; }
 
       list.innerHTML = filteredOrders.map(o => {
         const f = getOrderFinancials(o);
         const buyer = userMap[o.buyer_id] || {};
         const seller = userMap[f.lot.seller_id] || {};
         const sellTimeStr = formatDateTime(o.created_at);
-        const doneMatch = String(o.admin_notes || '').match(/Done Deal Time:\s*([^•\n|]+)/i);
-        const doneTimeStr = doneMatch ? doneMatch[1].trim() : ((o.delivery_status === 'dispatched' || o.delivery_status === 'delivered') ? 'Completed' : 'Pending');
-        const readyToSend = isSlipReadyToSend(o);
+        const isDelivered = String(o.delivery_status || '').toLowerCase() === 'delivered' || /Done Deal Time:/i.test(String(o.admin_notes || ''));
+        const adminApproved = isOrderApprovedByAdmin(o);
+        const blinkCard = shouldBlinkOrder(o);
         const paidDirect = isPaidDirectOrder(o);
         const postexTrack = extractPostExFromOrder(o);
         const slipWaText = buildSellerSlipWhatsAppText(o, f.lot, seller, buyer);
 
         return `
-          <div class="bg-slate-900 transition border ${readyToSend ? 'border-amber-400 slip-blink-alert' : (f.outcome === 'lost' ? 'border-rose-500/40' : 'border-emerald-500/30')} rounded-2xl p-4 space-y-3">
+          <div class="bg-slate-900 transition border ${blinkCard ? 'border-amber-400 slip-blink-alert' : (f.outcome === 'lost' ? 'border-rose-500/40' : 'border-emerald-500/30')} rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-black text-orange-400">${esc(o.blind_slip_code)}</span>
-                ${readyToSend ? `<span class="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">READY TO SEND SLIP</span>` : ''}
+                ${!adminApproved
+                  ? `<span class="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">NEW ORDER — APPROVE FOR SLIP</span>`
+                  : `<span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Approved ✓</span>`}
                 <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${paidDirect ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-amber-400/15 text-amber-300'}">${paidDirect ? 'Paid Direct ✓' : 'Pending Payout (24–48h)'}</span>
                 <span class="text-[11px] text-slate-400">Sell: <strong class="text-slate-200">${esc(sellTimeStr)}</strong></span>
-                <span class="text-[11px] text-emerald-300">Done: <strong>${esc(doneTimeStr)}</strong></span>
+                <span class="text-[11px] ${isDelivered ? 'text-emerald-300' : 'text-amber-300'}">Delivery: <strong>${isDelivered ? 'Delivered (Stamp Added)' : 'Pending'}</strong></span>
               </div>
               <div class="flex items-center gap-3">
                 <span class="text-xs font-bold ${f.netProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">Net Profit/Loss: Rs. ${f.netProfit.toLocaleString()}</span>
@@ -1030,10 +844,15 @@
 
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
               <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
-                <input type="text" id="postex-inp-${o.id}" value="${esc(postexTrack)}" placeholder="PostEx Tracking / Airway Bill #" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white w-48" />
-                <button onclick="savePostExAndMarkSent('${o.id}', '${esc(seller.phone || '')}', ${JSON.stringify(slipWaText)})" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-[11px]">
-                  Send Slip on Seller WhatsApp (Free) →
-                </button>
+                ${!adminApproved
+                  ? `<button onclick="approveOrderForSellerSlip('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Approve Order for Seller Slip ✓</button>`
+                  : `
+                    <input type="text" id="postex-inp-${o.id}" value="${esc(postexTrack)}" placeholder="PostEx Tracking #" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white w-40" />
+                    <button onclick="savePostExAndMarkSent('${o.id}', '${esc(seller.phone || '')}', ${JSON.stringify(slipWaText)})" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-[11px]">
+                      Send Slip on Seller WhatsApp →
+                    </button>
+                  `}
+                ${!isDelivered ? `<button onclick="markOrderDeliveredAndStamp('${o.id}')" class="bg-sky-500/20 border border-sky-400/40 text-sky-300 hover:bg-sky-500/30 font-bold px-3 py-1.5 rounded-lg text-[11px]">Mark Delivered (Add Stamp) ✓</button>` : ''}
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
@@ -1055,17 +874,8 @@
         const parsed = parseLotDetails(l.sizes_or_qty);
         const qaItems = extractQAEntries(l.sizes_or_qty);
         const finalP = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
-        const uploadTimeStr = formatDateTime(l.created_at);
-        const statusBadge = l.status === 'live'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : l.status === 'sold'
-          ? 'bg-amber-400/20 text-amber-300'
-          : l.status === 'lost'
-          ? 'bg-rose-500/20 text-rose-300'
-          : 'bg-sky-500/20 text-sky-300';
-
+        const statusBadge = l.status === 'live' ? 'bg-emerald-500/20 text-emerald-300' : l.status === 'sold' ? 'bg-amber-400/20 text-amber-300' : l.status === 'lost' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300';
         const statusLabel = l.status === 'pending_approval' ? 'Pending / Revision' : (l.status === 'sold' ? 'SOLD / DONE' : l.status);
-
         return `
           <div onclick="openFullDetail('${l.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 transition border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-start gap-3.5">
@@ -1074,8 +884,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${esc(statusLabel)}</span>
                   <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
-                  <span class="text-[11px] text-slate-400">Uploaded: <strong class="text-slate-200">${esc(uploadTimeStr)}</strong></span>
-                  ${parsed.mediaUrl ? `<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">Photo/Media Attached</span>` : ''}
+                  <span class="text-[11px] text-slate-400">Uploaded: <strong class="text-slate-200">${esc(formatDateTime(l.created_at))}</strong></span>
                   ${qaItems.length ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">${qaItems.length} Q&amp;A</span>` : ''}
                 </div>
                 <h3 class="font-bold text-white text-base">${esc(toTitleCase(l.title))}</h3>
@@ -1083,15 +892,9 @@
                 <p class="text-xs text-slate-400">Net Worth: <strong class="text-white">Rs. ${Number(l.base_rate).toLocaleString()}</strong> → Buyer (${l.markup_pct}%): <strong class="text-orange-400">Rs. ${finalP.toLocaleString()}</strong></p>
               </div>
             </div>
-
             <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-              <button onclick="openFullDetail('${l.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3.5 py-2 rounded-xl text-xs">
-                Open Full Details →
-              </button>
-              ${l.status !== 'live' && l.status !== 'sold' ? `
-                <button onclick="quickApproveLot('${l.id}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
-                  Approve &amp; Live
-                </button>` : ''}
+              <button onclick="openFullDetail('${l.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3.5 py-2 rounded-xl text-xs">Open Full Details →</button>
+              ${l.status !== 'live' && l.status !== 'sold' ? `<button onclick="quickApproveLot('${l.id}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">Approve &amp; Live</button>` : ''}
             </div>
           </div>
         `;
@@ -1101,384 +904,83 @@
     function openFullDetail(lotId, scrollTop = true) {
       const lot = lotMap[lotId];
       if (!lot) return;
-
       activeDetailLotId = lotId;
       const seller = userMap[lot.seller_id] || {};
       const order = orderByLotMap[lot.id] || null;
       const buyer = order ? (userMap[order.buyer_id] || {}) : null;
       const parsed = parseLotDetails(lot.sizes_or_qty);
-      const qaItems = extractQAEntries(lot.sizes_or_qty);
-
-      const nameParts = String(seller.full_name || '').split('—').map(s => s.trim());
-      const personName = toTitleCase(nameParts[0] || 'N/A');
-      const shopName = toTitleCase(nameParts[1] || nameParts[0] || 'N/A');
-      const metaParts = String(seller.zone || '').split('|').map(s => s.trim());
-
       const baseRate = Number(lot.base_rate || 0);
       const markupPct = Number(lot.markup_pct || 8);
-      const buyerRate = Math.round(baseRate * (1 + markupPct / 100));
-      const estProfit = buyerRate - baseRate;
-      const createdDate = formatDateTime(lot.created_at);
       const lotCode = `LTX-${String(lot.id).slice(0, 4).toUpperCase()}`;
 
-      document.getElementById('detail-top-badges').innerHTML = `
-        <span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">Lot #${lotCode}</span>
-        <span class="text-xs font-bold bg-orange-400/20 text-orange-300 px-3 py-1 rounded-lg">${lot.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
-        <span class="text-xs uppercase font-extrabold px-3 py-1 rounded-lg ${lot.status === 'live' ? 'bg-emerald-500/20 text-emerald-300' : lot.status === 'sold' ? 'bg-amber-400/20 text-amber-300' : lot.status === 'lost' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">${esc(lot.status === 'pending_approval' ? 'Pending / Revision' : (lot.status === 'sold' ? 'SOLD / DONE' : lot.status))}</span>
-      `;
+      document.getElementById('detail-top-badges').innerHTML = `<span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">Lot #${lotCode}</span><span class="text-xs font-bold bg-orange-400/20 text-orange-300 px-3 py-1 rounded-lg">${esc(lot.status)}</span>`;
 
       let orderSectionHTML = '';
       if (order) {
         const f = getOrderFinancials(order);
-        const orderDate = formatDateTime(order.created_at);
-        const doneMatch = String(order.admin_notes || '').match(/Done Deal Time:\s*([^•\n|]+)/i);
-        const doneTimeDisplay = doneMatch ? doneMatch[1].trim() : ((order.delivery_status === 'dispatched' || order.delivery_status === 'delivered') ? 'Handed Over' : 'Pending');
-        const paidDirect = isPaidDirectOrder(order);
+        const adminApproved = isOrderApprovedByAdmin(order);
         const slipWaText = buildSellerSlipWhatsAppText(order, lot, seller, buyer);
-
         orderSectionHTML = `
           <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div>
-                <h3 class="text-base font-bold text-emerald-300">Buyer Booking, Blind-Drop Slip, Direct Payout &amp; Delivery Ledger</h3>
-                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Sell / Booked: <strong class="text-slate-200">${orderDate}</strong> • Done Deal: <strong class="text-emerald-300">${esc(doneTimeDisplay)}</strong> • Payout: <strong class="${paidDirect ? 'text-emerald-300' : 'text-amber-300'}">${paidDirect ? 'Paid Direct ✓' : 'Pending Payout (24–48h)'}</strong></p>
+                <h3 class="text-base font-bold text-emerald-300">Order Approval, Slip &amp; Direct Payout Ledger</h3>
+                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Status: <strong>${adminApproved ? 'Approved for Seller Slip ✓' : 'Awaiting Admin Approval'}</strong></p>
               </div>
               <div class="flex items-center gap-2">
-                ${seller.phone ? `<a href="${formatWhatsAppLink(seller.phone, slipWaText)}" target="_blank" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">Send Slip on WhatsApp (Free) →</a>` : ''}
-                <div class="text-right">
-                  <p class="text-[11px] text-slate-400">Actual Net Profit / Loss</p>
-                  <p class="text-lg font-black ${f.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Rs. ${f.netProfit.toLocaleString()}</p>
-                </div>
+                ${!adminApproved
+                  ? `<button onclick="approveOrderForSellerSlip('${order.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs">Approve Order for Seller Slip ✓</button>`
+                  : (seller.phone ? `<a href="${formatWhatsAppLink(seller.phone, slipWaText)}" target="_blank" class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">Send Slip on WhatsApp →</a>` : '')}
               </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                <p class="text-slate-400 text-[11px]">Buyer Name</p>
-                <p class="font-bold text-white text-sm mt-0.5">${esc(toTitleCase(buyer.full_name || 'N/A'))}</p>
-              </div>
-              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
-                <div>
-                  <p class="text-slate-400 text-[11px]">Buyer WhatsApp</p>
-                  <p class="font-bold text-white text-sm mt-0.5">${esc(buyer.phone || 'N/A')}</p>
-                </div>
-                ${buyer.phone ? `<a href="${formatWhatsAppLink(buyer.phone)}" target="_blank" class="bg-emerald-500/20 text-emerald-300 px-2.5 py-1.5 rounded-lg text-[11px] font-bold">WhatsApp</a>` : ''}
-              </div>
-              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                <p class="text-slate-400 text-[11px]">Complete Delivery Address</p>
-                <p class="font-bold text-white text-sm mt-0.5">${esc(buyer.zone || 'N/A')}</p>
-              </div>
-            </div>
-
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Settled Price (After Bargaining)</label>
-                <input type="number" id="det-settled" value="${f.settled}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Delivery / Rider Cost (PKR)</label>
-                <input type="number" id="det-deliv" value="${f.deliv}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Deal Outcome</label>
-                <select id="det-outcome" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-                  <option value="cracked" ${f.outcome === 'cracked' ? 'selected' : ''}>Cracked (Won)</option>
-                  <option value="lost" ${f.outcome === 'lost' ? 'selected' : ''}>Lost / Cancelled</option>
-                </select>
-              </div>
-              <button onclick="saveDetailOrder('${order.id}', '${lot.id}')" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">
-                Save Order &amp; Profit
-              </button>
-              <div class="col-span-full">
-                <label class="block text-[11px] text-slate-400 mb-1">Bargaining / Delivery / Direct Payout Notes</label>
-                <input type="text" id="det-notes" value="${esc(order.admin_notes || '')}" placeholder="Bargaining discount, PostEx ref, ya direct payout ref likhein..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-              </div>
+              <div><label class="block text-[11px] text-slate-400 mb-1">Settled Price</label><input type="number" id="det-settled" value="${f.settled}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" /></div>
+              <div><label class="block text-[11px] text-slate-400 mb-1">Delivery Cost</label><input type="number" id="det-deliv" value="${f.deliv}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" /></div>
+              <div><label class="block text-[11px] text-slate-400 mb-1">Outcome</label><select id="det-outcome" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"><option value="cracked" ${f.outcome === 'cracked' ? 'selected' : ''}>Cracked</option><option value="lost" ${f.outcome === 'lost' ? 'selected' : ''}>Lost</option></select></div>
+              <button onclick="saveDetailOrder('${order.id}', '${lot.id}')" class="bg-emerald-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">Save Order</button>
+              <div class="col-span-full"><input type="text" id="det-notes" value="${esc(order.admin_notes || '')}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" /></div>
             </div>
           </div>
         `;
       }
 
-      const qaSectionHTML = qaItems.length
-        ? `
-          <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-emerald-300">Buyer ↔ Seller Q&amp;A Thread (${qaItems.length})</h3>
-              <span class="text-[11px] text-slate-400">In-App Inquiries</span>
-            </div>
-            <div class="space-y-2 text-xs">
-              ${qaItems.map(q => `
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                  <p class="text-[10px] text-slate-400">${esc(q.meta)}</p>
-                  <p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>
-                  ${q.answer
-                    ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>`
-                    : `<p class="text-[11px] text-slate-500 italic">Seller reply pending</p>`}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `
-        : '';
-
-      const defaultImproveMsg = `Assalam-o-Alaikum ${personName}, Lotix se baat kar raha hoon aapki deal "${toTitleCase(lot.title)}" (#${lotCode}) ke hawale se.`;
-
       document.getElementById('full-detail-content').innerHTML = `
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="border-b border-slate-800 pb-3">
             <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''}</span>
-            <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">${esc(toTitleCase(lot.title))}</h2>
-            <p class="text-xs text-slate-400 mt-1">Uploaded On: <strong class="text-slate-200">${createdDate}</strong></p>
+            <h2 class="text-xl font-black text-white mt-0.5">${esc(toTitleCase(lot.title))}</h2>
+            <p class="text-xs text-slate-400 mt-1">Seller: <strong>${esc(toTitleCase(seller.full_name || 'N/A'))}</strong> (${esc(seller.phone || '')})</p>
           </div>
-
-          <div class="space-y-1.5">
-            <p class="text-xs font-bold text-orange-300">Uploaded Stock Photo / Video (Pre-Dispatch Proof)</p>
-            ${renderMediaBlock(parsed.mediaUrl)}
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Sub-Category / Lot Type</p>
-              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(parsed.subCat || parsed.lotCat || 'Standard')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Quantity</p>
-              <p class="font-bold text-white text-sm mt-0.5">${esc(parsed.quantity || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">1–2 Pc Publicity Status</p>
-              <p class="font-bold text-white text-sm mt-0.5">${parsed.brandPublicity ? 'Public: ' + esc(parsed.brandPublicity) : '100% Blind-Drop'}</p>
-            </div>
-          </div>
-
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-            <span class="text-slate-500 block text-[10px] uppercase font-bold mb-1">Full Raw Listing String</span>
-            ${esc(lot.sizes_or_qty)}
-          </div>
-        </div>
-
-        ${qaSectionHTML}
-
-        <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-            <div>
-              <h3 class="text-base font-bold text-sky-300">Deal Improvement / Counter Offer (Without Rejecting)</h3>
-              <p class="text-xs text-slate-400">Deal ko reject karne ke bajay rate improve karein, hold/revision mein rakhein, ya seller ko WhatsApp counter bhejein</p>
-            </div>
-            ${seller.phone ? `<a id="wa-improve-btn" href="${formatWhatsAppLink(seller.phone, defaultImproveMsg)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold">Send Counter on WhatsApp →</a>` : ''}
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Improved Net Worth / Seller Rate (PKR)</label>
-              <input type="number" id="det-improved-base" value="${baseRate}" oninput="syncImproveLivePreview()" class="w-full bg-slate-950 border border-sky-500/40 rounded-xl px-3 py-2 text-sm text-white font-bold" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Improvement / Revision Note</label>
-              <input type="text" id="det-improve-note" oninput="syncImproveWhatsApp('${lot.id}', '${esc(personName)}', '${esc(toTitleCase(lot.title))}', '${lotCode}')" placeholder="e.g. Rate Rs. 1500 karein ya saaf photo bhejein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-            </div>
-            <button onclick="saveDealImprovement('${lot.id}')" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">
-              Save Improvement (Keep Safe)
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-orange-400/30 rounded-2xl p-5 space-y-4">
-          <h3 class="text-base font-bold text-orange-300">Pricing Breakdown &amp; Deal Status Control</h3>
-
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-[11px] text-slate-400">Seller Original Worth</p>
-              <p class="text-base font-bold text-slate-300 mt-0.5">${parsed.origWorth ? 'Rs. ' + parsed.origWorth.toLocaleString() : 'Not Specified'}</p>
-              <p class="text-[11px] text-amber-300">${parsed.offPct !== null ? parsed.offPct + '% OFF Clearance' : ''}</p>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-[11px] text-slate-400">Seller Net Payout (Base)</p>
-              <p id="det-base-display" class="text-lg font-black text-white mt-0.5">Rs. ${baseRate.toLocaleString()}</p>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-[11px] text-slate-400">Buyer Listed Price</p>
-              <p id="det-buyer-rate" class="text-lg font-black text-orange-400 mt-0.5">Rs. ${buyerRate.toLocaleString()}</p>
-            </div>
-
-            <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3">
-              <p class="text-[11px] text-emerald-300">Lotix Markup Profit</p>
-              <p id="det-est-profit" class="text-lg font-black text-emerald-400 mt-0.5">Rs. ${estProfit.toLocaleString()}</p>
-            </div>
-          </div>
-
+          ${renderMediaBlock(parsed.mediaUrl)}
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-end justify-between gap-3">
             <div class="flex items-center gap-3">
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Admin Markup % (5% – 12%)</label>
-                <input type="number" id="det-markup" value="${markupPct}" step="any" oninput="syncImproveLivePreview()" class="w-28 bg-slate-900 border border-orange-400/50 rounded-xl px-3 py-2 text-sm text-orange-300 font-bold" />
+                <label class="block text-[11px] text-slate-400 mb-1">Admin Markup %</label>
+                <input type="number" id="det-markup" value="${markupPct}" step="any" class="w-28 bg-slate-900 border border-orange-400/50 rounded-xl px-3 py-2 text-sm text-orange-300 font-bold" />
               </div>
-              <button onclick="updateDetailLotStatus('${lot.id}', 'live')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs">
-                Approve &amp; Go Live
-              </button>
+              <button onclick="updateDetailLotStatus('${lot.id}', 'live')" class="bg-orange-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs">Approve &amp; Go Live</button>
             </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button onclick="updateDetailLotStatus('${lot.id}', 'pending_approval')" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold px-3.5 py-2 rounded-xl text-xs">
-                Hold / Revision
-              </button>
-              <button onclick="confirmRejectLot('${lot.id}', '${esc(toTitleCase(lot.title))}')" class="bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-2 rounded-xl text-xs">
-                Reject / Mark Lost
-              </button>
-            </div>
+            <button onclick="updateDetailLotStatus('${lot.id}', 'lost')" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-2 rounded-xl text-xs">Reject / Lost</button>
           </div>
         </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <h3 class="text-base font-bold text-white">Seller &amp; Sourcing Intelligence (Admin Only)</h3>
-            ${seller.phone ? `<a href="${formatWhatsAppLink(seller.phone)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 px-3.5 py-1.5 rounded-xl text-xs font-bold">Chat on WhatsApp (${esc(seller.phone)})</a>` : ''}
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Contact Person Name</p>
-              <p class="font-bold text-white text-sm mt-0.5">${esc(personName)}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Shop / Brand Name</p>
-              <p class="font-bold text-orange-300 text-sm mt-0.5">${esc(shopName)}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">WhatsApp Number</p>
-              <p class="font-bold text-white text-sm mt-0.5">${esc(seller.phone || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Seller Type</p>
-              <p class="font-bold text-white mt-0.5">${esc(metaParts[0] || seller.role || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Market / Area / City</p>
-              <p class="font-bold text-white mt-0.5">${esc(metaParts[1] || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Stock Source / Origin</p>
-              <p class="font-bold text-white mt-0.5">${esc(parsed.source || metaParts[2] || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Pickup / Dispatch Mode</p>
-              <p class="font-bold text-white mt-0.5">${esc(parsed.dispatch || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Payment Mode</p>
-              <p class="font-bold text-white mt-0.5">${esc(parsed.payment || metaParts[3] || 'N/A')}</p>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <p class="text-slate-400 text-[11px]">Business / NTN Status</p>
-              <p class="font-bold text-white mt-0.5">${esc(parsed.tax || 'N/A')}</p>
-            </div>
-          </div>
-        </div>
-
         ${orderSectionHTML}
       `;
-
       document.getElementById('main-dashboard').classList.add('hidden');
       document.getElementById('full-detail-page').classList.remove('hidden');
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function closeFullDetail() {
-      activeDetailLotId = null;
-      document.getElementById('full-detail-page').classList.add('hidden');
-      document.getElementById('main-dashboard').classList.remove('hidden');
-    }
-
-    function syncImproveLivePreview() {
-      const impBase = Number(document.getElementById('det-improved-base')?.value);
-      const lot = lotMap[activeDetailLotId] || {};
-      const baseRate = (!isNaN(impBase) && impBase > 0) ? impBase : Number(lot.base_rate || 0);
-      const mk = Number(document.getElementById('det-markup')?.value) || 0;
-      const buyerR = Math.round(baseRate * (1 + mk / 100));
-      const profit = buyerR - baseRate;
-
-      const baseDisp = document.getElementById('det-base-display');
-      if (baseDisp) baseDisp.textContent = `Rs. ${baseRate.toLocaleString()}`;
-      document.getElementById('det-buyer-rate').textContent = `Rs. ${buyerR.toLocaleString()}`;
-      document.getElementById('det-est-profit').textContent = `Rs. ${profit.toLocaleString()}`;
-    }
-
-    function syncImproveWhatsApp(lotId, personName, title, lotCode) {
-      const lot = lotMap[lotId];
-      if (!lot) return;
-      const seller = userMap[lot.seller_id] || {};
-      if (!seller.phone) return;
-      const note = toTitleCase(document.getElementById('det-improve-note')?.value || '');
-      const rate = document.getElementById('det-improved-base')?.value || lot.base_rate;
-      const msg = `Assalam-o-Alaikum ${personName}, Lotix se "${title}" (#${lotCode}) deal improve karne ke liye rabta kiya hai. Target Rate: Rs. ${rate}. ${note}`;
-      const btn = document.getElementById('wa-improve-btn');
-      if (btn) btn.href = formatWhatsAppLink(seller.phone, msg);
-    }
-
-    async function saveDealImprovement(lotId) {
-      const lot = lotMap[lotId];
-      if (!lot) return;
-      const newBase = Number(document.getElementById('det-improved-base')?.value) || Number(lot.base_rate);
-      const newMk = Number(document.getElementById('det-markup')?.value) ?? Number(lot.markup_pct || 8);
-      const impNote = toTitleCase(document.getElementById('det-improve-note')?.value || '');
-
-      const updatedSpecs = impNote
-        ? `${lot.sizes_or_qty} • ImproveNote: ${impNote}`
-        : lot.sizes_or_qty;
-
-      const { error } = await sb.from('lots').update({
-        base_rate: newBase,
-        markup_pct: newMk,
-        sizes_or_qty: updatedSpecs,
-        status: 'pending_approval'
-      }).eq('id', lotId);
-
-      if (error) return alert("Save Error: " + error.message);
-      alert("Deal improvement save ho gayi aur deal safe (Pending / Revision) mein rakhi gayi hai—reject nahi hui!");
-      await loadAllData();
-    }
-
-    function confirmRejectLot(lotId, title) {
-      const ok = confirm(`Kya aap waqai "${title}" ko REJECT / LOST mark karna chahte hain?\n\nAgar deal improve karni hai to Cancel daba kar upar "Save Improvement (Keep Safe)" use karein.`);
-      if (!ok) return;
-      updateDetailLotStatus(lotId, 'lost');
-    }
-
-    async function updateDetailLotStatus(lotId, newStatus) {
-      const mk = Number(document.getElementById('det-markup')?.value) || 8;
-      const { error } = await sb.from('lots').update({ status: newStatus, markup_pct: mk }).eq('id', lotId);
-      if (error) return alert("Update Error: " + error.message);
-      alert(`Status update ho kar "${newStatus}" ho gaya!`);
-      await loadAllData();
-    }
-
-    async function quickApproveLot(lotId) {
-      const { error } = await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
-      if (error) return alert("Error: " + error.message);
-      await loadAllData();
-    }
+    function closeFullDetail() { activeDetailLotId = null; document.getElementById('full-detail-page').classList.add('hidden'); document.getElementById('main-dashboard').classList.remove('hidden'); }
+    async function updateDetailLotStatus(lotId, newStatus) { const mk = Number(document.getElementById('det-markup')?.value) || 8; await sb.from('lots').update({ status: newStatus, markup_pct: mk }).eq('id', lotId); await loadAllData(); }
+    async function quickApproveLot(lotId) { await sb.from('lots').update({ status: 'live' }).eq('id', lotId); await loadAllData(); }
 
     async function saveDetailOrder(orderId, lotId) {
       const settled = Number(document.getElementById('det-settled').value);
       const deliv = Number(document.getElementById('det-deliv').value) || 0;
       const outcome = document.getElementById('det-outcome').value;
       const note = toTitleCase(document.getElementById('det-notes').value);
-
-      const { error } = await sb.from('orders').update({
-        negotiated_price: settled,
-        delivery_cost: deliv,
-        deal_outcome: outcome,
-        admin_notes: note
-      }).eq('id', orderId);
-
-      if (error) return alert("Order Update Error: " + error.message);
-
-      if (outcome === 'lost' && lotId) {
-        await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
-      }
-
-      alert("Order, Bargaining aur Net Profit record save ho gaya!");
+      await sb.from('orders').update({ negotiated_price: settled, delivery_cost: deliv, deal_outcome: outcome, admin_notes: note }).eq('id', orderId);
+      if (outcome === 'lost' && lotId) await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
       await loadAllData();
     }
 
@@ -1489,146 +991,33 @@
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         if (!months[key]) months[key] = { cracked: 0, lost: 0, gmv: 0, bargain: 0, deliv: 0, profit: 0 };
         const f = getOrderFinancials(o);
-        if (f.outcome === 'cracked') {
-          months[key].cracked++;
-          months[key].gmv += f.settled;
-          months[key].bargain += f.bargainDiff;
-          months[key].deliv += f.deliv;
-          months[key].profit += f.netProfit;
-        } else {
-          months[key].lost++;
-          months[key].deliv += f.deliv;
-          months[key].profit += f.netProfit;
-        }
+        if (f.outcome === 'cracked') { months[key].cracked++; months[key].gmv += f.settled; months[key].bargain += f.bargainDiff; months[key].deliv += f.deliv; months[key].profit += f.netProfit; }
+        else { months[key].lost++; months[key].deliv += f.deliv; months[key].profit += f.netProfit; }
       });
       return months;
     }
 
     function renderMonthlyTable() {
       const months = getMonthlySummaryRows();
-      const rows = Object.keys(months).sort().reverse().map(m => {
+      document.getElementById('monthly-tbody').innerHTML = Object.keys(months).sort().reverse().map(m => {
         const x = months[m];
-        return `
-          <tr>
-            <td class="py-2.5 px-3 font-bold text-white">${m}</td>
-            <td class="py-2.5 px-3 text-amber-300 font-semibold">${x.cracked}</td>
-            <td class="py-2.5 px-3 text-rose-400 font-semibold">${x.lost}</td>
-            <td class="py-2.5 px-3">Rs. ${x.gmv.toLocaleString()}</td>
-            <td class="py-2.5 px-3 text-orange-300">Rs. ${x.bargain.toLocaleString()}</td>
-            <td class="py-2.5 px-3">Rs. ${x.deliv.toLocaleString()}</td>
-            <td class="py-2.5 px-3 font-black ${x.profit >= 0 ? 'text-orange-400' : 'text-rose-400'}">Rs. ${x.profit.toLocaleString()}</td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('monthly-tbody').innerHTML = rows || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Abhi monthly data nahi hai.</td></tr>`;
+        return `<tr><td class="py-2.5 px-3 font-bold text-white">${m}</td><td class="py-2.5 px-3 text-amber-300 font-semibold">${x.cracked}</td><td class="py-2.5 px-3 text-rose-400 font-semibold">${x.lost}</td><td class="py-2.5 px-3">Rs. ${x.gmv.toLocaleString()}</td><td class="py-2.5 px-3 text-orange-300">Rs. ${x.bargain.toLocaleString()}</td><td class="py-2.5 px-3">Rs. ${x.deliv.toLocaleString()}</td><td class="py-2.5 px-3 font-black ${x.profit >= 0 ? 'text-orange-400' : 'text-rose-400'}">Rs. ${x.profit.toLocaleString()}</td></tr>`;
+      }).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Abhi monthly data nahi hai.</td></tr>`;
     }
 
     function buildStyledSheet(headers, rows) {
-      const aoa = [headers, ...rows];
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      if (rows.length > 0 && headers.length > 0) {
-        const endCol = XLSX.utils.encode_col(headers.length - 1);
-        ws['!autofilter'] = { ref: `A1:${endCol}${rows.length + 1}` };
-      }
-      ws['!cols'] = headers.map((h, colIdx) => {
-        let maxLen = String(h || '').length;
-        rows.forEach(r => {
-          const valLen = String(r[colIdx] ?? '').length;
-          if (valLen > maxLen) maxLen = valLen;
-        });
-        return { wch: Math.min(Math.max(maxLen + 4, 14), 52) };
-      });
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      if (rows.length > 0) ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(headers.length - 1)}${rows.length + 1}` };
       return ws;
     }
 
     function exportMasterExcel() {
       const wb = XLSX.utils.book_new();
-
-      const orderHeaders = ['Sell Date & Time', 'Slip Code', 'Outcome', 'Payout Status', 'Mode', 'Category', 'Item', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Buyer Name', 'Buyer Phone', 'Zone', 'Seller Base Rate', 'Listed Price', 'Settled Price', 'Bargaining Cut', 'Delivery Cost', 'Net Profit/Loss', 'Notes'];
       const orderRows = allOrders.map(o => {
-        const f = getOrderFinancials(o);
-        const buyer = userMap[o.buyer_id] || {};
-        const seller = userMap[f.lot.seller_id] || {};
-        return [
-          formatDateTime(o.created_at),
-          o.blind_slip_code,
-          f.outcome,
-          isPaidDirectOrder(o) ? 'Paid Direct' : 'Pending Payout (24–48h)',
-          f.lot.mode || '',
-          f.lot.category || '',
-          toTitleCase(f.lot.title || ''),
-          f.lot.sizes_or_qty || '',
-          toTitleCase(seller.full_name || ''),
-          seller.phone || '',
-          toTitleCase(buyer.full_name || ''),
-          buyer.phone || '',
-          buyer.zone || '',
-          f.base,
-          f.listed,
-          f.settled,
-          f.bargainDiff,
-          f.deliv,
-          f.netProfit,
-          o.admin_notes || ''
-        ];
+        const f = getOrderFinancials(o); const buyer = userMap[o.buyer_id] || {}; const seller = userMap[f.lot.seller_id] || {};
+        return [formatDateTime(o.created_at), o.blind_slip_code, f.outcome, isPaidDirectOrder(o) ? 'Paid Direct' : 'Pending Payout (24–48h)', f.lot.mode || '', f.lot.category || '', toTitleCase(f.lot.title || ''), toTitleCase(seller.full_name || ''), seller.phone || '', toTitleCase(buyer.full_name || ''), buyer.phone || '', f.base, f.settled, f.netProfit];
       });
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(orderHeaders, orderRows), "Profit_&_Orders");
-
-      const lotHeaders = ['Upload Date & Time', 'Lot Code', 'Mode', 'Category', 'Title', 'Full Specs', 'Seller Name & Shop', 'Seller Phone', 'Seller Meta', 'Base Rate', 'Markup %', 'Buyer Rate', 'Status'];
-      const lotRows = allLots.map(l => {
-        const seller = userMap[l.seller_id] || {};
-        const buyerRate = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
-        return [
-          formatDateTime(l.created_at),
-          `LTX-${String(l.id).slice(0,4).toUpperCase()}`,
-          l.mode,
-          l.category,
-          toTitleCase(l.title),
-          l.sizes_or_qty,
-          toTitleCase(seller.full_name || ''),
-          seller.phone || '',
-          seller.zone || '',
-          Number(l.base_rate),
-          Number(l.markup_pct),
-          buyerRate,
-          l.status
-        ];
-      });
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(lotHeaders, lotRows), "Stock_&_Lots");
-
-      const months = getMonthlySummaryRows();
-      const monthHeaders = ['Month', 'Cracked Deals', 'Lost Deals', 'GMV (PKR)', 'Bargaining Discount (PKR)', 'Delivery Cost (PKR)', 'Net Profit (PKR)'];
-      const monthRows = Object.keys(months).sort().reverse().map(m => {
-        const x = months[m];
-        return [m, x.cracked, x.lost, x.gmv, x.bargain, x.deliv, x.profit];
-      });
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(monthHeaders, monthRows), "Monthly_VC_Summary");
-
-      const userHeaders = ['Joined Date & Time', 'Role', 'Person & Shop Name', 'Phone', 'Area / City & Email'];
-      const userRows = allUsers.map(u => [
-        formatDateTime(u.created_at),
-        u.role,
-        toTitleCase(u.full_name),
-        u.phone,
-        u.zone || ''
-      ]);
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(userHeaders, userRows), "Users_Directory");
-
-      const crmHeaders = ['Added Date', 'Brand / Dealer', 'Contact & Role', 'Phone', 'Area', 'Category', 'Stage', 'Follow-Up', 'Notes'];
-      const crmRows = crmLeads.map(l => [
-        l.createdAt || '',
-        toTitleCase(l.brand),
-        toTitleCase(l.contact),
-        l.phone,
-        toTitleCase(l.area),
-        l.category,
-        l.stage,
-        l.followUp,
-        toTitleCase(l.notes)
-      ]);
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(crmHeaders, crmRows), "Sourcing_CRM");
-
+      XLSX.utils.book_append_sheet(wb, buildStyledSheet(['Sell Time', 'Slip', 'Outcome', 'Payout', 'Mode', 'Category', 'Item', 'Seller', 'Seller Phone', 'Buyer', 'Buyer Phone', 'Base', 'Settled', 'Net Profit'], orderRows), "Profit_&_Orders");
       XLSX.writeFile(wb, `Lotix_Master_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
   </script>

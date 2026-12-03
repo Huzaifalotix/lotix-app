@@ -8,62 +8,27 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    /* Eye-Friendly Warm Charcoal & Soft Terracotta Override for Mobile */
-    body.bg-slate-950,
-    .bg-slate-950 {
-      background-color: #14171c !important;
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #14171c;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .bg-slate-900 {
-      background-color: #1c2026 !important;
-    }
-    .bg-slate-900\/80,
-    .bg-slate-900\/90 {
-      background-color: rgba(28, 32, 38, 0.9) !important;
-    }
-    .bg-slate-950\/60,
-    .bg-slate-950\/70,
-    .bg-slate-950\/90 {
-      background-color: rgba(20, 23, 28, 0.78) !important;
-    }
-    .bg-slate-800 {
-      background-color: #262b33 !important;
-    }
-    .border-slate-800,
-    .border-slate-700 {
-      border-color: #2f3540 !important;
-    }
-
-    /* Soft Muted Orange / Terracotta Accents (No Glare) */
-    .bg-orange-500,
-    .bg-orange-400 {
-      background-color: #d97736 !important;
-      color: #ffffff !important;
-    }
-    .hover\:bg-orange-400:hover,
-    .hover\:bg-orange-300:hover {
-      background-color: #c66829 !important;
-    }
-    .text-orange-400 {
-      color: #ea9a63 !important;
-    }
-    .text-orange-300 {
-      color: #f1b388 !important;
-    }
-    .bg-orange-500\/15,
-    .bg-orange-500\/20,
-    .bg-orange-400\/10,
-    .bg-orange-400\/15 {
-      background-color: rgba(217, 119, 54, 0.14) !important;
-    }
-    .border-orange-500,
-    .border-orange-500\/30,
-    .border-orange-500\/40,
-    .border-orange-400\/30,
-    .border-orange-400\/50 {
-      border-color: rgba(217, 119, 54, 0.35) !important;
-    }
-
-    /* Blind-Drop Slip Print Card */
+    .hidden { display: none !important; }
+    body.bg-slate-950, .bg-slate-950 { background-color: #14171c !important; }
+    .bg-slate-900 { background-color: #1c2026 !important; }
+    .bg-slate-900\/80, .bg-slate-900\/90 { background-color: rgba(28, 32, 38, 0.9) !important; }
+    .bg-slate-950\/60, .bg-slate-950\/70, .bg-slate-950\/90 { background-color: rgba(20, 23, 28, 0.78) !important; }
+    .bg-slate-800 { background-color: #262b33 !important; }
+    .border-slate-800, .border-slate-700 { border-color: #2f3540 !important; }
+    .bg-orange-500, .bg-orange-400 { background-color: #d97736 !important; color: #ffffff !important; }
+    .hover\:bg-orange-400:hover, .hover\:bg-orange-300:hover { background-color: #c66829 !important; }
+    .text-orange-400 { color: #ea9a63 !important; }
+    .text-orange-300 { color: #f1b388 !important; }
+    .bg-orange-500\/15, .bg-orange-500\/20, .bg-orange-400\/10, .bg-orange-400\/15 { background-color: rgba(217, 119, 54, 0.14) !important; }
+    .border-orange-500, .border-orange-500\/30, .border-orange-500\/40, .border-orange-400\/30, .border-orange-400\/50 { border-color: rgba(217, 119, 54, 0.35) !important; }
     .lotix-slip-card {
       background: #ffffff;
       color: #111827;
@@ -87,216 +52,54 @@
     const SUPABASE_KEY = "sb_publishable_r-DGI2cI1r3lNQTQdSBsiA_DY-fsINi";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // LOYALTY CARD CONFIG (8 purchases = 75% OFF reward)
     const LOYALTY_GOAL = 8;
     const LOYALTY_REWARD_PCT = 75;
 
-    // PUBLIC CATEGORIES WITH THUMBNAIL PHOTOS
     const PUBLIC_CATEGORY_CARDS = [
-      {
-        id: "Footwear / Shoes",
-        label: "Footwear & Shoes",
-        sub: "Cut-size & lots",
-        img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=70"
-      },
-      {
-        id: "Cosmetics & Beauty",
-        label: "Cosmetics & Beauty",
-        sub: "Shades & clearance",
-        img: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=300&q=70"
-      },
-      {
-        id: "Garments & Fashion",
-        label: "Garments & Fashion",
-        sub: "Leftover & bundles",
-        img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=300&q=70"
-      },
-      {
-        id: "Bags & Accessories",
-        label: "Bags & Accessories",
-        sub: "Purses & jewellery",
-        img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=70"
-      },
-      {
-        id: "Electronics & Gadgets",
-        label: "Electronics & Tech",
-        sub: "Audio & accessories",
-        img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=70"
-      },
-      {
-        id: "General / Other Stock",
-        label: "Other Stock & Lots",
-        sub: "Mixed & clearance",
-        img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70"
-      }
+      { id: "Footwear / Shoes", label: "Footwear & Shoes", sub: "Cut-size & lots", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=70" },
+      { id: "Cosmetics & Beauty", label: "Cosmetics & Beauty", sub: "Shades & clearance", img: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=300&q=70" },
+      { id: "Garments & Fashion", label: "Garments & Fashion", sub: "Leftover & bundles", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=300&q=70" },
+      { id: "Bags & Accessories", label: "Bags & Accessories", sub: "Purses & jewellery", img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=70" },
+      { id: "Electronics & Gadgets", label: "Electronics & Tech", sub: "Audio & accessories", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=70" },
+      { id: "General / Other Stock", label: "Other Stock & Lots", sub: "Mixed & clearance", img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70" }
     ];
 
-    // PUBLIC COLLAB STORIES
     const COLLAB_STORIES = [
-      {
-        id: "collab-1",
-        brand: "Ansari Shoes",
-        initials: "AS",
-        badge: "Footwear Collab",
-        city: "Karachi",
-        summary: "Wholesale footwear & cut-size / running pair clearance drops.",
-        details: "Ansari Shoes Lotix ke sath footwear lots aur select running pairs par collab kar raha hai—seedha kam rate deals live hoti hain."
-      },
-      {
-        id: "collab-2",
-        brand: "Hoor Beauty",
-        initials: "HB",
-        badge: "Beauty Collab",
-        city: "Karachi",
-        summary: "Selected running shades, press-on nails & beauty clearance deals.",
-        details: "Hoor Beauty Store ke sath selected shades aur retail/clearance drops ka collab live aur upcoming stock ke liye ready hai."
-      },
-      {
-        id: "collab-3",
-        brand: "Rosh",
-        initials: "R",
-        badge: "Fragrance Collab",
-        city: "Karachi",
-        summary: "Short, minimalist fragrance & scent drops via Lotix.",
-        details: "Rosh fragrance line ke sath special lot aur sample/clearance collaboration plan kiya ja raha hai."
-      },
-      {
-        id: "collab-4",
-        brand: "Frizo",
-        initials: "FZ",
-        badge: "Beverage Collab",
-        city: "Karachi",
-        summary: "8-flavor beverage brand collab & bulk stock drops.",
-        details: "Frizo beverage line (8 flavors) ke sath promotional aur bulk trade collaboration ke drops shamil honge."
-      }
+      { id: "collab-1", brand: "Ansari Shoes", initials: "AS", badge: "Footwear Collab", city: "Karachi", summary: "Wholesale footwear & cut-size / running pair clearance drops.", details: "Ansari Shoes Lotix ke sath footwear lots aur select running pairs par collab kar raha hai." },
+      { id: "collab-2", brand: "Hoor Beauty", initials: "HB", badge: "Beauty Collab", city: "Karachi", summary: "Selected running shades, press-on nails & beauty clearance deals.", details: "Hoor Beauty Store ke sath selected shades aur retail/clearance drops ka collab live hai." },
+      { id: "collab-3", brand: "Rosh", initials: "R", badge: "Fragrance Collab", city: "Karachi", summary: "Short, minimalist fragrance & scent drops via Lotix.", details: "Rosh fragrance line ke sath special lot aur sample/clearance collaboration plan kiya ja raha hai." },
+      { id: "collab-4", brand: "Frizo", initials: "FZ", badge: "Beverage Collab", city: "Karachi", summary: "8-flavor beverage brand collab & bulk stock drops.", details: "Frizo beverage line (8 flavors) ke sath promotional aur bulk trade collaboration ke drops shamil honge." }
     ];
 
-    // CUSTOMER REVIEWS STORIES (Karachi market context)
     const CUSTOMER_REVIEWS = [
-      {
-        id: "rev-1",
-        name: "Bilal Traders",
-        initials: "BT",
-        city: "Saddar, Karachi",
-        rating: "★★★★★",
-        item: "Footwear Cut-Size Lot",
-        quote: "Rate market se kaafi kam mila aur jo stock aaya bilkul wahi tha jo bataya gaya tha."
-      },
-      {
-        id: "rev-2",
-        name: "Sana Cosmetics",
-        initials: "SC",
-        city: "Gulshan, Karachi",
-        rating: "★★★★★",
-        item: "Running Shades Pack",
-        quote: "Dead stock ke bajay chalne wale shades mile, shop par jaldi sell ho gaye."
-      },
-      {
-        id: "rev-3",
-        name: "Tariq Garments",
-        initials: "TG",
-        city: "Bolton Market, Karachi",
-        rating: "★★★★☆",
-        item: "Surplus Lot Deal",
-        quote: "Booking process fast tha aur margin achha bana. Loyalty stamps bhi collect ho rahe hain."
-      },
-      {
-        id: "rev-4",
-        name: "Zoya Mart",
-        initials: "ZM",
-        city: "DHA, Karachi",
-        rating: "★★★★★",
-        item: "1–2 Pc Clearance Deal",
-        quote: "Pehle 1 pc se test kiya, quality pasand aayi to ab regular orders le rahe hain."
-      }
+      { id: "rev-1", name: "Bilal Traders", initials: "BT", city: "Saddar, Karachi", rating: "★★★★★", item: "Footwear Cut-Size Lot", quote: "Rate market se kaafi kam mila aur jo stock aaya bilkul wahi tha." },
+      { id: "rev-2", name: "Sana Cosmetics", initials: "SC", city: "Gulshan, Karachi", rating: "★★★★★", item: "Running Shades Pack", quote: "Dead stock ke bajay chalne wale shades mile, shop par jaldi sell ho gaye." },
+      { id: "rev-3", name: "Tariq Garments", initials: "TG", city: "Bolton Market, Karachi", rating: "★★★★☆", item: "Surplus Lot Deal", quote: "Booking process fast tha aur margin achha bana." },
+      { id: "rev-4", name: "Zoya Mart", initials: "ZM", city: "DHA, Karachi", rating: "★★★★★", item: "1–2 Pc Clearance Deal", quote: "Pehle 1 pc se test kiya, quality pasand aayi to regular orders le rahe hain." }
     ];
 
-    // CENTER ADVERTISEMENT / PROMO BANNERS
     const PROMO_BANNERS = [
-      {
-        tag: "FEATURED DROP • KARACHI & NATIONWIDE",
-        title: "Cut-Size & Factory Surplus — Up to 50% OFF Clearance!",
-        subtitle: "Single 1–2 pairs lein ya poora wholesale lot book karein. Blind-drop safe & 24–48h direct payout.",
-        ctaText: "Explore 1–2 Pc Deals →",
-        actionMode: "single"
-      },
-      {
-        tag: "LOYALTY REWARD • 8 PURCHASES = 75% OFF",
-        title: "Har Order Par 1 Loyalty Stamp — 8 Stamps Par 75% OFF Reward!",
-        subtitle: "8 deals lock karein aur Account tab / Cart mein apna reward dekhein.",
-        ctaText: "Browse Deals & Earn Stamp →",
-        actionMode: "lot"
-      }
+      { tag: "FEATURED DROP • KARACHI & NATIONWIDE", title: "Cut-Size & Factory Surplus — Up to 50% OFF Clearance!", subtitle: "Single 1–2 pairs lein ya poora wholesale lot book karein. Blind-drop safe & 24–48h direct payout.", ctaText: "Explore 1–2 Pc Deals →", actionMode: "single" },
+      { tag: "LOYALTY REWARD • 8 DELIVERED = 75% OFF", title: "Har Delivered Order Par 1 Stamp — 8 Stamps Par 75% OFF!", subtitle: "8 delivered orders poore karein aur Account tab / Cart mein apna reward dekhein.", ctaText: "Browse Deals →", actionMode: "lot" }
     ];
 
-    // INTERACTIVE FAQ ITEMS WITH TOPICS
     const FAQ_ITEMS = [
-      {
-        topic: "account",
-        q: "Phone code / OTP na aaye ya password bhool jayein to kya karein?",
-        a: "Login screen par 'Send OTP' dabayein ya 'Forgot Password?' par click kar ke apna 11-digit WhatsApp number (03XXXXXXXXX) aur naya password set kar ke login kar sakte hain."
-      },
-      {
-        topic: "buying",
-        q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?",
-        a: "Bulk Lots wholesalers, shopkeepers, aur resellers ke liye poora lot/carton ya running bundle hota hai, jabke Single / 1–2 Pcs mein aap bina bulk liye kam pieces bhi book kar sakte hain."
-      },
-      {
-        topic: "buying",
-        q: "Seller se kisi item ke baare mein sawal kaise poochhein?",
-        a: "Kisi bhi item card par click karein, neeche 'Ask Seller / Q&A' box mein apna sawal likh kar bhej dein—seller apne dashboard se jawab dega aur aapka phone number hidden rahega."
-      },
-      {
-        topic: "seller",
-        q: "Direct Cash Payout (24–48h) aur Blind-Drop Slip kaise kaam karte hain?",
-        a: "Jab order book hota hai to customer ka data seller se hidden rehta hai. Seller 'Confirm & Generate LOTIX Slip' dabata hai to slip unlock hoti hai, aur delivery done hone ke 24–48 ghanton mein direct payout status track hota hai."
-      },
-      {
-        topic: "seller",
-        q: "Apna stock list karne ke baad status aur Excel report kaise dekhun?",
-        a: "3-line menu se 'Sell Stock' kholein, apna stock submit karein, aur neeche 'Apna Stock Status & Ledger' mein apna WhatsApp number daal kar 'Check Status' ya 'Download Excel (.xlsx)' dabayein."
-      },
-      {
-        topic: "loyalty",
-        q: "Loyalty Card kaise kaam karta hai aur 75% OFF reward kab milta hai?",
-        a: "Jab aap koi deal book ya cart checkout karte hain to aapke Loyalty Card mein 1 stamp add ho jata hai. 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai (non-transferable aur fair-use rules ke sath)."
-      },
-      {
-        topic: "delivery",
-        q: "Parcel galat, damaged, ya missing ho to kitni der mein report karni chahiye?",
-        a: "Seller dispatch se pehle packing photo/video rakhta hai; buyer parcel milne ke 2 ghanton ke andar photo ya video proof ke sath report kare. Sirf mind change par return/refund nahi hota."
-      },
-      {
-        topic: "loyalty",
-        q: "Meri contact details (phone / exact location) kitni mehfooz hain?",
-        a: "Bulk lot deals mein blind-drop protection rehti hai aur 1–2 pc mein bhi agar aap shop publicity on rakhein tab bhi aapka zaati number aur exact address public nahi hota."
-      }
+      { topic: "account", q: "Phone code / OTP na aaye ya password bhool jayein to kya karein?", a: "Login screen par 'Send OTP' dabayein ya 'Forgot Password?' par click kar ke apna 11-digit WhatsApp number aur naya password set karein." },
+      { topic: "buying", q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?", a: "Bulk Lots wholesale/shop stock ke liye aur Single / 1–2 Pcs kam pieces ya trial ke liye hai." },
+      { topic: "buying", q: "Seller se kisi item ke baare mein sawal kaise poochhein?", a: "Kisi bhi item card par click karein aur neeche 'Ask Seller / Q&A' box se sawal bhej dein." },
+      { topic: "seller", q: "Admin approval aur 24–48h direct payout kaise kaam karte hain?", a: "Order book hone ke baad Admin approve karta hai to seller slip generate hoti hai; delivery ke 24–48h mein direct payout track hota hai." },
+      { topic: "delivery", q: "Parcel kharab ya galat ho to kitni der mein report karni chahiye?", a: "Seller dispatch se pehle photo/video proof rakhta hai; buyer milne ke 2 ghanton ke andar photo/video proof ke sath report kare." }
     ];
 
-    // STEP-BY-STEP WALKTHROUGH STEPS
     const GUIDE_STEPS = [
-      {
-        title: "Step 1: Bulk Lot vs 1–2 Pc Chunein",
-        desc: "Marketplace mein 'Bulk Lots' wholesale/shop stock ke liye aur 'Single / 1–2 Pcs' kam pieces ya trial ke liye hai."
-      },
-      {
-        title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein",
-        desc: "Kisi bhi card par click kar ke 'Ask Seller / Q&A' se sawal poochh sakte hain, ya '+ Cart' / 'Book' se order lock kar sakte hain."
-      },
-      {
-        title: "Step 3: Blind-Drop Slip & 24–48h Direct Payout",
-        desc: "Order lock hone par LTX slip banti hai; seller confirm karne ke baad slip unlock hoti hai aur delivery ke 24–48h mein direct payout track hota hai."
-      },
-      {
-        title: "Step 4: 8 Stamps = 75% OFF Loyalty Card",
-        desc: "Har order par 1 stamp milta hai; 8 stamps poore hone par aapko 75% OFF loyalty reward milta hai."
-      }
+      { title: "Step 1: Bulk Lot vs 1–2 Pc Chunein", desc: "Marketplace mein 'Bulk Lots' wholesale stock aur 'Single / 1–2 Pcs' kam pieces ke liye hai." },
+      { title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein", desc: "Item card par click kar ke Q&A se sawal poochhein ya '+ Cart' / 'Book' karein." },
+      { title: "Step 3: Admin Approval, Slip & 24–48h Payout", desc: "Admin approval ke baad slip unlock hoti hai aur delivery ke 24–48h mein direct payout track hota hai." },
+      { title: "Step 4: 8 Delivered Orders = 75% OFF", desc: "Har delivered order par 1 stamp lagta hai; 8 delivered orders par 75% OFF reward milta hai." }
     ];
   </script>
 
-  <!-- ===================================================================== -->
-  <!-- STEP 0: SIGN UP & LOGIN GATE (ROLE FIRST + COMPLETE ADDRESS + FORGOT) -->
-  <!-- ===================================================================== -->
+  <!-- SIGN UP & LOGIN GATE -->
   <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl">
       <div class="text-center space-y-1.5">
@@ -306,16 +109,11 @@
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 bg-slate-950 border border-slate-800 p-1 rounded-xl">
-        <button type="button" onclick="setAuthTab('signup')" id="auth-tab-signup" class="py-2 rounded-lg text-xs font-bold bg-orange-500 text-slate-950">
-          Sign Up
-        </button>
-        <button type="button" onclick="setAuthTab('login')" id="auth-tab-login" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white">
-          Login
-        </button>
+        <button type="button" onclick="setAuthTab('signup')" id="auth-tab-signup" class="py-2 rounded-lg text-xs font-bold bg-orange-500 text-slate-950">Sign Up</button>
+        <button type="button" onclick="setAuthTab('login')" id="auth-tab-login" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white">Login</button>
       </div>
 
       <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3">
-        <!-- ROLE SELECTION FIRST (BUYER vs SELLER) -->
         <div>
           <label class="block text-xs font-bold text-orange-300 mb-1.5">1. Aap Kya Hain? (Account Type) *</label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -341,7 +139,6 @@
           <input type="text" id="signup-name" required placeholder="e.g. Huzaifa Imran" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
-        <!-- SHOWN ONLY WHEN SELLER IS SELECTED -->
         <div id="signup-seller-shop-wrap" class="hidden">
           <label class="block text-xs font-semibold text-slate-300 mb-1">Shop / Brand Name (Seller)</label>
           <input type="text" id="signup-shop" placeholder="e.g. Ansari Shoes / Hoor Beauty Store" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
@@ -353,20 +150,20 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Password / Login PIN * (Kam az kam 4 characters)</label>
-          <input type="password" id="signup-passcode" required minlength="4" placeholder="Apna password ya 4-digit PIN set karein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password / Login PIN * (Min 4 chars)</label>
+          <input type="password" id="signup-passcode" required minlength="4" placeholder="Apna password ya PIN set karein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address (Optional)</label>
-          <input type="email" id="signup-email" placeholder="you@example.com (recovery &amp; updates ke liye)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <input type="email" id="signup-email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
 
         <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <p id="signup-addr-heading" class="text-[11px] font-bold text-orange-300">Buyer Delivery Address Details *</p>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">City / Area *</label>
-            <input type="text" id="signup-zone" required placeholder="e.g. Orangi Town, Saddar Karachi, Bolton Market" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="signup-zone" required placeholder="e.g. Orangi Town, Saddar Karachi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -375,30 +172,23 @@
             </div>
             <div>
               <label id="signup-house-label" class="block text-[11px] text-slate-400 mb-1">House / Flat / Plot No *</label>
-              <input type="text" id="signup-house" required placeholder="e.g. House B-42 / Flat 6" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <input type="text" id="signup-house" required placeholder="e.g. House B-42" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
           </div>
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Nearest Location / Landmark *</label>
-            <input type="text" id="signup-landmark" required placeholder="e.g. Near Masjid / Main Stop / Chowrangi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <input type="text" id="signup-landmark" required placeholder="e.g. Near Masjid / Main Stop" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
         </div>
 
-        <!-- PRIVACY POLICY & TERMS CHECKBOX -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5">
           <input type="checkbox" id="signup-terms-check" required class="mt-0.5 accent-orange-500 w-4 h-4 cursor-pointer shrink-0" />
           <label for="signup-terms-check" class="text-[11px] text-slate-300 leading-relaxed cursor-pointer">
-            I agree to Lotix
-            <button type="button" onclick="openLegalModal()" class="text-orange-400 hover:text-orange-300 font-bold underline">
-              Privacy Policy &amp; Terms of Service
-            </button>
-            (English / اردو). *
+            I agree to Lotix <button type="button" onclick="openLegalModal()" class="text-orange-400 hover:text-orange-300 font-bold underline">Privacy Policy &amp; Terms of Service</button>. *
           </label>
         </div>
 
-        <button type="submit" id="signup-submit-btn" class="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow">
-          Create Account &amp; Continue →
-        </button>
+        <button type="submit" id="signup-submit-btn" class="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow">Create Account &amp; Continue →</button>
       </form>
 
       <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-3.5">
@@ -406,59 +196,35 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1">Sahi WhatsApp Number * (03XXXXXXXXX)</label>
           <input type="tel" id="login-identifier" required placeholder="03001234567" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
         </div>
-
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
             <label class="block text-xs font-semibold text-slate-300">Password / Number OTP *</label>
             <div class="flex items-center gap-2.5">
-              <button type="button" onclick="requestNumberOtp()" class="text-[11px] text-orange-300 hover:text-orange-200 underline font-semibold">
-                Send OTP
-              </button>
-              <button type="button" onclick="toggleForgotPasswordBox()" class="text-[11px] text-amber-300 hover:text-amber-200 underline font-semibold">
-                Forgot Password?
-              </button>
+              <button type="button" onclick="requestNumberOtp()" class="text-[11px] text-orange-300 underline font-semibold">Send OTP</button>
+              <button type="button" onclick="toggleForgotPasswordBox()" class="text-[11px] text-amber-300 underline font-semibold">Forgot Password?</button>
             </div>
           </div>
-          <input type="password" id="login-passcode" required placeholder="Apna password ya number par aaya OTP likhein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <input type="password" id="login-passcode" required placeholder="Apna password ya OTP likhein" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" />
           <p id="login-otp-status" class="text-[11px] text-amber-300 mt-1 hidden"></p>
         </div>
 
-        <!-- FORGOT PASSWORD RESET PANEL -->
         <div id="forgot-password-panel" class="hidden bg-slate-950 border border-amber-400/40 rounded-2xl p-3.5 space-y-2.5">
           <p class="text-xs font-bold text-amber-300">Reset / Naya Password Set Karein</p>
-          <p class="text-[11px] text-slate-400">Upar apna WhatsApp number daalein aur neeche apna naya password likh kar update karein.</p>
           <input type="password" id="reset-new-passcode" minlength="4" placeholder="Naya Password / PIN (min 4 chars)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
           <div class="flex justify-end gap-2">
             <button type="button" onclick="toggleForgotPasswordBox(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-[11px] font-semibold text-slate-300">Cancel</button>
-            <button type="button" onclick="handleResetPassword()" id="reset-pass-btn" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold">
-              Save New Password ✓
-            </button>
+            <button type="button" onclick="handleResetPassword()" id="reset-pass-btn" class="px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold">Save New Password ✓</button>
           </div>
         </div>
 
         <p id="login-msg" class="text-xs text-rose-400 hidden"></p>
-
-        <button type="submit" id="login-submit-btn" class="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow">
-          Verify &amp; Login to Lotix →
-        </button>
-
-        <p class="text-[11px] text-center text-slate-400">
-          By logging in, you agree to our
-          <button type="button" onclick="openLegalModal()" class="text-orange-400 underline font-semibold">Privacy Policy &amp; Terms</button>.
-        </p>
+        <button type="submit" id="login-submit-btn" class="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow">Verify &amp; Login to Lotix →</button>
       </form>
-
-      <div class="pt-2 border-t border-slate-800 text-center">
-        <p class="text-[11px] text-slate-400">✓ Verified Deals &amp; Blind-Drop Protection • ✓ Phone &amp; Address Safe</p>
-      </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN APP SHELL (SHOWN AFTER SIGN UP / LOGIN)                          -->
-  <!-- ===================================================================== -->
+  <!-- MAIN APP SHELL -->
   <div id="main-app-shell" class="hidden">
-
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5 relative">
         <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchAppView('deals')">
@@ -470,9 +236,8 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="openHeaderSearch()" title="Search Stock" class="shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <span>🔍</span>
-            <span class="hidden sm:inline">Search</span>
+          <button type="button" onclick="openHeaderSearch()" class="shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>🔍</span><span class="hidden sm:inline">Search</span>
           </button>
 
           <div id="header-search-wrap" class="hidden items-center bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5">
@@ -480,48 +245,26 @@
             <button type="button" onclick="toggleHeaderSearch(false)" class="text-[11px] text-slate-400 hover:text-white px-1 font-bold">✕</button>
           </div>
 
-          <button type="button" onclick="openMessagesModal()" title="Messages & Q&A" class="shrink-0 relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <span>💬</span>
-            <span class="hidden md:inline">Messages</span>
+          <button type="button" onclick="openMessagesModal()" class="shrink-0 relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>💬</span><span class="hidden md:inline">Messages</span>
             <span id="msg-badge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
           </button>
 
           <button type="button" onclick="openCartDrawer()" class="shrink-0 relative bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
-            <span>Cart</span>
-            <span id="cart-badge" class="bg-orange-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            <span>Cart</span><span id="cart-badge" class="bg-orange-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span>
           </button>
 
-          <button type="button" onclick="toggleThreeLineMenu()" id="three-line-btn" title="Menu" class="shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-base flex items-center justify-center transition">
-            ☰
-          </button>
+          <button type="button" onclick="toggleThreeLineMenu()" id="three-line-btn" class="shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-base flex items-center justify-center">☰</button>
         </div>
 
-        <!-- 3-LINE MENU DROPDOWN -->
         <div id="three-line-menu" class="hidden absolute right-4 top-16 w-56 bg-slate-900 border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 space-y-1">
-          <button type="button" onclick="selectMenuView('deals')" id="menu-item-deals" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between">
-            <span>Marketplace (Lots / 1–2 Pc)</span>
-            <span>›</span>
-          </button>
-          <button type="button" onclick="closeThreeLineMenu(); openMessagesModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center justify-between">
-            <span>Messages &amp; Q&amp;A</span>
-            <span>💬</span>
-          </button>
-          <button type="button" onclick="selectMenuView('account')" id="menu-item-account" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
-            <span>Account &amp; Loyalty</span>
-            <span>›</span>
-          </button>
-          <button type="button" onclick="selectMenuView('sell')" id="menu-item-sell" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between">
-            <span>Sell Stock &amp; Q&amp;A</span>
-            <span>›</span>
-          </button>
-          <button type="button" onclick="closeThreeLineMenu(); openGuideModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center justify-between">
-            <span>How Lotix Works (Guide)</span>
-            <span>?</span>
-          </button>
+          <button type="button" onclick="selectMenuView('deals')" id="menu-item-deals" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between"><span>Marketplace (Lots / 1–2 Pc)</span><span>›</span></button>
+          <button type="button" onclick="closeThreeLineMenu(); openMessagesModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center justify-between"><span>Messages &amp; Q&amp;A</span><span>💬</span></button>
+          <button type="button" onclick="selectMenuView('account')" id="menu-item-account" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between"><span>Account &amp; Loyalty</span><span>›</span></button>
+          <button type="button" onclick="selectMenuView('sell')" id="menu-item-sell" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between"><span>Sell Stock &amp; Q&amp;A</span><span>›</span></button>
+          <button type="button" onclick="closeThreeLineMenu(); openGuideModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center justify-between"><span>How Lotix Works (Guide)</span><span>?</span></button>
           <div class="border-t border-slate-800 my-1"></div>
-          <button type="button" onclick="closeThreeLineMenu(); logoutUser();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15">
-            Logout
-          </button>
+          <button type="button" onclick="closeThreeLineMenu(); logoutUser();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:bg-rose-500/15">Logout</button>
         </div>
       </div>
     </header>
@@ -530,9 +273,7 @@
     <div id="view-deals">
       <section id="buyer-detail-page" class="hidden max-w-4xl mx-auto px-4 py-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <button type="button" onclick="closeBuyerDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
-            ← Back
-          </button>
+          <button type="button" onclick="closeBuyerDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">← Back</button>
           <div id="buyer-detail-badges" class="flex flex-wrap items-center gap-2"></div>
         </div>
         <div id="buyer-detail-body" class="space-y-5"></div>
@@ -544,14 +285,14 @@
             <span class="text-emerald-400 font-black text-sm">🛡</span>
             <div>
               <p class="text-xs font-bold text-white">100% Blind-Drop Protection</p>
-              <p class="text-[10px] text-slate-400">Data hidden until seller confirms; shipped under LOTIX</p>
+              <p class="text-[10px] text-slate-400">Slip after admin approval; shipped under LOTIX</p>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
             <span class="text-orange-400 font-black text-sm">⚡</span>
             <div>
               <p class="text-xs font-bold text-white">24–48h Direct Cash Payout</p>
-              <p class="text-[10px] text-slate-400">No wallet lock • Direct settlement after delivery</p>
+              <p class="text-[10px] text-slate-400">No wallet lock • Direct settlement</p>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
@@ -559,7 +300,7 @@
               <span class="text-sky-400 font-black text-sm">📦</span>
               <div>
                 <p class="text-xs font-bold text-white">2h Photo/Video Proof Rule</p>
-                <p class="text-[10px] text-slate-400">Pre-dispatch seller proof • 2h buyer claim window</p>
+                <p class="text-[10px] text-slate-400">Pre-dispatch proof • 2h buyer claim window</p>
               </div>
             </div>
             <button type="button" onclick="openGuideModal()" class="text-[10px] font-extrabold text-orange-300 underline shrink-0">Guide</button>
@@ -610,7 +351,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button type="button" id="ad-cta-btn" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs whitespace-nowrap"></button>
-            <button type="button" onclick="nextPromoBanner()" title="Next Ad" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-2.5 rounded-xl text-xs font-bold">›</button>
+            <button type="button" onclick="nextPromoBanner()" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 px-2.5 py-2.5 rounded-xl text-xs font-bold">›</button>
           </div>
         </section>
 
@@ -629,12 +370,8 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="setMode('lot')" id="btn-mode-lot" class="py-3 px-4 rounded-xl border border-orange-500 bg-orange-500 text-slate-950 font-bold text-xs sm:text-sm text-center">
-              Bulk Lots (Wholesalers / Shops)
-            </button>
-            <button type="button" onclick="setMode('single')" id="btn-mode-single" class="py-3 px-4 rounded-xl border border-slate-700 bg-slate-950 text-slate-200 font-bold text-xs sm:text-sm text-center">
-              Single / 1–2 Pcs (No Bulk Required)
-            </button>
+            <button type="button" onclick="setMode('lot')" id="btn-mode-lot" class="py-3 px-4 rounded-xl border border-orange-500 bg-orange-500 text-slate-950 font-bold text-xs sm:text-sm text-center">Bulk Lots (Wholesalers / Shops)</button>
+            <button type="button" onclick="setMode('single')" id="btn-mode-single" class="py-3 px-4 rounded-xl border border-slate-700 bg-slate-950 text-slate-200 font-bold text-xs sm:text-sm text-center">Single / 1–2 Pcs (No Bulk Required)</button>
           </div>
 
           <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -650,15 +387,12 @@
                 <option value="General / Other Stock">General / Other</option>
               </select>
             </div>
-
             <input type="text" id="search-input" oninput="renderDeals()" placeholder="Search item, shade, size, colour..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64" />
           </div>
         </div>
 
         <div id="deals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
-            Loading live stock...
-          </div>
+          <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Loading live stock...</div>
         </div>
 
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3.5">
@@ -673,7 +407,6 @@
               <option value="buying">Buying &amp; Q&amp;A</option>
               <option value="seller">Seller &amp; Stock</option>
               <option value="delivery">Delivery &amp; Disputes</option>
-              <option value="loyalty">Loyalty &amp; Safety</option>
             </select>
           </div>
           <div id="faq-accordion-list" class="space-y-2.5"></div>
@@ -683,7 +416,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Customer Reviews</h2>
-              <p class="text-[11px] text-slate-400">Buyer stories aur feedback—kisi bhi review story par click karein</p>
+              <p class="text-[11px] text-slate-400">Buyer stories aur feedback</p>
             </div>
             <span class="text-[10px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 px-2.5 py-0.5 rounded-full font-semibold">4.9 ★ Trust</span>
           </div>
@@ -695,15 +428,10 @@
     <!-- VIEW 2: SELLER STOCK LISTING, Q&A & LEDGER -->
     <div id="view-sell" class="hidden">
       <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
-        <div class="bg-slate-900 border border-orange-500/30 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">+ Seller &amp; Brand Collab Hub</span>
-              <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein Ya <span class="text-orange-400">Brand Collab</span> Karein</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Main Category ke neeche seedhi Sub-Category aur fast wholesale/1–2 pc listing.</p>
-            </div>
-            <span class="text-[11px] bg-slate-950 border border-slate-700 text-orange-300 px-2.5 py-1 rounded-full">24–48h Direct Payout</span>
-          </div>
+        <div class="bg-slate-900 border border-orange-500/30 rounded-2xl p-5 space-y-2">
+          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">+ Seller &amp; Brand Collab Hub</span>
+          <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein Ya <span class="text-orange-400">Brand Collab</span> Karein</h2>
+          <p class="text-xs text-slate-400">Main Category ke neeche seedhi Sub-Category aur fast wholesale/1–2 pc listing.</p>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
@@ -740,7 +468,6 @@
               </div>
             </div>
 
-            <!-- DIRECT SUB-CATEGORY UNDER MAIN CATEGORY WITH TIGHT SPACING -->
             <div id="separate-cat-panel" class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-2xl p-3"></div>
 
             <div id="bulk-lot-banner" class="hidden bg-amber-400/10 border border-amber-400/30 rounded-xl px-3.5 py-2 text-xs text-amber-300">
@@ -775,15 +502,14 @@
             </div>
 
             <div class="bg-slate-950 border border-orange-400/30 rounded-2xl p-4 space-y-3">
-              <p class="text-xs font-bold text-orange-300">Rate Category — Original Worth (Fair Market Value) &amp; % OFF</p>
+              <p class="text-xs font-bold text-orange-300">Rate Category — Original Worth &amp; % OFF</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Original Worth (PKR — Non-Inflated)</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Original Worth (PKR)</label>
                   <input type="number" id="sel-orig-worth" min="1" oninput="calcWorthPreview()" placeholder="e.g. 2000" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
                 </div>
-
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Kitna % OFF Dena Hai? (Custom % Type Karein)</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Kitna % OFF Dena Hai?</label>
                   <div class="flex gap-1.5">
                     <select id="sel-off-preset" onchange="onOffPresetChange()" class="w-1/2 bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white">
                       <option value="20">20% OFF</option>
@@ -795,9 +521,8 @@
                     <input type="number" id="sel-off-pct" min="0" max="99" step="any" value="20" oninput="onManualPctInput()" placeholder="%" class="w-1/2 bg-slate-900 border border-orange-400/50 rounded-xl px-2.5 py-2 text-sm text-orange-300 font-bold" />
                   </div>
                 </div>
-
                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex flex-col justify-center">
-                  <span class="text-[10px] text-slate-400">% OFF Ke Baad Worth (Aapka Rate)</span>
+                  <span class="text-[10px] text-slate-400">Aapka Rate</span>
                   <span id="preview-net-worth" class="text-base font-black text-orange-400">Rs. 0</span>
                   <span id="preview-saved-amt" class="text-[10px] text-slate-400">20% OFF (Cut: Rs. 0)</span>
                 </div>
@@ -805,23 +530,21 @@
             </div>
 
             <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
-              <p class="text-xs font-bold text-slate-200">Seller Details &amp; Sourcing Data</p>
-
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Person Name (Contact Person)</label>
-                  <input type="text" id="sel-person-name" placeholder="Apna Zaati Naam (e.g. Huzaifa Imran)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+                  <label class="block text-[11px] text-slate-400 mb-1">Person Name</label>
+                  <input type="text" id="sel-person-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Shop / Brand Name</label>
-                  <input type="text" id="sel-shop-name" placeholder="Dukan / Brand Ka Naam (e.g. Ansari Shoes)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+                  <input type="text" id="sel-shop-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">WhatsApp Number</label>
-                  <input type="text" id="sel-phone" placeholder="03001234567" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+                  <input type="text" id="sel-phone" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Seller Type</label>
@@ -830,7 +553,6 @@
                     <option value="Shopkeeper">Shopkeeper</option>
                     <option value="Reseller">Reseller</option>
                     <option value="Factory / Supplier">Factory / Supplier</option>
-                    <option value="Distributor">Distributor</option>
                     <option value="Other">Other</option>
                   </select>
                   <input type="text" id="sel-role-other" placeholder="Seller type likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
@@ -839,9 +561,7 @@
 
               <div id="publicity-toggle-box" class="bg-orange-400/10 border border-orange-400/30 rounded-xl p-3 flex items-start gap-2.5">
                 <input type="checkbox" id="sel-show-brand" checked class="mt-0.5 accent-orange-400 w-4 h-4 cursor-pointer" />
-                <label for="sel-show-brand" class="text-xs text-slate-200 cursor-pointer leading-relaxed">
-                  <strong class="text-orange-300">1–2 Pc Publicity &amp; Buyer Trust:</strong> Buyer ko mera <strong>Shop / Brand Name aur Area</strong> dikhayein. <span class="text-slate-400">Aapka Person Name, WhatsApp number aur exact address hidden rahega.</span>
-                </label>
+                <label for="sel-show-brand" class="text-xs text-slate-200 cursor-pointer">1–2 Pc Publicity: Buyer ko Shop/Brand Name aur Area dikhayein (phone &amp; exact address hidden).</label>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -852,17 +572,12 @@
                     <option value="Karachi — Saddar">Karachi — Saddar</option>
                     <option value="Karachi — Gulshan / Jauhar">Karachi — Gulshan / Jauhar</option>
                     <option value="Karachi — SITE / Korangi">Karachi — SITE / Korangi</option>
-                    <option value="Karachi — Tariq Rd / Bahadurabad">Karachi — Tariq Rd / Bahadurabad</option>
-                    <option value="Lahore">Lahore</option>
-                    <option value="Faisalabad">Faisalabad</option>
-                    <option value="Islamabad / Rawalpindi">Islamabad / Rawalpindi</option>
                     <option value="Other">Other</option>
                   </select>
-                  <input type="text" id="sel-area-other" placeholder="City / Market / Area likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
+                  <input type="text" id="sel-area-other" placeholder="Area likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
                 </div>
-
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Stock Source / Origin</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Stock Source</label>
                   <select id="sel-source-opt" onchange="toggleCustom('sel-source-opt', 'sel-source-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
                     <option value="Cut-Size / Leftover">Cut-Size / Leftover</option>
                     <option value="Import Lot">Import Lot</option>
@@ -870,52 +585,45 @@
                     <option value="Clearance / Dead Stock">Clearance / Dead Stock</option>
                     <option value="Other">Other</option>
                   </select>
-                  <input type="text" id="sel-source-other" placeholder="Stock source likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
+                  <input type="text" id="sel-source-other" placeholder="Source likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div id="pickup-field-wrap">
-                  <label class="block text-[11px] text-slate-400 mb-1">Pickup / Dispatch (1–2 Pc)</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Pickup / Dispatch</label>
                   <select id="sel-pickup-opt" onchange="toggleCustom('sel-pickup-opt', 'sel-pickup-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
                     <option value="Self Pickup / Godam">Self Pickup / Godam</option>
                     <option value="Bykea / Rider">Bykea / Rider</option>
                     <option value="Cargo / Daewoo / TCS">Cargo / Daewoo / TCS</option>
-                    <option value="Seller Delivery">Seller Delivery</option>
                     <option value="Other">Other</option>
                   </select>
-                  <input type="text" id="sel-pickup-other" placeholder="Pickup option likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
+                  <input type="text" id="sel-pickup-other" placeholder="Pickup likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
                 </div>
-
                 <div>
                   <label class="block text-[11px] text-slate-400 mb-1">Payment Mode</label>
                   <select id="sel-pay-opt" onchange="toggleCustom('sel-pay-opt', 'sel-pay-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
                     <option value="Direct Transfer (24–48h)">Direct Transfer (24–48h)</option>
                     <option value="Cash on Pickup">Cash on Pickup</option>
                     <option value="Raast">Raast</option>
-                    <option value="Easypaisa">Easypaisa</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
                     <option value="Other">Other</option>
                   </select>
-                  <input type="text" id="sel-pay-other" placeholder="Payment mode likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
+                  <input type="text" id="sel-pay-other" placeholder="Payment likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
                 </div>
-
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Business / NTN Status</label>
+                  <label class="block text-[11px] text-slate-400 mb-1">Business / NTN</label>
                   <select id="sel-ntn-opt" onchange="toggleCustom('sel-ntn-opt', 'sel-ntn-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
                     <option value="NTN Registered">NTN Registered</option>
                     <option value="Unregistered">Unregistered</option>
-                    <option value="Not Specified">Not Specified</option>
                     <option value="Other">Other</option>
                   </select>
-                  <input type="text" id="sel-ntn-other" placeholder="Status likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
+                  <input type="text" id="sel-ntn-other" placeholder="NTN likhein..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" />
                 </div>
               </div>
 
-              <input type="text" id="sel-details" placeholder="Details (e.g. shade numbers, fabric, condition, notes...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
-
+              <input type="text" id="sel-details" placeholder="Details (shades, fabric, condition...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
               <div>
-                <label class="block text-xs text-slate-400 mb-1">Photo / Video Upload (Pre-Dispatch Stock &amp; Packing Proof)</label>
+                <label class="block text-xs text-slate-400 mb-1">Photo / Video Upload (Pre-Dispatch Proof)</label>
                 <input type="file" id="sel-file" accept="image/*,video/*" class="text-xs text-slate-300" />
               </div>
             </div>
@@ -925,43 +633,32 @@
         </div>
 
         <div class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-emerald-300 text-sm">Customer Questions (Q&amp;A Inbox)</h3>
-              <p class="text-[11px] text-slate-400">Buyers item detail page ke Q&amp;A box se sawal poochhte hain—yahin unka jawab dein</p>
-            </div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-emerald-300 text-sm">Customer Questions (Q&amp;A Inbox)</h3>
             <button type="button" onclick="loadMyLots()" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Q&amp;A</button>
           </div>
-          <div id="seller-qa-inbox" class="space-y-2.5 pt-1">
-            <p class="text-xs text-slate-400">Apna WhatsApp number daal kar Check Status dabayein.</p>
-          </div>
+          <div id="seller-qa-inbox" class="space-y-2.5 pt-1"><p class="text-xs text-slate-400">Check Status dabayein.</p></div>
         </div>
 
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sky-300 text-sm">Booked Orders — Blind-Drop Slip, Handover &amp; Direct Payout</h3>
-              <p class="text-[11px] text-slate-400">Confirm karne par slip unlock hoti hai; dispatch se pehle photo/video proof rakhein &amp; 24–48h direct payout track karein</p>
+              <h3 class="font-bold text-sky-300 text-sm">Booked Orders — Admin Approved Slip</h3>
+              <p class="text-[11px] text-slate-400">Admin order approve karne ke baad hi slip generate hoti hai</p>
             </div>
             <button type="button" onclick="loadSellerOrdersFlow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Orders</button>
           </div>
-          <div id="seller-incoming-orders" class="space-y-2.5 pt-1">
-            <p class="text-xs text-slate-400">Apna WhatsApp number daal kar Check Status dabayein.</p>
-          </div>
+          <div id="seller-incoming-orders" class="space-y-2.5 pt-1"><p class="text-xs text-slate-400">Check Status dabayein.</p></div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-white text-sm">Apna Stock Status &amp; Ledger</h3>
-              <p class="text-[11px] text-slate-400">Upload Date &amp; Time ke sath apna stock track karein</p>
-            </div>
+            <h3 class="font-bold text-white text-sm">Apna Stock Status &amp; Ledger</h3>
             <div class="flex items-center gap-2">
               <button type="button" onclick="loadMyLots()" class="text-xs bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1.5 rounded-lg font-semibold">Check Status</button>
-              <button type="button" onclick="exportMyLotsXLSX()" class="text-xs bg-orange-400/15 border border-orange-400/30 text-orange-300 hover:bg-orange-400/25 px-3 py-1.5 rounded-lg font-semibold">Download Excel (.xlsx)</button>
+              <button type="button" onclick="exportMyLotsXLSX()" class="text-xs bg-orange-400/15 border border-orange-400/30 text-orange-300 px-3 py-1.5 rounded-lg font-semibold">Download Excel (.xlsx)</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" id="check-phone" placeholder="Apna WhatsApp number daalein" class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs" />
             <select id="my-status-flt" onchange="renderMyLots()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200">
@@ -972,7 +669,6 @@
               <option value="sold">Sold / Done</option>
             </select>
           </div>
-
           <div id="my-lots-list" class="space-y-2 pt-2"></div>
         </div>
       </main>
@@ -986,31 +682,28 @@
             <div>
               <span class="text-[10px] uppercase font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">Lotix Rewards Club</span>
               <h2 class="text-xl font-black text-white mt-1">My Loyalty Card &amp; Rewards</h2>
-              <p class="text-xs text-slate-400">Har purchase par stamp collect karein — 8 stamps par 75% OFF reward</p>
+              <p class="text-xs text-slate-400">Order DELIVERED hone par stamp lagta hai — 8 delivered orders par 75% OFF reward</p>
             </div>
-            <span id="acc-reward-pill" class="text-xs font-extrabold bg-orange-500 text-slate-950 px-3 py-1 rounded-full">0 / 8 Stamps</span>
+            <span id="acc-reward-pill" class="text-xs font-extrabold bg-orange-500 text-slate-950 px-3 py-1 rounded-full">0 / 8 Delivered</span>
           </div>
           <div id="account-loyalty-visual" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3"></div>
         </div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white">Member Profile &amp; Legal Consent</h3>
-            <button type="button" onclick="openLegalModal()" class="text-xs text-orange-400 hover:text-orange-300 underline font-semibold">
-              Read Privacy Policy &amp; Terms →
-            </button>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">Member Profile</h3>
+            <button type="button" onclick="openLegalModal()" class="text-xs text-orange-400 underline font-semibold">Privacy Policy &amp; Terms →</button>
           </div>
           <div id="account-profile-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
           <div class="pt-2 flex flex-wrap gap-2">
-            <button type="button" onclick="switchAppView('deals')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Bulk Lots / 1–2 Pc →</button>
-            <button type="button" onclick="switchAppView('sell')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-4 py-2 rounded-xl text-xs">Sell Stock &amp; Q&amp;A</button>
-            <button type="button" onclick="openCartDrawer()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl text-xs">Open Cart</button>
-            <button type="button" onclick="logoutUser()" class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold px-4 py-2 rounded-xl text-xs">Logout</button>
+            <button type="button" onclick="switchAppView('deals')" class="bg-orange-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">Bulk Lots / 1–2 Pc →</button>
+            <button type="button" onclick="switchAppView('sell')" class="bg-slate-800 text-orange-300 font-bold px-4 py-2 rounded-xl text-xs">Sell Stock &amp; Q&amp;A</button>
+            <button type="button" onclick="openCartDrawer()" class="bg-slate-800 text-slate-200 font-bold px-4 py-2 rounded-xl text-xs">Open Cart</button>
+            <button type="button" onclick="logoutUser()" class="bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold px-4 py-2 rounded-xl text-xs">Logout</button>
           </div>
         </div>
       </main>
     </div>
-
   </div>
 
   <!-- MODALS -->
@@ -1020,14 +713,13 @@
         <div>
           <span class="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">Messages &amp; Q&amp;A</span>
           <h3 class="text-base font-black text-white mt-1">In-App Conversations &amp; Updates</h3>
-          <p class="text-[11px] text-slate-400">Aapke sawal/jawab yahan dikhte hain (Phone numbers hidden)</p>
         </div>
         <button type="button" onclick="closeMessagesModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
       <div id="messages-modal-body" class="overflow-y-auto space-y-2.5 flex-1 pr-1 text-xs"></div>
       <div class="border-t border-slate-800 pt-3 flex items-center justify-between gap-2">
-        <button type="button" onclick="closeMessagesModal(); switchAppView('sell');" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-300">Seller Q&amp;A Tab →</button>
-        <button type="button" onclick="closeMessagesModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-extrabold">Done</button>
+        <button type="button" onclick="closeMessagesModal(); switchAppView('sell');" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-orange-300">Seller Q&amp;A Tab →</button>
+        <button type="button" onclick="closeMessagesModal()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button>
       </div>
     </div>
   </div>
@@ -1035,17 +727,14 @@
   <div id="guide-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <div>
-          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Quick Guide</span>
-          <h3 class="text-base font-black text-white mt-1">Lotix Kaise Kaam Karta Hai?</h3>
-        </div>
+        <h3 class="text-base font-black text-white">Lotix Kaise Kaam Karta Hai?</h3>
         <button type="button" onclick="closeGuideModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
       <div id="guide-step-body" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-1.5"></div>
       <div class="flex items-center justify-between gap-2">
-        <button type="button" onclick="prevGuideStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">← Peeche</button>
+        <button type="button" onclick="prevGuideStep()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">← Peeche</button>
         <span id="guide-step-counter" class="text-[11px] text-slate-400 font-semibold">1 / 4</span>
-        <button type="button" onclick="nextGuideStep()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-extrabold">Aage →</button>
+        <button type="button" onclick="nextGuideStep()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Aage →</button>
       </div>
     </div>
   </div>
@@ -1053,27 +742,21 @@
   <div id="legal-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-2xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-black text-white">Lotix — Privacy Policy &amp; Terms of Service</h3>
-          <p class="text-[11px] text-orange-300">English &amp; اردو • Karachi Wholesale &amp; Clearance Marketplace</p>
-        </div>
+        <h3 class="text-base font-black text-white">Lotix — Privacy Policy &amp; Terms of Service</h3>
         <button type="button" onclick="closeLegalModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
-      <div class="overflow-y-auto space-y-4 pr-1 text-xs text-slate-300 leading-relaxed">
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-          <h4 class="text-sm font-bold text-orange-400">1. Privacy Policy &amp; Terms</h4>
-          <p>Lotix connects buyers with independent sellers/wholesalers/shops with 100% blind-drop protection and 24–48h direct cash settlement. Sellers keep pre-dispatch packing/stock photo or video proof, and buyers may report wrong, missing, or damaged items within <strong>2 hours</strong> of receipt with photo/video proof (change-of-mind is non-refundable). Subject to applicable laws of Pakistan (PECA 2016, ETO 2002, Sindh Consumer Protection Act 2014).</p>
-        </div>
+      <div class="overflow-y-auto text-xs text-slate-300 leading-relaxed bg-slate-950 border border-slate-800 rounded-xl p-4">
+        Lotix connects buyers with independent sellers/wholesalers/shops with Admin-verified order approval, 100% blind-drop protection, and 24–48h direct cash settlement. Loyalty stamps count only upon verified order delivery (8 delivered orders = 75% OFF reward). Buyers may report wrong, missing, or damaged items within <strong>2 hours</strong> with photo/video proof.
       </div>
       <div class="border-t border-slate-800 pt-3 flex items-center justify-end gap-2">
         <button type="button" onclick="closeLegalModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold">Close</button>
-        <button type="button" onclick="acceptTermsFromModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-extrabold">I Agree &amp; Tick ✓</button>
+        <button type="button" onclick="acceptTermsFromModal()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">I Agree &amp; Tick ✓</button>
       </div>
     </div>
   </div>
 
   <div id="cart-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] flex flex-col">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-bold text-white">Aapka Lotix Cart</h3>
@@ -1082,21 +765,12 @@
         <button type="button" onclick="closeCartDrawer()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
       <div id="cart-loyalty-box" class="bg-slate-950 border border-amber-400/35 rounded-2xl p-3.5 space-y-2"></div>
-      <div id="cart-items-list" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+      <div id="cart-items-list" class="space-y-2.5"></div>
       <div id="cart-checkout-footer" class="hidden border-t border-slate-800 pt-3.5 space-y-3">
         <div class="space-y-1 text-xs">
-          <div class="flex items-center justify-between text-slate-400">
-            <span>Subtotal:</span>
-            <span id="cart-subtotal-price">Rs. 0</span>
-          </div>
-          <div id="cart-reward-row" class="hidden flex items-center justify-between text-emerald-300 font-bold">
-            <span id="cart-reward-label">Loyalty Reward (75% OFF):</span>
-            <span id="cart-reward-discount">-Rs. 0</span>
-          </div>
-          <div class="flex items-center justify-between text-sm pt-1 border-t border-slate-800/70">
-            <span class="text-slate-200 font-bold">Final Payable Total:</span>
-            <span id="cart-total-price" class="text-xl font-black text-orange-400">Rs. 0</span>
-          </div>
+          <div class="flex items-center justify-between text-slate-400"><span>Subtotal:</span><span id="cart-subtotal-price">Rs. 0</span></div>
+          <div id="cart-reward-row" class="hidden flex items-center justify-between text-emerald-300 font-bold"><span id="cart-reward-label">Loyalty Reward (75% OFF):</span><span id="cart-reward-discount">-Rs. 0</span></div>
+          <div class="flex items-center justify-between text-sm pt-1 border-t border-slate-800/70"><span class="text-slate-200 font-bold">Final Payable Total:</span><span id="cart-total-price" class="text-xl font-black text-orange-400">Rs. 0</span></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="text" id="cart-buy-name" placeholder="Aapka Naam *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
@@ -1107,8 +781,8 @@
           <input type="text" id="cart-buy-landmark" placeholder="Nearest Location / Landmark *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="clearCart()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Clear Cart</button>
-          <button type="button" onclick="confirmCartCheckout()" id="cart-checkout-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-extrabold">Confirm &amp; Lock All Cart Items →</button>
+          <button type="button" onclick="clearCart()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300">Clear Cart</button>
+          <button type="button" onclick="confirmCartCheckout()" id="cart-checkout-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Confirm &amp; Lock All Cart Items →</button>
         </div>
       </div>
     </div>
@@ -1125,7 +799,7 @@
         <p id="collab-mod-city" class="text-xs text-orange-300 mt-0.5"></p>
       </div>
       <p id="collab-mod-details" class="text-xs text-slate-300 leading-relaxed bg-slate-950 border border-slate-800 rounded-xl p-3.5"></p>
-      <button type="button" onclick="closeCollabModal()" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-bold">Back</button>
+      <button type="button" onclick="closeCollabModal()" class="w-full py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-bold">Back</button>
     </div>
   </div>
 
@@ -1133,15 +807,13 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-lg font-bold text-white">Order Lock Karein</h3>
-        <button type="button" onclick="jumpToItemQAFromBooking()" class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline">
-          Sawal Poochhein (Q&amp;A) →
-        </button>
+        <button type="button" onclick="jumpToItemQAFromBooking()" class="text-[11px] font-bold text-emerald-300 underline">Sawal Poochhein (Q&amp;A) →</button>
       </div>
       <p id="modal-summary" class="text-xs text-orange-300 font-semibold"></p>
       <div id="single-loyalty-note" class="bg-slate-950 border border-amber-400/30 rounded-xl px-3 py-2 text-[11px] text-amber-200"></div>
-      <input type="text" id="buy-name" placeholder="Aapka Naam *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
-      <input type="text" id="buy-phone" placeholder="WhatsApp Number (e.g. 03001234567) *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
-      <input type="text" id="buy-zone" placeholder="City / Area *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white" />
+      <input type="text" id="buy-name" placeholder="Aapka Naam *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
+      <input type="text" id="buy-phone" placeholder="WhatsApp Number *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
+      <input type="text" id="buy-zone" placeholder="City / Area *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <input type="text" id="buy-street" placeholder="Street / Sector / Lane No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
         <input type="text" id="buy-house" placeholder="House / Flat / Plot No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
@@ -1149,7 +821,7 @@
       <input type="text" id="buy-landmark" placeholder="Nearest Location / Landmark *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold">Cancel</button>
-        <button type="button" onclick="confirmOrder()" id="confirm-book-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-xs font-bold">Confirm Booking</button>
+        <button type="button" onclick="confirmOrder()" id="confirm-book-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-bold">Confirm Booking</button>
       </div>
     </div>
   </div>
@@ -1158,7 +830,7 @@
     <div class="bg-slate-900 border border-amber-400/40 rounded-2xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <span id="prop-modal-badge" class="text-[10px] uppercase font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">Admin Proposal / Status</span>
+          <span id="prop-modal-badge" class="text-[10px] uppercase font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">Admin Proposal</span>
           <h3 id="prop-modal-title" class="text-base font-black text-white mt-1">Stock Review</h3>
           <p id="prop-modal-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
         </div>
@@ -1176,8 +848,8 @@
         <input type="text" id="prop-seller-reply-input" placeholder="Apna jawab / counter note likhein..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         <input type="number" id="prop-seller-rate-input" min="1" placeholder="Updated Rate / Worth (PKR — Optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
         <div class="flex gap-2 pt-1">
-          <button type="button" onclick="closeSellerProposalModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">Close</button>
-          <button type="button" id="prop-resubmit-btn" class="flex-1 py-2.5 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold">Send Reply to Admin →</button>
+          <button type="button" onclick="closeSellerProposalModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold">Close</button>
+          <button type="button" id="prop-resubmit-btn" class="flex-1 py-2.5 rounded-xl bg-orange-400 text-slate-950 font-extrabold">Send Reply to Admin →</button>
         </div>
       </div>
     </div>
@@ -1186,7 +858,7 @@
   <script>
     const SESSION_KEY = "lotix_user_session_v1";
     const CART_KEY = "lotix_cart_v1";
-    const LOYALTY_KEY = "lotix_loyalty_stamps_v1";
+    const LOYALTY_KEY = "lotix_loyalty_delivered_v2";
     const ANALYTICS_KEY = "lotix_first_party_analytics_v1";
 
     let currentUser = null;
@@ -1202,18 +874,11 @@
     let myLoadedLots = [];
 
     function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function toTitleCase(str) {
-      return String(str ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(/\b\w+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      return String(str ?? '').replace(/\s+/g, ' ').trim().replace(/\b\w+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
     }
 
     document.addEventListener('input', (e) => {
@@ -1222,13 +887,9 @@
       const type = (el.type || '').toLowerCase();
       if (['password', 'email', 'tel', 'number', 'date', 'month', 'file', 'hidden', 'checkbox', 'radio'].includes(type)) return;
       if (['search-input', 'top-search-input', 'buyer-qa-input'].includes(el.id)) return;
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
+      const start = el.selectionStart; const end = el.selectionEnd;
       const formatted = String(el.value || '').replace(/\b([a-zA-Z])([a-zA-Z']*)/g, (_, f, r) => f.toUpperCase() + r.toLowerCase());
-      if (formatted !== el.value) {
-        el.value = formatted;
-        if (typeof start === 'number' && typeof end === 'number') el.setSelectionRange(start, end);
-      }
+      if (formatted !== el.value) { el.value = formatted; if (typeof start === 'number' && typeof end === 'number') el.setSelectionRange(start, end); }
     });
 
     function formatDateTime(isoOrDate) {
@@ -1247,26 +908,16 @@
 
     function simpleHash(str) {
       let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return "PIN_" + (h >>> 0).toString(16);
     }
 
     function composeFullAddress(cityArea, street, house, landmark) {
-      return [
-        house ? `House/Shop: ${toTitleCase(house)}` : '',
-        street ? `Street/Sec: ${toTitleCase(street)}` : '',
-        landmark ? `Near: ${toTitleCase(landmark)}` : '',
-        cityArea ? `Area: ${toTitleCase(cityArea)}` : ''
-      ].filter(Boolean).join(', ');
+      return [house ? `House/Shop: ${toTitleCase(house)}` : '', street ? `Street/Sec: ${toTitleCase(street)}` : '', landmark ? `Near: ${toTitleCase(landmark)}` : '', cityArea ? `Area: ${toTitleCase(cityArea)}` : ''].filter(Boolean).join(', ');
     }
 
     function parseQAEntries(rawText) {
-      const entries = [];
-      const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g;
-      let m;
+      const entries = []; const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g; let m;
       while ((m = regex.exec(String(rawText || ''))) !== null) {
         const ansSplit = m[2].trim().split(/\s*\|\|\s*Ans:\s*/i);
         entries.push({ rawMatch: m[0], meta: m[1].trim(), question: ansSplit[0]?.trim() || '', answer: ansSplit[1]?.trim() || '' });
@@ -1277,12 +928,29 @@
     function recordFirstPartyVisit() {
       try {
         const cur = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '{}');
-        localStorage.setItem(ANALYTICS_KEY, JSON.stringify({
-          visits: (Number(cur.visits) || 0) + 1,
-          lastVisit: new Date().toISOString(),
-          referrer: document.referrer || cur.referrer || 'Direct'
-        }));
+        localStorage.setItem(ANALYTICS_KEY, JSON.stringify({ visits: (Number(cur.visits) || 0) + 1, lastVisit: new Date().toISOString(), referrer: document.referrer || cur.referrer || 'Direct' }));
       } catch (_) {}
+    }
+
+    function markLotUnavailableLocally(lotId) {
+      allLiveLots = allLiveLots.filter(l => String(l.id) !== String(lotId));
+      cartItems = cartItems.filter(i => String(i.id) !== String(lotId));
+      saveCartToStorage();
+      renderDeals();
+    }
+
+    async function syncDeliveredLoyaltyStamps() {
+      localStorage.removeItem("lotix_loyalty_stamps_v1");
+      if (!currentUser?.phone) { loyaltyStamps = 0; renderAccountLoyaltyPage(); return; }
+      try {
+        const { data: u } = await sb.from('users').select('id').eq('phone', currentUser.phone).maybeSingle();
+        if (!u?.id) { loyaltyStamps = 0; renderAccountLoyaltyPage(); return; }
+        const { data: orders } = await sb.from('orders').select('id, delivery_status, deal_outcome, admin_notes').eq('buyer_id', u.id);
+        const deliveredCount = (orders || []).filter(o => String(o.delivery_status || '').toLowerCase() === 'delivered' || /Done Deal Time:/i.test(String(o.admin_notes || ''))).length;
+        loyaltyStamps = deliveredCount > 0 && deliveredCount % LOYALTY_GOAL === 0 ? LOYALTY_GOAL : (deliveredCount % LOYALTY_GOAL);
+        localStorage.setItem(LOYALTY_KEY, String(loyaltyStamps));
+      } catch (_) { loyaltyStamps = Number(localStorage.getItem(LOYALTY_KEY)) || 0; }
+      renderAccountLoyaltyPage();
     }
 
     function renderPublicCategoryCards() {
@@ -1290,120 +958,53 @@
       if (!box) return;
       box.innerHTML = PUBLIC_CATEGORY_CARDS.map(cat => {
         const active = selectedCat === cat.id;
-        return `
-          <button type="button" onclick="selectCategoryFromCard('${esc(cat.id)}')" class="text-left rounded-xl p-2 border transition flex flex-col justify-between gap-1.5 ${active ? 'bg-orange-500/15 border-orange-500' : 'bg-slate-950 border-slate-800 hover:border-orange-400/60'}">
-            <img src="${esc(cat.img)}" alt="${esc(cat.label)}" class="w-full h-16 object-cover rounded-lg border border-slate-800 bg-slate-900" onerror="this.style.display='none'" />
-            <div>
-              <p class="text-[11px] font-bold text-white leading-tight line-clamp-1">${esc(cat.label)}</p>
-              <p class="text-[9px] text-slate-400 line-clamp-1">${esc(cat.sub)}</p>
-            </div>
-          </button>
-        `;
+        return `<button type="button" onclick="selectCategoryFromCard('${esc(cat.id)}')" class="text-left rounded-xl p-2 border transition flex flex-col justify-between gap-1.5 ${active ? 'bg-orange-500/15 border-orange-500' : 'bg-slate-950 border-slate-800 hover:border-orange-400/60'}"><img src="${esc(cat.img)}" alt="${esc(cat.label)}" class="w-full h-16 object-cover rounded-lg border border-slate-800 bg-slate-900" onerror="this.style.display='none'" /><div><p class="text-[11px] font-bold text-white leading-tight line-clamp-1">${esc(cat.label)}</p><p class="text-[9px] text-slate-400 line-clamp-1">${esc(cat.sub)}</p></div></button>`;
       }).join('');
     }
 
-    function selectCategoryFromCard(catId) {
-      setCat(catId);
-      document.getElementById('deals-grid')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    function selectCategoryFromCard(catId) { setCat(catId); document.getElementById('deals-grid')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 
     function renderJustForYou() {
       const grid = document.getElementById('just-for-you-grid');
       const sub = document.getElementById('just-for-you-sub');
       if (!grid) return;
-      if (!allLiveLots.length) {
-        grid.innerHTML = `<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">Live stock aane par yahan aapke liye top picks show hongi.</div>`;
-        return;
-      }
+      if (!allLiveLots.length) { grid.innerHTML = `<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">Available live stock nahi hai.</div>`; return; }
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-      const picks = [...allLiveLots]
-        .map(l => {
-          let score = ((l.mode || 'lot') === selectedMode ? 2 : 0) + (selectedCat !== 'ALL' && l.category === selectedCat ? 3 : 0);
-          if (q && `${l.title || ''} ${l.category || ''} ${l.sizes_or_qty || ''}`.toLowerCase().includes(q)) score += 4;
-          return { lot: l, score };
-        })
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map(x => x.lot);
-
-      if (sub) {
-        sub.textContent = (selectedCat !== 'ALL' || q)
-          ? `Aapki filter/search aur available stock ke mutabiq`
-          : `Available live stock aur ${selectedMode === 'single' ? '1–2 Pc' : 'Bulk Lot'} selection ke mutabiq`;
-      }
-
+      const picks = [...allLiveLots].map(l => {
+        let score = ((l.mode || 'lot') === selectedMode ? 2 : 0) + (selectedCat !== 'ALL' && l.category === selectedCat ? 3 : 0);
+        if (q && `${l.title || ''} ${l.category || ''} ${l.sizes_or_qty || ''}`.toLowerCase().includes(q)) score += 4;
+        return { lot: l, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 3).map(x => x.lot);
+      if (sub) sub.textContent = (selectedCat !== 'ALL' || q) ? `Aapki filter/search aur available stock ke mutabiq` : `Available live stock aur ${selectedMode === 'single' ? '1–2 Pc' : 'Bulk Lot'} selection ke mutabiq`;
       grid.innerHTML = picks.map(lot => {
         const price = calcPrice(lot.base_rate, lot.markup_pct);
         const info = parseDealStructured(lot.sizes_or_qty);
-        return `
-          <div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-950 hover:border-amber-400/70 transition border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-center justify-between gap-1 text-[10px]">
-                <span class="text-amber-300 font-bold truncate">${esc(lot.category || 'Stock')}</span>
-                <span class="text-slate-400">${lot.mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</span>
-              </div>
-              <p class="text-xs font-bold text-white mt-1 line-clamp-1">${esc(toTitleCase(lot.title || 'Deal Item'))}</p>
-              <p class="text-[10px] text-slate-400 line-clamp-1">${esc(info.qty || 'Ready Stock')}</p>
-            </div>
-            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80">
-              <span class="text-sm font-black text-orange-400">Rs. ${price.toLocaleString()}</span>
-              <span class="text-[10px] font-bold text-orange-300">View →</span>
-            </div>
-          </div>
-        `;
+        return `<div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-950 hover:border-amber-400/70 transition border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2"><div><div class="flex items-center justify-between gap-1 text-[10px]"><span class="text-amber-300 font-bold truncate">${esc(lot.category || 'Stock')}</span><span class="text-slate-400">${lot.mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</span></div><p class="text-xs font-bold text-white mt-1 line-clamp-1">${esc(toTitleCase(lot.title || 'Deal Item'))}</p><p class="text-[10px] text-slate-400 line-clamp-1">${esc(info.qty || 'Ready Stock')}</p></div><div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80"><span class="text-sm font-black text-orange-400">Rs. ${price.toLocaleString()}</span><span class="text-[10px] font-bold text-orange-300">View →</span></div></div>`;
       }).join('');
     }
 
-    function updateMessagesBadgeCount() {
-      let total = 0;
-      allLiveLots.forEach(l => total += parseQAEntries(l.sizes_or_qty).length);
-      const badge = document.getElementById('msg-badge');
-      if (badge) badge.textContent = total;
-    }
+    function updateMessagesBadgeCount() { let total = 0; allLiveLots.forEach(l => total += parseQAEntries(l.sizes_or_qty).length); const b = document.getElementById('msg-badge'); if (b) b.textContent = total; }
 
     function openMessagesModal() {
       closeThreeLineMenu();
       const body = document.getElementById('messages-modal-body');
       const threads = [];
-      allLiveLots.forEach(lot => {
-        parseQAEntries(lot.sizes_or_qty).forEach(q => {
-          threads.push({ lotId: lot.id, title: toTitleCase(lot.title || 'Item'), meta: q.meta, question: toTitleCase(q.question), answer: q.answer ? toTitleCase(q.answer) : '' });
-        });
-      });
-      body.innerHTML = threads.length
-        ? threads.map(t => `
-            <div onclick="closeMessagesModal(); openBuyerDetail('${t.lotId}', true);" class="cursor-pointer bg-slate-950 hover:border-emerald-400/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-white">${esc(t.title)}</span>
-                <span class="text-[10px] text-slate-400">${esc(t.meta)}</span>
-              </div>
-              <p class="text-orange-300 font-semibold">Q: ${esc(t.question)}</p>
-              ${t.answer ? `<p class="text-emerald-300 text-[11px]">Reply: <span class="text-slate-200">${esc(t.answer)}</span></p>` : `<p class="text-[10px] text-slate-500 italic">Awaiting seller reply • Tap to open item</p>`}
-            </div>
-          `).join('')
-        : `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center space-y-1.5"><p class="font-bold text-white">Abhi koi Q&amp;A message nahi hai</p><p class="text-[11px] text-slate-400">Kisi bhi item card ko khol kar 'Ask Seller / Q&amp;A' se sawal poochhein.</p></div>`;
+      allLiveLots.forEach(lot => parseQAEntries(lot.sizes_or_qty).forEach(q => threads.push({ lotId: lot.id, title: toTitleCase(lot.title || 'Item'), meta: q.meta, question: toTitleCase(q.question), answer: q.answer ? toTitleCase(q.answer) : '' })));
+      body.innerHTML = threads.length ? threads.map(t => `<div onclick="closeMessagesModal(); openBuyerDetail('${t.lotId}', true);" class="cursor-pointer bg-slate-950 hover:border-emerald-400/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="font-bold text-white">${esc(t.title)}</span><span class="text-[10px] text-slate-400">${esc(t.meta)}</span></div><p class="text-orange-300 font-semibold">Q: ${esc(t.question)}</p>${t.answer ? `<p class="text-emerald-300 text-[11px]">Reply: <span class="text-slate-200">${esc(t.answer)}</span></p>` : `<p class="text-[10px] text-slate-500 italic">Awaiting seller reply • Tap to open item</p>`}</div>`).join('') : `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center space-y-1.5"><p class="font-bold text-white">Abhi koi Q&amp;A message nahi hai</p><p class="text-[11px] text-slate-400">Marketplace mein kisi item card ko khol kar 'Ask Seller / Q&amp;A' se sawal poochhein.</p></div>`;
       document.getElementById('messages-modal').classList.remove('hidden');
     }
 
     function closeMessagesModal() { document.getElementById('messages-modal').classList.add('hidden'); }
     function openGuideModal() { guideStepIdx = 0; renderGuideStep(); document.getElementById('guide-modal').classList.remove('hidden'); }
     function closeGuideModal() { document.getElementById('guide-modal').classList.add('hidden'); }
-    function renderGuideStep() {
-      const s = GUIDE_STEPS[guideStepIdx] || GUIDE_STEPS[0];
-      document.getElementById('guide-step-body').innerHTML = `<p class="text-sm font-black text-orange-300">${esc(s.title)}</p><p class="text-xs text-slate-300 leading-relaxed">${esc(s.desc)}</p>`;
-      document.getElementById('guide-step-counter').textContent = `${guideStepIdx + 1} / ${GUIDE_STEPS.length}`;
-    }
+    function renderGuideStep() { const s = GUIDE_STEPS[guideStepIdx] || GUIDE_STEPS[0]; document.getElementById('guide-step-body').innerHTML = `<p class="text-sm font-black text-orange-300">${esc(s.title)}</p><p class="text-xs text-slate-300 leading-relaxed">${esc(s.desc)}</p>`; document.getElementById('guide-step-counter').textContent = `${guideStepIdx + 1} / ${GUIDE_STEPS.length}`; }
     function nextGuideStep() { if (guideStepIdx < GUIDE_STEPS.length - 1) { guideStepIdx++; renderGuideStep(); } else closeGuideModal(); }
     function prevGuideStep() { if (guideStepIdx > 0) { guideStepIdx--; renderGuideStep(); } }
 
     function toggleThreeLineMenu() { document.getElementById('three-line-menu')?.classList.toggle('hidden'); }
     function closeThreeLineMenu() { document.getElementById('three-line-menu')?.classList.add('hidden'); }
     function selectMenuView(v) { closeThreeLineMenu(); switchAppView(v); }
-    document.addEventListener('click', (e) => {
-      const m = document.getElementById('three-line-menu');
-      const b = document.getElementById('three-line-btn');
-      if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !b?.contains(e.target)) m.classList.add('hidden');
-    });
+    document.addEventListener('click', (e) => { const m = document.getElementById('three-line-menu'); const b = document.getElementById('three-line-btn'); if (m && !m.classList.contains('hidden') && !m.contains(e.target) && !b?.contains(e.target)) m.classList.add('hidden'); });
 
     function openLegalModal() { document.getElementById('legal-modal').classList.remove('hidden'); }
     function closeLegalModal() { document.getElementById('legal-modal').classList.add('hidden'); }
@@ -1442,7 +1043,7 @@
       const newPass = document.getElementById('reset-new-passcode').value.trim();
       const msgEl = document.getElementById('login-msg');
       msgEl.classList.add('hidden');
-      if (!validPhone) { msgEl.textContent = "Pehle sahi 11-digit WhatsApp number likhein (03XXXXXXXXX)."; msgEl.classList.remove('hidden'); return; }
+      if (!validPhone) { msgEl.textContent = "Pehle sahi 11-digit WhatsApp number likhein."; msgEl.classList.remove('hidden'); return; }
       if (newPass.length < 4) { msgEl.textContent = "Naya password kam az kam 4 characters ka ho."; msgEl.classList.remove('hidden'); return; }
       const { data: matched } = await sb.from('users').select('*').eq('phone', validPhone).maybeSingle();
       if (!matched) { msgEl.textContent = "Is number par account nahi mila."; msgEl.classList.remove('hidden'); return; }
@@ -1470,21 +1071,11 @@
     function applyUserSession(userObj, targetView = null) {
       const cleanPhone = normalizeAndValidatePhone(userObj.phone) || userObj.phone || '';
       const isSeller = userObj.role === 'seller';
-      currentUser = {
-        ...userObj,
-        name: toTitleCase(userObj.name || ''),
-        shop: isSeller ? toTitleCase(userObj.shop || '') : '',
-        zone: toTitleCase(userObj.zone || ''),
-        street: toTitleCase(userObj.street || ''),
-        house: toTitleCase(userObj.house || ''),
-        landmark: toTitleCase(userObj.landmark || ''),
-        phone: cleanPhone
-      };
+      currentUser = { ...userObj, name: toTitleCase(userObj.name || ''), shop: isSeller ? toTitleCase(userObj.shop || '') : '', zone: toTitleCase(userObj.zone || ''), street: toTitleCase(userObj.street || ''), house: toTitleCase(userObj.house || ''), landmark: toTitleCase(userObj.landmark || ''), phone: cleanPhone };
       localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app-shell').classList.remove('hidden');
       document.getElementById('header-user-tag').textContent = `${currentUser.name}${currentUser.shop ? ' (' + currentUser.shop + ')' : ''} • ${currentUser.phone || 'Lotix Member'}`;
-
       ['buy-name', 'sel-person-name'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = currentUser.name || ''; });
       ['buy-phone', 'sel-phone', 'check-phone'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = currentUser.phone || ''; });
       if (document.getElementById('buy-zone')) document.getElementById('buy-zone').value = currentUser.zone || '';
@@ -1493,7 +1084,7 @@
       if (document.getElementById('buy-landmark')) document.getElementById('buy-landmark').value = currentUser.landmark || '';
       if (document.getElementById('sel-shop-name') && currentUser.shop) document.getElementById('sel-shop-name').value = currentUser.shop;
 
-      renderAccountLoyaltyPage();
+      syncDeliveredLoyaltyStamps();
       const startView = targetView || (isSeller ? 'sell' : 'deals');
       switchAppView(startView);
       if (startView === 'sell' && currentUser.phone) { loadMyLots(); loadSellerOrdersFlow(); }
@@ -1506,7 +1097,6 @@
       if (!validPhone) { alert("Sahi WhatsApp number likhein (03XXXXXXXXX)."); return; }
       const passcode = document.getElementById('signup-passcode').value.trim();
       if (passcode.length < 4) { alert("Password kam az kam 4 characters ka ho."); return; }
-
       const role = document.querySelector('input[name="signup_role"]:checked')?.value || 'buyer';
       const isSeller = role === 'seller';
       const name = toTitleCase(document.getElementById('signup-name').value);
@@ -1518,10 +1108,8 @@
       const landmark = toTitleCase(document.getElementById('signup-landmark').value);
       const acceptedDate = formatDateTime(new Date());
       const pinHash = simpleHash(passcode);
-
       const metaZone = [composeFullAddress(zone, street, house, landmark) || zone, email ? `Email: ${email}` : '', `Auth:${pinHash}`, `TermsAccepted (${acceptedDate})`].filter(Boolean).join(' | ');
       try { await sb.from('users').upsert({ full_name: (isSeller && shop) ? `${name} — ${shop}` : name, phone: validPhone, zone: metaZone, role }, { onConflict: 'phone' }); } catch (_) {}
-
       applyUserSession({ name, shop, phone: validPhone, email, zone, street, house, landmark, role, authHash: pinHash, termsAcceptedAt: acceptedDate });
     }
 
@@ -1533,16 +1121,11 @@
       if (!validPhone) { msgEl.textContent = "Sahi 11-digit WhatsApp number likhein."; msgEl.classList.remove('hidden'); return; }
       const entered = document.getElementById('login-passcode').value.trim();
       if (!entered) { msgEl.textContent = "Password ya OTP likhein."; msgEl.classList.remove('hidden'); return; }
-
       const { data: matched } = await sb.from('users').select('*').eq('phone', validPhone).maybeSingle();
       if (!matched) { msgEl.textContent = "Is number par account nahi mila."; msgEl.classList.remove('hidden'); return; }
       const z = String(matched.zone || '');
       const savedHash = z.match(/Auth:(PIN_[a-f0-9]+)/i)?.[1] || null;
-      if (!(savedHash ? simpleHash(entered) === savedHash : entered.length >= 4)) {
-        msgEl.textContent = "Ghalat password ya OTP.";
-        msgEl.classList.remove('hidden');
-        return;
-      }
+      if (!(savedHash ? simpleHash(entered) === savedHash : entered.length >= 4)) { msgEl.textContent = "Ghalat password ya OTP."; msgEl.classList.remove('hidden'); return; }
       const parts = String(matched.full_name || '').split('—').map(s => s.trim());
       const fullAddrStr = z.split('|')[0]?.trim() || '';
       applyUserSession({
@@ -1582,65 +1165,50 @@
       if (act) act.className = "w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between";
       if (viewName === 'deals') loadDeals();
       if (viewName === 'sell' && currentUser?.phone) { loadMyLots(); loadSellerOrdersFlow(); }
-      if (viewName === 'account') renderAccountLoyaltyPage();
+      if (viewName === 'account') syncDeliveredLoyaltyStamps();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    function loadLoyaltyStamps() { try { loyaltyStamps = Number(localStorage.getItem(LOYALTY_KEY)) || 0; } catch (_) { loyaltyStamps = 0; } renderAccountLoyaltyPage(); }
-    function saveLoyaltyStamps() { localStorage.setItem(LOYALTY_KEY, String(loyaltyStamps)); renderAccountLoyaltyPage(); }
 
     function renderLoyaltyCardHTML(compact = false) {
       const filled = Math.min(loyaltyStamps, LOYALTY_GOAL);
       const ready = loyaltyStamps >= LOYALTY_GOAL;
       let pips = '';
-      for (let i = 1; i <= LOYALTY_GOAL; i++) {
-        pips += `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black border ${i <= filled ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-500 border-slate-700'}">${i <= filled ? '✓' : i}</span>`;
-      }
-      return `<div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-extrabold text-amber-300">Lotix Loyalty Card</span><p class="${compact ? 'text-xs' : 'text-sm'} font-bold text-white">${ready ? `🎉 ${LOYALTY_REWARD_PCT}% OFF Reward Ready!` : `${filled}/${LOYALTY_GOAL} Purchases — ${LOYALTY_GOAL - filled} aur par ${LOYALTY_REWARD_PCT}% OFF`}</p></div><span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}">${ready ? LOYALTY_REWARD_PCT + '% OFF READY' : LOYALTY_REWARD_PCT + '% OFF GOAL'}</span></div><div class="flex flex-wrap items-center gap-2 pt-1">${pips}</div>`;
+      for (let i = 1; i <= LOYALTY_GOAL; i++) pips += `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black border ${i <= filled ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-900 text-slate-500 border-slate-700'}">${i <= filled ? '✓' : i}</span>`;
+      return `<div class="flex flex-wrap items-center justify-between gap-2"><div><span class="text-[10px] uppercase font-extrabold text-amber-300">Lotix Loyalty Card</span><p class="${compact ? 'text-xs' : 'text-sm'} font-bold text-white">${ready ? `🎉 ${LOYALTY_REWARD_PCT}% OFF Reward Ready!` : `${filled}/${LOYALTY_GOAL} Delivered Orders — ${LOYALTY_GOAL - filled} aur delivered par ${LOYALTY_REWARD_PCT}% OFF`}</p></div><span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}">${ready ? LOYALTY_REWARD_PCT + '% OFF READY' : LOYALTY_REWARD_PCT + '% OFF GOAL'}</span></div><div class="flex flex-wrap items-center gap-2 pt-1">${pips}</div>`;
     }
 
     function renderAccountLoyaltyPage() {
       const filled = Math.min(loyaltyStamps, LOYALTY_GOAL);
       const pct = Math.min(100, Math.round((filled / LOYALTY_GOAL) * 100));
       const pill = document.getElementById('acc-reward-pill');
-      if (pill) pill.textContent = `${filled} / ${LOYALTY_GOAL} Stamps`;
+      if (pill) pill.textContent = `${filled} / ${LOYALTY_GOAL} Delivered`;
       const visual = document.getElementById('account-loyalty-visual');
       if (visual) {
         let slots = '';
-        for (let i = 1; i <= LOYALTY_GOAL; i++) slots += `<div class="rounded-xl border p-2.5 text-center ${i <= filled ? 'bg-amber-400/15 border-amber-400 text-amber-300' : 'bg-slate-900 border-slate-800 text-slate-500'}"><p class="text-sm font-black">${i <= filled ? '★' : i}</p><p class="text-[10px] font-semibold mt-0.5">${i <= filled ? 'Done' : 'Stamp ' + i}</p></div>`;
-        visual.innerHTML = `<div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Progress (${pct}%)</span><span class="text-amber-300 font-semibold">${LOYALTY_GOAL - filled} more for ${LOYALTY_REWARD_PCT}% OFF</span></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-orange-500 to-amber-300" style="width:${pct}%"></div></div><div class="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">${slots}</div>`;
+        for (let i = 1; i <= LOYALTY_GOAL; i++) slots += `<div class="rounded-xl border p-2.5 text-center ${i <= filled ? 'bg-amber-400/15 border-amber-400 text-amber-300' : 'bg-slate-900 border-slate-800 text-slate-500'}"><p class="text-sm font-black">${i <= filled ? '★' : i}</p><p class="text-[10px] font-semibold mt-0.5">${i <= filled ? 'Delivered' : 'Order ' + i}</p></div>`;
+        visual.innerHTML = `<div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Delivered Progress (${pct}%)</span><span class="text-amber-300 font-semibold">${LOYALTY_GOAL - filled} more delivered for ${LOYALTY_REWARD_PCT}% OFF</span></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-orange-500 to-amber-300" style="width:${pct}%"></div></div><div class="grid grid-cols-4 sm:grid-cols-8 gap-2 pt-1">${slots}</div>`;
       }
       const prof = document.getElementById('account-profile-box');
       if (prof && currentUser) {
-        prof.innerHTML = `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><span class="text-slate-500 text-[10px] block">Name</span><strong class="text-white">${esc(currentUser.name || 'N/A')}</strong></div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><span class="text-slate-500 text-[10px] block">WhatsApp</span><strong class="text-white">${esc(currentUser.phone || 'N/A')}</strong></div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:col-span-2"><span class="text-slate-500 text-[10px] block">Address</span><strong class="text-white">${esc(composeFullAddress(currentUser.zone, currentUser.street, currentUser.house, currentUser.landmark) || currentUser.zone || 'N/A')}</strong></div>
-        `;
+        prof.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><span class="text-slate-500 text-[10px] block">Name</span><strong class="text-white">${esc(currentUser.name || 'N/A')}</strong></div><div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><span class="text-slate-500 text-[10px] block">WhatsApp</span><strong class="text-white">${esc(currentUser.phone || 'N/A')}</strong></div><div class="bg-slate-950 border border-slate-800 rounded-xl p-3 sm:col-span-2"><span class="text-slate-500 text-[10px] block">Address</span><strong class="text-white">${esc(composeFullAddress(currentUser.zone, currentUser.street, currentUser.house, currentUser.landmark) || currentUser.zone || 'N/A')}</strong></div>`;
       }
     }
 
     function setFAQTopic(t) { selectedFAQTopic = t; if (document.getElementById('faq-topic-select')) document.getElementById('faq-topic-select').value = t; renderFAQAccordion(); }
     function renderFAQAccordion() {
-      const box = document.getElementById('faq-accordion-list');
-      if (!box) return;
+      const box = document.getElementById('faq-accordion-list'); if (!box) return;
       const items = FAQ_ITEMS.map((item, origIdx) => ({ ...item, origIdx })).filter(i => selectedFAQTopic === 'ALL' || i.topic === selectedFAQTopic);
       box.innerHTML = items.map(item => `<div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden"><button type="button" onclick="toggleFAQ(${item.origIdx})" class="w-full px-4 py-3 text-left flex items-center justify-between gap-3"><span class="text-xs sm:text-sm font-bold text-white">${esc(item.q)}</span><span id="faq-icon-${item.origIdx}" class="text-orange-400 font-black text-base">+</span></button><div id="faq-ans-${item.origIdx}" class="hidden px-4 pb-3.5 text-xs text-slate-300 border-t border-slate-800/70 pt-2.5">${esc(item.a)}</div></div>`).join('');
     }
-    function toggleFAQ(idx) {
-      const a = document.getElementById(`faq-ans-${idx}`); const ic = document.getElementById(`faq-icon-${idx}`);
-      if (!a || !ic) return; const open = a.classList.contains('hidden'); a.classList.toggle('hidden', !open); ic.textContent = open ? '−' : '+';
-    }
+    function toggleFAQ(idx) { const a = document.getElementById(`faq-ans-${idx}`); const ic = document.getElementById(`faq-icon-${idx}`); if (!a || !ic) return; const open = a.classList.contains('hidden'); a.classList.toggle('hidden', !open); ic.textContent = open ? '−' : '+'; }
 
     function renderCollabStories() {
-      const strip = document.getElementById('collab-stories-strip');
-      if (!strip) return;
+      const strip = document.getElementById('collab-stories-strip'); if (!strip) return;
       strip.innerHTML = COLLAB_STORIES.map(st => `<button type="button" onclick="openCollabStory('${st.id}')" class="shrink-0 w-44 text-left bg-slate-950 hover:border-orange-400 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-500 to-amber-300 p-[2px]"><div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center font-black text-xs text-orange-300">${esc(st.initials)}</div></div><span class="text-[9px] uppercase font-bold bg-orange-500/15 text-orange-300 px-2 py-0.5 rounded-full">${esc(st.badge)}</span></div><p class="text-xs font-bold text-white truncate">${esc(st.brand)}</p><p class="text-[10px] text-slate-400 line-clamp-2">${esc(st.summary)}</p></button>`).join('');
     }
 
     function renderReviewsStories() {
-      const strip = document.getElementById('reviews-stories-strip');
-      if (!strip) return;
+      const strip = document.getElementById('reviews-stories-strip'); if (!strip) return;
       strip.innerHTML = CUSTOMER_REVIEWS.map(rv => `<button type="button" onclick="openReviewStory('${rv.id}')" class="shrink-0 w-52 text-left bg-slate-950 hover:border-emerald-400/70 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-300 p-[2px] shrink-0"><div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center font-black text-[11px] text-emerald-300">${esc(rv.initials)}</div></div><div class="min-w-0"><p class="text-xs font-bold text-white truncate">${esc(rv.name)}</p><p class="text-[10px] text-slate-400 truncate">${esc(rv.city)}</p></div></div><span class="text-[10px] text-amber-300">${esc(rv.rating)}</span></div><p class="text-[11px] text-slate-300 line-clamp-2">"${esc(rv.quote)}"</p></button>`).join('');
     }
 
@@ -1650,11 +1218,8 @@
 
     function renderPromoBanner() {
       const ad = PROMO_BANNERS[activeAdIdx % PROMO_BANNERS.length];
-      document.getElementById('ad-tag').textContent = ad.tag;
-      document.getElementById('ad-title').textContent = ad.title;
-      document.getElementById('ad-sub').textContent = ad.subtitle;
-      const btn = document.getElementById('ad-cta-btn');
-      btn.textContent = ad.ctaText;
+      document.getElementById('ad-tag').textContent = ad.tag; document.getElementById('ad-title').textContent = ad.title; document.getElementById('ad-sub').textContent = ad.subtitle;
+      const btn = document.getElementById('ad-cta-btn'); btn.textContent = ad.ctaText;
       btn.onclick = () => { if (ad.actionMode) setMode(ad.actionMode); document.getElementById('deals-grid')?.scrollIntoView({ behavior: 'smooth' }); };
     }
     function nextPromoBanner() { activeAdIdx = (activeAdIdx + 1) % PROMO_BANNERS.length; renderPromoBanner(); }
@@ -1664,16 +1229,18 @@
     function updateCartBadge() { const b = document.getElementById('cart-badge'); if (b) b.textContent = cartItems.length; }
 
     function addToCart(lotId) {
-      const lot = allLiveLots.find(l => String(l.id) === String(lotId));
-      if (!lot || cartItems.some(i => String(i.id) === String(lot.id))) return;
+      const lot = allLiveLots.find(l => String(l.id) === String(lotId) && String(l.status || '').toLowerCase() === 'live');
+      if (!lot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
+      if (cartItems.some(i => String(i.id) === String(lot.id))) return alert("Yeh item pehle se Cart mein hai.");
       cartItems.push({ id: lot.id, title: lot.title, category: lot.category, mode: lot.mode, qty: parseDealStructured(lot.sizes_or_qty).qty || 'As Listed', price: calcPrice(lot.base_rate, lot.markup_pct) });
       saveCartToStorage();
-      alert(`"${lot.title}" Cart mein add ho gaya!`);
+      alert(`"${lot.title}" Cart mein add ho gaya! (Loyalty stamp order deliver hone par lagega)`);
     }
     function removeFromCart(lotId) { cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderCartDrawer(); }
     function clearCart() { cartItems = []; saveCartToStorage(); renderCartDrawer(); }
     function openCartDrawer() {
       closeThreeLineMenu();
+      syncDeliveredLoyaltyStamps();
       if (currentUser) {
         if (!document.getElementById('cart-buy-name').value) document.getElementById('cart-buy-name').value = currentUser.name || '';
         if (!document.getElementById('cart-buy-phone').value) document.getElementById('cart-buy-phone').value = currentUser.phone || '';
@@ -1689,13 +1256,11 @@
 
     function renderCartDrawer() {
       document.getElementById('cart-loyalty-box').innerHTML = renderLoyaltyCardHTML(true);
-      const list = document.getElementById('cart-items-list');
-      const footer = document.getElementById('cart-checkout-footer');
-      if (!cartItems.length) { list.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Cart khali hai.</div>`; footer.classList.add('hidden'); return; }
+      const list = document.getElementById('cart-items-list'); const footer = document.getElementById('cart-checkout-footer');
+      if (!cartItems.length) { list.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">Cart abhi khali hai.</div>`; footer.classList.add('hidden'); return; }
       const subtotal = cartItems.reduce((s, i) => s + Number(i.price || 0), 0);
-      list.innerHTML = cartItems.map(i => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2"><div><p class="text-xs font-bold text-white">${esc(i.title)}</p><p class="text-[11px] text-slate-400">${esc(i.category)} • ${esc(i.qty)}</p><p class="text-xs font-extrabold text-orange-400 mt-0.5">Rs. ${Number(i.price).toLocaleString()}</p></div><button type="button" onclick="removeFromCart('${i.id}')" class="text-[11px] bg-rose-500/15 text-rose-300 px-2.5 py-1.5 rounded-lg font-bold">Remove</button></div>`).join('');
-      const ready = loyaltyStamps >= LOYALTY_GOAL;
-      const disc = ready ? Math.round(subtotal * (LOYALTY_REWARD_PCT / 100)) : 0;
+      list.innerHTML = cartItems.map(i => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-bold text-white truncate">${esc(toTitleCase(i.title))}</p><p class="text-[11px] text-slate-400">${esc(i.category)} • ${esc(i.qty)}</p><p class="text-xs font-extrabold text-orange-400 mt-0.5">Rs. ${Number(i.price).toLocaleString()}</p></div><button type="button" onclick="removeFromCart('${i.id}')" class="shrink-0 text-[11px] bg-rose-500/15 text-rose-300 px-3 py-1.5 rounded-lg font-bold">Remove</button></div>`).join('');
+      const ready = loyaltyStamps >= LOYALTY_GOAL; const disc = ready ? Math.round(subtotal * (LOYALTY_REWARD_PCT / 100)) : 0;
       document.getElementById('cart-subtotal-price').textContent = `Rs. ${subtotal.toLocaleString()}`;
       document.getElementById('cart-reward-row').classList.toggle('hidden', !ready);
       if (ready) { document.getElementById('cart-reward-label').textContent = `Loyalty Reward (${LOYALTY_REWARD_PCT}% OFF):`; document.getElementById('cart-reward-discount').textContent = `-Rs. ${disc.toLocaleString()}`; }
@@ -1710,19 +1275,19 @@
       const zone = toTitleCase(document.getElementById('cart-buy-zone').value);
       const fullAddr = composeFullAddress(zone, document.getElementById('cart-buy-street').value, document.getElementById('cart-buy-house').value, document.getElementById('cart-buy-landmark').value) || zone;
       if (!name || !phone || !zone) return alert("Naam, WhatsApp number aur City/Area likhein.");
-      const wasReady = loyaltyStamps >= LOYALTY_GOAL;
-      const factor = wasReady ? (1 - LOYALTY_REWARD_PCT / 100) : 1;
-      const stampStr = formatDateTime(new Date());
+      const wasReady = loyaltyStamps >= LOYALTY_GOAL; const factor = wasReady ? (1 - LOYALTY_REWARD_PCT / 100) : 1; const stampStr = formatDateTime(new Date());
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
       let count = 0;
-      for (const item of cartItems) {
+      for (const item of [...cartItems]) {
         const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
-        const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: Math.round(Number(item.price || 0) * factor), blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Payout: Pending Payout (24–48h)` });
-        if (!error) { await sb.from('lots').update({ status: 'reserved' }).eq('id', item.id); count++; }
+        const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: Math.round(Number(item.price || 0) * factor), blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+        if (!error) {
+          await sb.from('lots').update({ status: 'reserved' }).eq('id', item.id);
+          markLotUnavailableLocally(item.id);
+          count++;
+        }
       }
-      loyaltyStamps = wasReady ? 1 : Math.min(LOYALTY_GOAL, loyaltyStamps + count);
-      saveLoyaltyStamps();
-      alert(`${count} items lock ho gaye!`);
+      alert(`${count} items lock ho gaye! Stock main page se remove kar diya gaya hai.`);
       clearCart(); closeCartDrawer(); closeBuyerDetail(); loadDeals();
     }
 
@@ -1733,13 +1298,7 @@
       renderDeals();
     }
 
-    function setCat(cat) {
-      selectedCat = cat;
-      if (document.getElementById('cat-filter-select')) document.getElementById('cat-filter-select').value = cat;
-      renderPublicCategoryCards();
-      renderDeals();
-    }
-
+    function setCat(cat) { selectedCat = cat; if (document.getElementById('cat-filter-select')) document.getElementById('cat-filter-select').value = cat; renderPublicCategoryCards(); renderDeals(); }
     function calcPrice(base, markup) { return Math.round((Number(base) || 0) * (1 + (Number(markup) || 0) / 100)); }
 
     function parseDealStructured(sizesOrQty) {
@@ -1747,19 +1306,14 @@
       const mediaMatch = str.match(/Media:\s*(https?:\/\/[^\s•]+)/i) || str.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
       const cleanStr = str.replace(/\s*•?\s*Media:\s*https?:\/\/[^\s•]+/i, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
       const parts = cleanStr.split('•').map(s => s.trim()).filter(Boolean);
-      let origWorth = null, offPct = null, brandBadge = null, lotCat = '', qty = '', notes = '';
-      const buyerSpecs = [];
+      let origWorth = null, offPct = null, brandBadge = null, lotCat = '', qty = '', notes = ''; const buyerSpecs = [];
       parts.forEach((p, idx) => {
         if (p.startsWith('SubCat:')) buyerSpecs.push(p.replace('SubCat:', 'Sub-Category:').trim());
         else if (p.startsWith('LotCat:')) lotCat = p.replace('LotCat:', '').trim();
-        else if (idx === 1 || (idx === 0 && !p.startsWith('LotCat:'))) qty = p;
+        else if (idx === 2 || (idx === 1 && !p.startsWith('SubCat:') && !p.startsWith('LotCat:'))) qty = p;
         else if (p.startsWith('Brand:')) brandBadge = p.replace('Brand:', '').trim();
-        else if (p.startsWith('Orig:')) {
-          const om = p.match(/Orig:\s*Rs\.?\s*(\d+)/i); const fm = p.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i);
-          if (om) origWorth = Number(om[1]); if (fm) offPct = Number(fm[1]);
-        } else if (!/^(Src|Dispatch|Pay|Tax|ImproveNote|SellerReply):/i.test(p)) {
-          if (p.includes(':')) buyerSpecs.push(p); else notes = notes ? `${notes}, ${p}` : p;
-        }
+        else if (p.startsWith('Orig:')) { const om = p.match(/Orig:\s*Rs\.?\s*(\d+)/i); const fm = p.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i); if (om) origWorth = Number(om[1]); if (fm) offPct = Number(fm[1]); }
+        else if (!/^(Src|Dispatch|Pay|Tax|ImproveNote|SellerReply):/i.test(p)) { if (p.includes(':')) buyerSpecs.push(p); else notes = notes ? `${notes}, ${p}` : p; }
       });
       return { origWorth, offPct, brandBadge, mediaUrl: mediaMatch ? mediaMatch[1].trim() : "", lotCat, qty, notes, buyerSpecs };
     }
@@ -1772,144 +1326,72 @@
 
     async function loadDeals() {
       const { data } = await sb.from('lots').select('*').eq('status', 'live').order('created_at', { ascending: false });
-      allLiveLots = data || [];
-      renderPublicCategoryCards();
-      renderJustForYou();
-      updateMessagesBadgeCount();
-      renderDeals();
+      allLiveLots = (data || []).filter(l => String(l.status || '').toLowerCase() === 'live');
+      renderPublicCategoryCards(); renderJustForYou(); updateMessagesBadgeCount(); renderDeals();
     }
 
     function renderDeals() {
       renderJustForYou();
       const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-      const filtered = allLiveLots.filter(l => {
-        if ((l.mode || 'lot').toLowerCase() !== selectedMode) return false;
-        if (selectedCat !== 'ALL' && l.category !== selectedCat) return false;
-        if (q && !`${l.title || ''} ${l.category || ''} ${l.sizes_or_qty || ''}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const filtered = allLiveLots.filter(l => String(l.status || '').toLowerCase() === 'live' && (l.mode || 'lot').toLowerCase() === selectedMode && (selectedCat === 'ALL' || l.category === selectedCat) && (!q || `${l.title || ''} ${l.category || ''} ${l.sizes_or_qty || ''}`.toLowerCase().includes(q)));
       document.getElementById('deals-count-badge').textContent = `${filtered.length} ${filtered.length === 1 ? 'Item' : 'Items'} Available`;
       const grid = document.getElementById('deals-grid');
       if (!filtered.length) { grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">Is category/mode mein abhi koi live stock nahi hai.</div>`; return; }
       grid.innerHTML = filtered.map(lot => {
-        const price = calcPrice(lot.base_rate, lot.markup_pct);
-        const info = parseDealStructured(lot.sizes_or_qty);
-        const qaCount = parseQAEntries(lot.sizes_or_qty).length;
-        return `
-          <div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 transition border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3.5">
-            <div class="space-y-2.5">
-              ${renderCardMedia(info.mediaUrl, lot.title)}
-              <div class="flex items-center justify-between text-[10px]">
-                <span class="bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full font-bold">${esc(lot.category || 'General')}</span>
-                ${info.offPct ? `<span class="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full font-extrabold">${info.offPct}% OFF</span>` : `<span class="text-slate-400">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span>`}
-              </div>
-              <h3 class="font-bold text-white text-base leading-snug">${esc(toTitleCase(lot.title || 'Stock Item'))}</h3>
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <span class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-semibold">${lot.mode === 'single' ? (info.brandBadge ? 'Shop: ' + esc(info.brandBadge) : '1–2 Pc Verified') : 'Blind-Drop • 24–48h Payout'}</span>
-                ${qaCount ? `<span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">${qaCount} Q&amp;A</span>` : ''}
-              </div>
-              <p class="text-[10px] text-slate-400">Uploaded: ${esc(formatDateTime(lot.created_at))}</p>
-              <div class="flex flex-wrap gap-1.5">${[info.qty, ...info.buyerSpecs.slice(0,2)].filter(Boolean).map(c => `<span class="bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-[11px]">${esc(c)}</span>`).join('')}</div>
-            </div>
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-              <div>
-                ${info.origWorth ? `<p class="text-[11px] text-slate-500 line-through">Original: Rs. ${info.origWorth.toLocaleString()}</p>` : ''}
-                <p class="text-lg font-black text-orange-400">Rs. ${price.toLocaleString()}</p>
-              </div>
-              <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
-                <button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-2.5 py-2 rounded-xl text-xs">+ Cart</button>
-                <button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs">Book</button>
-              </div>
-            </div>
-          </div>
-        `;
+        const price = calcPrice(lot.base_rate, lot.markup_pct); const info = parseDealStructured(lot.sizes_or_qty); const qaCount = parseQAEntries(lot.sizes_or_qty).length;
+        return `<div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 transition border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3.5"><div class="space-y-2.5">${renderCardMedia(info.mediaUrl, lot.title)}<div class="flex items-center justify-between text-[10px]"><span class="bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full font-bold">${esc(lot.category || 'General')}</span>${info.offPct ? `<span class="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full font-extrabold">${info.offPct}% OFF</span>` : `<span class="text-slate-400">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span>`}</div><h3 class="font-bold text-white text-base leading-snug">${esc(toTitleCase(lot.title || 'Stock Item'))}</h3><div class="flex flex-wrap items-center justify-between gap-1.5"><span class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-semibold">${lot.mode === 'single' ? (info.brandBadge ? 'Shop: ' + esc(info.brandBadge) : '1–2 Pc Verified') : 'Blind-Drop • 24–48h Payout'}</span>${qaCount ? `<span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">${qaCount} Q&amp;A</span>` : ''}</div><p class="text-[10px] text-slate-400">Uploaded: ${esc(formatDateTime(lot.created_at))}</p><div class="flex flex-wrap gap-1.5">${[info.qty, ...info.buyerSpecs.slice(0,2)].filter(Boolean).map(c => `<span class="bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-[11px]">${esc(c)}</span>`).join('')}</div></div><div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2"><div>${info.origWorth ? `<p class="text-[11px] text-slate-500 line-through">Original: Rs. ${info.origWorth.toLocaleString()}</p>` : ''}<p class="text-lg font-black text-orange-400">Rs. ${price.toLocaleString()}</p></div><div class="flex items-center gap-1.5" onclick="event.stopPropagation()"><button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-2.5 py-2 rounded-xl text-xs">+ Cart</button><button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs">Book</button></div></div></div>`;
       }).join('');
     }
 
     function openBuyerDetail(lotId, focusQA = false) {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId));
-      if (!lot) return;
-      const price = calcPrice(lot.base_rate, lot.markup_pct);
-      const info = parseDealStructured(lot.sizes_or_qty);
-      const qaList = parseQAEntries(lot.sizes_or_qty);
+      if (!lot) { alert("Yeh item book ho chuka hai ya ab live nahi hai."); closeBuyerDetail(); renderDeals(); return; }
+      const price = calcPrice(lot.base_rate, lot.markup_pct); const info = parseDealStructured(lot.sizes_or_qty); const qaList = parseQAEntries(lot.sizes_or_qty);
       document.getElementById('buyer-detail-badges').innerHTML = `<span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span><span class="text-xs text-slate-300 bg-slate-800 px-3 py-1 rounded-lg">${esc(formatDateTime(lot.created_at))}</span>`;
-      document.getElementById('buyer-detail-body').innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div>${info.mediaUrl ? renderCardMedia(info.mediaUrl, lot.title) : '<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>'}</div>
-          <div class="flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-              <p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p>
-              <h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2>
-              <p class="text-2xl font-black text-orange-400">Rs. ${price.toLocaleString()}</p>
-              <div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>
-              ${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart</button>
-              <button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button>
-            </div>
-          </div>
-        </div>
-        <div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
-          <h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
-            <button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button>
-          </div>
-          <div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div>
-        </div>
-      `;
-      document.getElementById('buyer-main-page').classList.add('hidden');
-      document.getElementById('buyer-detail-page').classList.remove('hidden');
+      document.getElementById('buyer-detail-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div>${info.mediaUrl ? renderCardMedia(info.mediaUrl, lot.title) : '<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>'}</div><div class="flex flex-col justify-between space-y-4"><div class="space-y-3"><p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p><h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2><p class="text-2xl font-black text-orange-400">Rs. ${price.toLocaleString()}</p><div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}</div><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart</button><button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button></div></div></div><div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3"><h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3><div class="flex flex-col sm:flex-row gap-2"><input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" /><button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button></div><div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div></div>`;
+      document.getElementById('buyer-main-page').classList.add('hidden'); document.getElementById('buyer-detail-page').classList.remove('hidden');
       if (focusQA) document.getElementById('buyer-qa-section')?.scrollIntoView({ behavior: 'smooth' });
     }
 
     async function submitBuyerQuestion(lotId) {
-      const lot = allLiveLots.find(l => String(l.id) === String(lotId));
-      const qRaw = toTitleCase(document.getElementById('buyer-qa-input')?.value || '');
+      const lot = allLiveLots.find(l => String(l.id) === String(lotId)); const qRaw = toTitleCase(document.getElementById('buyer-qa-input')?.value || '');
       if (!lot || !qRaw) return alert("Pehle sawal likhein.");
       const updated = `${lot.sizes_or_qty || ''} • QA[${toTitleCase(currentUser?.name || 'Buyer')} • ${formatDateTime(new Date())}]: ${qRaw.replace(/[•|]/g, '-')}`;
       const { error } = await sb.from('lots').update({ sizes_or_qty: updated }).eq('id', lot.id);
       if (error) return alert("Error: " + error.message);
-      lot.sizes_or_qty = updated;
-      updateMessagesBadgeCount();
-      openBuyerDetail(lot.id, true);
+      lot.sizes_or_qty = updated; updateMessagesBadgeCount(); openBuyerDetail(lot.id, true);
     }
 
     function closeBuyerDetail() { document.getElementById('buyer-detail-page').classList.add('hidden'); document.getElementById('buyer-main-page').classList.remove('hidden'); }
     function jumpToItemQAFromBooking() { const id = activeLot?.id; closeModal(); if (id) openBuyerDetail(id, true); }
     function openBook(id) {
-      activeLot = allLiveLots.find(l => String(l.id) === String(id));
-      if (!activeLot) return;
-      const base = calcPrice(activeLot.base_rate, activeLot.markup_pct);
-      const ready = loyaltyStamps >= LOYALTY_GOAL;
+      activeLot = allLiveLots.find(l => String(l.id) === String(id) && String(l.status || '').toLowerCase() === 'live');
+      if (!activeLot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
+      const base = calcPrice(activeLot.base_rate, activeLot.markup_pct); const ready = loyaltyStamps >= LOYALTY_GOAL;
       document.getElementById('modal-summary').textContent = `${activeLot.title} — Rs. ${(ready ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base).toLocaleString()}`;
-      document.getElementById('single-loyalty-note').textContent = `Loyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} stamps.`;
+      document.getElementById('single-loyalty-note').textContent = `Loyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} delivered orders (stamp delivery par lagega).`;
       document.getElementById('booking-modal').classList.remove('hidden');
     }
     function closeModal() { document.getElementById('booking-modal').classList.add('hidden'); activeLot = null; }
 
     async function confirmOrder() {
       if (!activeLot) return;
+      const bookedLot = activeLot;
       const name = toTitleCase(document.getElementById('buy-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('buy-phone').value.trim()) || document.getElementById('buy-phone').value.trim();
       const zone = toTitleCase(document.getElementById('buy-zone').value);
       const fullAddr = composeFullAddress(zone, document.getElementById('buy-street').value, document.getElementById('buy-house').value, document.getElementById('buy-landmark').value) || zone;
       if (!name || !phone || !zone) return alert("Naam, WhatsApp number aur City/Area likhein.");
-      const base = calcPrice(activeLot.base_rate, activeLot.markup_pct);
-      const wasReady = loyaltyStamps >= LOYALTY_GOAL;
-      const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
+      const base = calcPrice(bookedLot.base_rate, bookedLot.markup_pct); const wasReady = loyaltyStamps >= LOYALTY_GOAL; const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
-      await sb.from('orders').insert({ lot_id: activeLot.id, buyer_id: buyer.id, final_price: wasReady ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${formatDateTime(new Date())} | Payout: Pending Payout (24–48h)` });
-      await sb.from('lots').update({ status: 'reserved' }).eq('id', activeLot.id);
-      removeFromCart(activeLot.id);
-      loyaltyStamps = wasReady ? 1 : Math.min(LOYALTY_GOAL, loyaltyStamps + 1);
-      saveLoyaltyStamps();
-      alert(`Order Reserved! Code: ${slip}`);
+      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: wasReady ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${formatDateTime(new Date())} | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+      if (oErr) return alert("Order Error: " + oErr.message);
+      await sb.from('lots').update({ status: 'reserved' }).eq('id', bookedLot.id);
+      markLotUnavailableLocally(bookedLot.id);
+      alert(`Order Lock Ho Gaya! Ref: ${slip}\nStock main page se remove kar diya gaya hai.`);
       closeModal(); closeBuyerDetail(); loadDeals();
     }
 
-    // DIRECT SUB-CATEGORIES UNDER MAIN CATEGORY (NO NESTED SUB-SUB-CATEGORY)
     const DIRECT_SUBCATEGORIES = {
       "Footwear / Shoes": ["Gents Shoes / Loafers", "Ladies Shoes / Heels / Bridal", "Bachkana / Kids Footwear", "Joggers / Sandals / Slippers", "Other"],
       "Cosmetics & Beauty": ["Lipstick / Lip Gloss / Tint", "Foundation / Concealer / Base", "Mascara / Eyeliner / Eyebrow", "Skincare / Serum / Facial", "Press-On Nails / Perfume / Compact", "Other"],
@@ -1921,66 +1403,24 @@
 
     const LOT_CAT_OPTIONS = ["Cut-Size / Single Piece", "Running Bundle / Dozen", "Wholesale / Carton Lot", "Clearance / Surplus Lot", "Other"];
 
-    function toggleCustom(selId, inpId) {
-      const sel = document.getElementById(selId); const inp = document.getElementById(inpId);
-      if (!sel || !inp) return;
-      const isOther = sel.value === "Other";
-      inp.classList.toggle("hidden", !isOther);
-      inp.required = isOther;
-      if (!isOther) inp.value = "";
-    }
-
-    function onModeToggle() {
-      const isLot = document.querySelector('input[name="sale_mode"]:checked')?.value === "lot";
-      document.getElementById("bulk-lot-banner")?.classList.toggle("hidden", !isLot);
-      document.getElementById("pickup-field-wrap")?.classList.toggle("hidden", isLot);
-      document.getElementById("publicity-toggle-box")?.classList.toggle("hidden", isLot);
-    }
+    function toggleCustom(selId, inpId) { const sel = document.getElementById(selId); const inp = document.getElementById(inpId); if (!sel || !inp) return; const isOther = sel.value === "Other"; inp.classList.toggle("hidden", !isOther); inp.required = isOther; if (!isOther) inp.value = ""; }
+    function onModeToggle() { const isLot = document.querySelector('input[name="sale_mode"]:checked')?.value === "lot"; document.getElementById("bulk-lot-banner")?.classList.toggle("hidden", !isLot); document.getElementById("pickup-field-wrap")?.classList.toggle("hidden", isLot); document.getElementById("publicity-toggle-box")?.classList.toggle("hidden", isLot); }
 
     function syncCategoryUI() {
-      const cat = document.getElementById("sel-cat").value;
-      const panel = document.getElementById("separate-cat-panel");
+      const cat = document.getElementById("sel-cat").value; const panel = document.getElementById("separate-cat-panel");
       document.getElementById("sel-qty-unit").value = cat === "Footwear / Shoes" ? "Pairs" : "Pcs";
-      const lotSel = document.getElementById("sel-lot-cat");
-      lotSel.innerHTML = LOT_CAT_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join("");
-      toggleCustom("sel-lot-cat", "sel-lot-cat-other");
-
+      const lotSel = document.getElementById("sel-lot-cat"); lotSel.innerHTML = LOT_CAT_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join(""); toggleCustom("sel-lot-cat", "sel-lot-cat-other");
       const subs = DIRECT_SUBCATEGORIES[cat] || ["General Stock", "Other"];
-      panel.innerHTML = `
-        <div>
-          <label class="block text-xs font-semibold text-orange-300 mb-1">Sub-Category (${esc(cat)})</label>
-          <select id="sel-subcat" onchange="toggleCustom('sel-subcat', 'sel-subcat-other')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-            ${subs.map(s => `<option value="${s}">${s}</option>`).join("")}
-          </select>
-          <input type="text" id="sel-subcat-other" placeholder="Apni sub-category type karein..." class="hidden mt-1.5 w-full bg-slate-900 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" />
-        </div>
-      `;
+      panel.innerHTML = `<div><label class="block text-xs font-semibold text-orange-300 mb-1">Sub-Category (${esc(cat)})</label><select id="sel-subcat" onchange="toggleCustom('sel-subcat', 'sel-subcat-other')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">${subs.map(s => `<option value="${s}">${s}</option>`).join("")}</select><input type="text" id="sel-subcat-other" placeholder="Apni sub-category type karein..." class="hidden mt-1.5 w-full bg-slate-900 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>`;
       onModeToggle();
     }
 
-    function getVal(id) {
-      const sel = document.getElementById(id);
-      if (!sel) return "";
-      return sel.value === "Other" ? toTitleCase(document.getElementById(id + "-other")?.value || "Other") : sel.value;
-    }
-
-    function onOffPresetChange() {
-      const p = document.getElementById("sel-off-preset").value;
-      const i = document.getElementById("sel-off-pct");
-      if (p === "custom") { i.value = ""; i.focus(); } else i.value = p;
-      calcWorthPreview();
-    }
-    function onManualPctInput() {
-      const v = document.getElementById("sel-off-pct").value.trim();
-      document.getElementById("sel-off-preset").value = ["20", "30", "40", "50"].includes(v) ? v : (v !== "" ? "custom" : "custom");
-      calcWorthPreview();
-    }
+    function getVal(id) { const sel = document.getElementById(id); if (!sel) return ""; return sel.value === "Other" ? toTitleCase(document.getElementById(id + "-other")?.value || "Other") : sel.value; }
+    function onOffPresetChange() { const p = document.getElementById("sel-off-preset").value; const i = document.getElementById("sel-off-pct"); if (p === "custom") { i.value = ""; i.focus(); } else i.value = p; calcWorthPreview(); }
+    function onManualPctInput() { const v = document.getElementById("sel-off-pct").value.trim(); document.getElementById("sel-off-preset").value = ["20", "30", "40", "50"].includes(v) ? v : "custom"; calcWorthPreview(); }
     function calcWorthPreview() {
-      const orig = Number(document.getElementById("sel-orig-worth").value) || 0;
-      const off = Math.min(99, Math.max(0, Number(document.getElementById("sel-off-pct").value) || 0));
-      const cut = Math.round(orig * (off / 100));
-      document.getElementById("preview-net-worth").textContent = `Rs. ${Math.max(0, orig - cut).toLocaleString()}`;
-      document.getElementById("preview-saved-amt").textContent = `${off}% OFF (Cut: Rs. ${cut.toLocaleString()})`;
+      const orig = Number(document.getElementById("sel-orig-worth").value) || 0; const off = Math.min(99, Math.max(0, Number(document.getElementById("sel-off-pct").value) || 0)); const cut = Math.round(orig * (off / 100));
+      document.getElementById("preview-net-worth").textContent = `Rs. ${Math.max(0, orig - cut).toLocaleString()}`; document.getElementById("preview-saved-amt").textContent = `${off}% OFF (Cut: Rs. ${cut.toLocaleString()})`;
       return { orig, off, netWorth: Math.max(0, orig - cut) };
     }
 
@@ -1988,30 +1428,21 @@
     function extractSellerReply(t) { return String(t || '').match(/•\s*SellerReply:\s*([^•]+)/i)?.[1]?.trim() || ''; }
 
     function openSellerProposalModal(lotId) {
-      const lot = myLoadedLots.find(i => String(i.id) === String(lotId));
-      if (!lot) return;
-      const note = extractImproveNote(lot.sizes_or_qty);
-      const prevReply = extractSellerReply(lot.sizes_or_qty);
+      const lot = myLoadedLots.find(i => String(i.id) === String(lotId)); if (!lot) return;
+      const note = extractImproveNote(lot.sizes_or_qty); const prevReply = extractSellerReply(lot.sizes_or_qty);
       document.getElementById('prop-modal-badge').textContent = note ? 'Admin Proposal / Revision' : `Status: ${lot.status || 'pending_approval'}`;
-      document.getElementById('prop-modal-title').textContent = lot.title || 'Stock Item';
-      document.getElementById('prop-modal-meta').textContent = `${lot.category || ''} • Uploaded: ${formatDateTime(lot.created_at)}`;
+      document.getElementById('prop-modal-title').textContent = lot.title || 'Stock Item'; document.getElementById('prop-modal-meta').textContent = `${lot.category || ''} • Uploaded: ${formatDateTime(lot.created_at)}`;
       document.getElementById('prop-modal-note-text').textContent = note || 'Abhi koi naya proposal nahi aaya.';
       document.getElementById('prop-seller-reply-box').classList.toggle('hidden', !prevReply);
       if (prevReply) document.getElementById('prop-seller-reply-text').textContent = prevReply;
-      document.getElementById('prop-seller-reply-input').value = '';
-      document.getElementById('prop-seller-rate-input').value = '';
-      const btn = document.getElementById('prop-resubmit-btn');
-      btn.onclick = async () => {
-        const replyVal = toTitleCase(document.getElementById('prop-seller-reply-input').value);
-        const rateVal = Number(document.getElementById('prop-seller-rate-input').value);
+      document.getElementById('prop-seller-reply-input').value = ''; document.getElementById('prop-seller-rate-input').value = '';
+      document.getElementById('prop-resubmit-btn').onclick = async () => {
+        const replyVal = toTitleCase(document.getElementById('prop-seller-reply-input').value); const rateVal = Number(document.getElementById('prop-seller-rate-input').value);
         if (!replyVal && !(rateVal > 0)) return alert('Koi jawab ya rate likhein.');
         const cleaned = String(lot.sizes_or_qty || '').replace(/\s*•\s*SellerReply:\s*[^•]+/gi, '');
-        const updatedSpecs = `${cleaned} • SellerReply: ${[replyVal, rateVal > 0 ? `Updated Rate: Rs.${rateVal}` : ''].filter(Boolean).join(' — ')}`;
-        const upd = { sizes_or_qty: updatedSpecs, status: 'pending_approval' };
+        const upd = { sizes_or_qty: `${cleaned} • SellerReply: ${[replyVal, rateVal > 0 ? `Updated Rate: Rs.${rateVal}` : ''].filter(Boolean).join(' — ')}`, status: 'pending_approval' };
         if (rateVal > 0) upd.base_rate = rateVal;
-        await sb.from('lots').update(upd).eq('id', lot.id);
-        closeSellerProposalModal();
-        loadMyLots();
+        await sb.from('lots').update(upd).eq('id', lot.id); closeSellerProposalModal(); loadMyLots();
       };
       document.getElementById('seller-proposal-modal').classList.remove('hidden');
     }
@@ -2019,62 +1450,41 @@
 
     async function submitStock(e) {
       e.preventDefault();
-      const { orig, off, netWorth } = calcWorthPreview();
-      if (orig <= 0 || netWorth <= 0) return alert("Original Worth aur % OFF sahi daalein.");
-      const category = document.getElementById('sel-cat').value;
-      const subCat = getVal("sel-subcat");
-      const mode = document.querySelector('input[name="sale_mode"]:checked').value;
-      const lotCat = getVal("sel-lot-cat");
-      const qtyStr = `${document.getElementById('sel-qty-num').value.trim()} ${document.getElementById('sel-qty-unit').value}`;
-      const personName = toTitleCase(document.getElementById('sel-person-name').value);
-      const shopName = toTitleCase(document.getElementById('sel-shop-name').value);
+      const { orig, off, netWorth } = calcWorthPreview(); if (orig <= 0 || netWorth <= 0) return alert("Original Worth aur % OFF sahi daalein.");
+      const category = document.getElementById('sel-cat').value; const subCat = getVal("sel-subcat"); const mode = document.querySelector('input[name="sale_mode"]:checked').value;
+      const lotCat = getVal("sel-lot-cat"); const qtyStr = `${document.getElementById('sel-qty-num').value.trim()} ${document.getElementById('sel-qty-unit').value}`;
+      const personName = toTitleCase(document.getElementById('sel-person-name').value); const shopName = toTitleCase(document.getElementById('sel-shop-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('sel-phone').value.trim()) || document.getElementById('sel-phone').value.trim();
-      const title = toTitleCase(document.getElementById('sel-title').value);
-      const areaOpt = getVal("sel-area-opt");
-      const file = document.getElementById('sel-file')?.files?.[0];
+      const title = toTitleCase(document.getElementById('sel-title').value); const areaOpt = getVal("sel-area-opt"); const file = document.getElementById('sel-file')?.files?.[0];
       let mediaUrl = "";
-      if (file) {
-        const path = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const { error } = await sb.storage.from('lot-media').upload(path, file);
-        if (error) return alert("Upload Error: " + error.message);
-        mediaUrl = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || "";
-      }
+      if (file) { const path = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`; const { error } = await sb.storage.from('lot-media').upload(path, file); if (error) return alert("Upload Error: " + error.message); mediaUrl = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || ""; }
       const parts = [`SubCat: ${subCat}`, `LotCat: ${lotCat}`, qtyStr];
       if (mode === "single" && document.getElementById('sel-show-brand')?.checked) parts.push(`Brand: ${shopName} (${areaOpt})`);
       parts.push(`Src: ${getVal("sel-source-opt")}`, `Dispatch: ${mode === "single" ? getVal("sel-pickup-opt") : "Lotix Managed Blind-Drop"}`, `Pay: ${getVal("sel-pay-opt")}`, `Tax: ${getVal("sel-ntn-opt")}`);
       if (document.getElementById('sel-details').value.trim()) parts.push(toTitleCase(document.getElementById('sel-details').value));
-      parts.push(`Orig: Rs.${orig} (${off}% OFF)`);
-      if (mediaUrl) parts.push(`Media: ${mediaUrl}`);
+      parts.push(`Orig: Rs.${orig} (${off}% OFF)`); if (mediaUrl) parts.push(`Media: ${mediaUrl}`);
 
       const { data: u } = await sb.from('users').upsert({ full_name: `${personName} — ${shopName}`, phone, zone: [getVal("sel-role-opt"), areaOpt, getVal("sel-source-opt"), getVal("sel-pay-opt")].filter(Boolean).join(" | "), role: mode === 'single' ? 'reseller' : 'wholesaler' }, { onConflict: 'phone' }).select().single();
       const { error: lErr } = await sb.from('lots').insert({ seller_id: u.id, mode, category, title, sizes_or_qty: parts.join(" • "), base_rate: netWorth, markup_pct: 8, status: 'pending_approval' });
       if (lErr) return alert("Save Error: " + lErr.message);
-      alert("Stock submit ho gaya!");
-      document.getElementById('check-phone').value = phone;
-      e.target.reset();
-      calcWorthPreview(); syncCategoryUI(); loadMyLots();
+      alert("Stock submit ho gaya!"); document.getElementById('check-phone').value = phone; e.target.reset(); calcWorthPreview(); syncCategoryUI(); loadMyLots();
     }
 
     async function loadMyLots() {
-      const phone = normalizeAndValidatePhone(document.getElementById('check-phone').value.trim()) || document.getElementById('check-phone').value.trim();
-      if (!phone) return;
+      const phone = normalizeAndValidatePhone(document.getElementById('check-phone').value.trim()) || document.getElementById('check-phone').value.trim(); if (!phone) return;
       const { data: u } = await sb.from('users').select('id').eq('phone', phone).maybeSingle();
       if (!u) { myLoadedLots = []; renderMyLots(); renderSellerQAInbox(); return; }
       const { data: lots } = await sb.from('lots').select('id, title, category, mode, sizes_or_qty, base_rate, status, created_at').eq('seller_id', u.id).order('created_at', { ascending: false });
-      myLoadedLots = lots || [];
-      renderMyLots(); renderSellerQAInbox(); loadSellerOrdersFlow();
+      myLoadedLots = lots || []; renderMyLots(); renderSellerQAInbox(); loadSellerOrdersFlow();
     }
 
     function renderMyLots() {
-      const box = document.getElementById('my-lots-list');
-      const st = document.getElementById('my-status-flt').value;
-      const list = myLoadedLots.filter(l => st === 'ALL' || l.status === st);
+      const box = document.getElementById('my-lots-list'); const st = document.getElementById('my-status-flt').value; const list = myLoadedLots.filter(l => st === 'ALL' || l.status === st);
       box.innerHTML = list.length ? list.map(l => `<div onclick="openSellerProposalModal('${l.id}')" class="cursor-pointer bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3"><div><p class="text-xs font-bold text-white">${esc(toTitleCase(l.title))}</p><p class="text-[10px] text-orange-300">Uploaded: ${esc(formatDateTime(l.created_at))}</p><p class="text-[11px] text-slate-400">${esc(l.category)} • ${esc(l.sizes_or_qty)}</p></div><span class="text-[10px] uppercase font-bold px-2.5 py-1 rounded-full bg-slate-800 text-orange-300">${esc(l.status)}</span></div>`).join('') : `<p class="text-xs text-slate-400">Koi listing nahi mili.</p>`;
     }
 
     function renderSellerQAInbox() {
-      const box = document.getElementById('seller-qa-inbox');
-      const items = [];
+      const box = document.getElementById('seller-qa-inbox'); const items = [];
       myLoadedLots.forEach(lot => parseQAEntries(lot.sizes_or_qty).forEach((q, idx) => items.push({ lot, q, idx })));
       box.innerHTML = items.length ? items.map(({ lot, q, idx }) => {
         const inpId = `qa-rep-${lot.id}-${idx}`;
@@ -2083,18 +1493,16 @@
     }
 
     async function replyToBuyerQA(lotId, idx, inpId) {
-      const lot = myLoadedLots.find(l => String(l.id) === String(lotId));
-      const rep = toTitleCase(document.getElementById(inpId)?.value || '');
+      const lot = myLoadedLots.find(l => String(l.id) === String(lotId)); const rep = toTitleCase(document.getElementById(inpId)?.value || '');
       if (!lot || !rep) return alert("Pehle jawab likhein.");
-      const target = parseQAEntries(lot.sizes_or_qty)[idx];
-      if (!target) return;
+      const target = parseQAEntries(lot.sizes_or_qty)[idx]; if (!target) return;
       await sb.from('lots').update({ sizes_or_qty: String(lot.sizes_or_qty || '').replace(target.rawMatch, `• QA[${target.meta}]: ${target.question} || Ans: ${rep.replace(/[•|]/g, '/')} (${formatDateTime(new Date())})`) }).eq('id', lot.id);
       loadMyLots(); loadDeals();
     }
 
     async function sellerConfirmOrderSlip(orderId) {
-      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
-      if (!ord) return;
+      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle(); if (!ord) return;
+      if (!/OrderApproved:YES/i.test(String(ord.admin_notes || ''))) { alert("Pehle Admin is order ko approve karega, uske baad slip generate hogi."); return; }
       const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '');
       await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}SellerConfirmed: ${formatDateTime(new Date())} | ReadyForSlip:YES` }).eq('id', orderId);
       loadSellerOrdersFlow();
@@ -2102,47 +1510,34 @@
 
     async function loadSellerOrdersFlow() {
       const phone = normalizeAndValidatePhone((document.getElementById('check-phone')?.value || currentUser?.phone || '').trim()) || (document.getElementById('check-phone')?.value || currentUser?.phone || '').trim();
-      const box = document.getElementById('seller-incoming-orders');
-      if (!phone || !box) return;
-      const { data: su } = await sb.from('users').select('id, full_name, zone').eq('phone', phone).maybeSingle();
-      if (!su) return;
-      const { data: sLots } = await sb.from('lots').select('id, title').eq('seller_id', su.id);
-      if (!sLots?.length) return;
+      const box = document.getElementById('seller-incoming-orders'); if (!phone || !box) return;
+      const { data: su } = await sb.from('users').select('id').eq('phone', phone).maybeSingle(); if (!su) return;
+      const { data: sLots } = await sb.from('lots').select('id, title').eq('seller_id', su.id); if (!sLots?.length) return;
       const lotById = {}; sLots.forEach(l => lotById[l.id] = l);
       const { data: orders } = await sb.from('orders').select('*').in('lot_id', sLots.map(l => l.id)).order('created_at', { ascending: false });
       if (!orders?.length) { box.innerHTML = `<p class="text-xs text-slate-400">Abhi koi booked order nahi hai.</p>`; return; }
-      const bIds = [...new Set(orders.map(o => o.buyer_id).filter(Boolean))];
-      const bMap = {};
+      const bIds = [...new Set(orders.map(o => o.buyer_id).filter(Boolean))]; const bMap = {};
       if (bIds.length) { const { data: bs } = await sb.from('users').select('id, full_name, phone, zone').in('id', bIds); (bs || []).forEach(b => bMap[b.id] = b); }
       box.innerHTML = orders.map(ord => {
-        const confirmed = /SellerConfirmed:/i.test(String(ord.admin_notes || '')) || ['seller_confirmed', 'dispatched', 'delivered'].includes(String(ord.delivery_status || '').toLowerCase());
+        const notes = String(ord.admin_notes || '');
+        const adminApproved = /OrderApproved:YES/i.test(notes) || ['dispatched', 'delivered'].includes(String(ord.delivery_status || '').toLowerCase());
+        const confirmed = /SellerConfirmed:/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(String(ord.delivery_status || '').toLowerCase());
         const b = bMap[ord.buyer_id] || {};
-        return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs"><div class="flex justify-between gap-2"><span class="font-black text-orange-400">${esc(ord.blind_slip_code)} • ${esc(toTitleCase(lotById[ord.lot_id]?.title || 'Item'))}</span><span class="text-emerald-300 font-bold">Rs. ${Number(ord.final_price || 0).toLocaleString()}</span></div>${!confirmed ? `<button type="button" onclick="sellerConfirmOrderSlip('${ord.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Confirm &amp; Generate LOTIX Slip ✓</button>` : `<div class="lotix-slip-card text-[11px]"><p class="font-black">LOTIX BLIND-DROP SLIP (${esc(ord.blind_slip_code)})</p><p>Buyer: ${esc(toTitleCase(b.full_name || 'Buyer'))} (${esc(b.phone || '')}) — ${esc(b.zone || '')}</p></div>`}</div>`;
+        return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs"><div class="flex justify-between gap-2"><span class="font-black text-orange-400">${adminApproved ? esc(ord.blind_slip_code) : 'SLIP LOCKED (Awaiting Admin)'} • ${esc(toTitleCase(lotById[ord.lot_id]?.title || 'Item'))}</span><span class="text-emerald-300 font-bold">Rs. ${Number(ord.final_price || 0).toLocaleString()}</span></div>${!adminApproved ? `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">⏳ Buyer ne order book kar diya hai — Admin approval ke baad slip generate hogi.</p>` : (!confirmed ? `<button type="button" onclick="sellerConfirmOrderSlip('${ord.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Confirm &amp; Generate LOTIX Slip ✓</button>` : `<div class="lotix-slip-card text-[11px]"><p class="font-black">LOTIX BLIND-DROP SLIP (${esc(ord.blind_slip_code)})</p><p>Buyer: ${esc(toTitleCase(b.full_name || 'Buyer'))} (${esc(b.phone || '')}) — ${esc(b.zone || '')}</p></div>`)}</div>`;
       }).join('');
     }
 
     function exportMyLotsXLSX() {
       if (!myLoadedLots.length) return alert("Pehle Check Status dabayein!");
       const ws = XLSX.utils.aoa_to_sheet([['Upload Time', 'Mode', 'Category', 'Title', 'Details', 'Worth', 'Status'], ...myLoadedLots.map(l => [formatDateTime(l.created_at), l.mode, l.category, toTitleCase(l.title), l.sizes_or_qty, Number(l.base_rate), l.status])]);
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "My_Stock");
-      XLSX.writeFile(wb, `Lotix_Seller_Stock_${new Date().toISOString().slice(0,10)}.xlsx`);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "My_Stock"); XLSX.writeFile(wb, `Lotix_Seller_Stock_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
     function openHeaderSearch() { closeThreeLineMenu(); switchAppView('deals'); document.getElementById('header-search-wrap')?.classList.remove('hidden'); document.getElementById('header-search-wrap')?.classList.add('flex'); document.getElementById('top-search-input')?.focus(); }
     function toggleHeaderSearch(show) { if (show === false) { document.getElementById('header-search-wrap')?.classList.add('hidden'); document.getElementById('header-search-wrap')?.classList.remove('flex'); } }
     function syncSearchFromTop(v) { if (document.getElementById('search-input')) document.getElementById('search-input').value = v; renderDeals(); }
 
-    recordFirstPartyVisit();
-    syncSignupRoleFields();
-    loadLoyaltyStamps();
-    renderPublicCategoryCards();
-    renderCollabStories();
-    renderPromoBanner();
-    renderReviewsStories();
-    renderFAQAccordion();
-    loadCartFromStorage();
-    syncCategoryUI();
-    calcWorthPreview();
+    recordFirstPartyVisit(); syncSignupRoleFields(); renderPublicCategoryCards(); renderCollabStories(); renderPromoBanner(); renderReviewsStories(); renderFAQAccordion(); loadCartFromStorage(); syncCategoryUI(); calcWorthPreview();
 
     (function initSession() {
       try {
