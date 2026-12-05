@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    /* Fallback Layout & Base Styling in case Tailwind CDN is blocked or slow */
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -76,13 +75,6 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-  <script>
-    const SUPABASE_URL = "https://jwfjtarubgevoutmjhvv.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_r-DGI2cI1r3lNQTQdSBsiA_DY-fsINi";
-    const ADMIN_PIN = "7860";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  </script>
-
   <!-- PIN LOCK -->
   <div id="pin-gate" class="fixed inset-0 bg-slate-950 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-6 space-y-4 text-center">
@@ -90,7 +82,7 @@
       <h2 class="text-lg font-bold text-white">Lotix Founder Command Center</h2>
       <p class="text-xs text-slate-400">Apna Founder PIN daalein</p>
       <input type="password" id="pin-input" onkeydown="if(event.key==='Enter') unlockAdmin()" placeholder="••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest text-white" />
-      <button onclick="unlockAdmin()" class="w-full bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold py-2.5 rounded-xl text-sm">Unlock Dashboard</button>
+      <button type="button" onclick="unlockAdmin()" class="w-full bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold py-2.5 rounded-xl text-sm">Unlock Dashboard</button>
     </div>
   </div>
 
@@ -101,15 +93,15 @@
         <div class="w-9 h-9 rounded-xl bg-orange-400 flex items-center justify-center font-black text-slate-950 text-lg">L</div>
         <div>
           <h1 class="font-bold text-base text-white leading-none">LOTIX FOUNDER OS</h1>
-          <p class="text-[11px] text-orange-300">Order Approval Gate • Blind-Drop Slips • 24–48h Payout</p>
+          <p class="text-[11px] text-orange-300">Seller Confirm → Admin Slip • 100% Blind-Drop Lots • 24–48h Payout</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="exportMasterExcel()" class="bg-orange-400 hover:bg-orange-300 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow">
+        <button type="button" onclick="exportMasterExcel()" class="bg-orange-400 hover:bg-orange-300 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-extrabold shadow">
           Download Master Excel (.xlsx)
         </button>
-        <button onclick="loadAllData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+        <button type="button" onclick="loadAllData()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
       </div>
     </div>
   </header>
@@ -117,7 +109,7 @@
   <!-- FULL-PAGE DETAIL VIEW -->
   <section id="full-detail-page" class="hidden max-w-5xl mx-auto px-4 py-6 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <button onclick="closeFullDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
+      <button type="button" onclick="closeFullDetail()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
         ← Back to Dashboard
       </button>
       <div id="detail-top-badges" class="flex flex-wrap items-center gap-2"></div>
@@ -129,28 +121,40 @@
   <!-- MAIN DASHBOARD VIEW -->
   <main id="main-dashboard" class="max-w-6xl mx-auto px-4 py-6 space-y-5">
 
-    <!-- BLINKING ALERT ONLY FOR NEW UN-APPROVED ORDERS OR UN-SENT READY SLIPS -->
+    <!-- BLINKING ALERT FOR SELLER-CONFIRMED ORDERS AWAITING ADMIN SLIP OR NEW ORDERS -->
     <div id="slip-blink-banner" class="hidden slip-blink-alert bg-amber-400/15 border-2 border-amber-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
       <div class="flex items-center gap-3">
         <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block shrink-0"></span>
         <div>
-          <p id="slip-blink-title" class="text-sm font-black text-amber-300">NEW ORDER / SLIP ACTION REQUIRED</p>
-          <p id="slip-blink-sub" class="text-xs text-slate-200">Approve karne par blink khatam ho jayega.</p>
+          <p id="slip-blink-title" class="text-sm font-black text-amber-300">ORDER / SLIP ACTION REQUIRED</p>
+          <p id="slip-blink-sub" class="text-xs text-slate-200">Seller confirm ke baad slip bhejein ya approve karein; action ke baad blink ruk jayega.</p>
         </div>
       </div>
-      <button onclick="jumpToReadySlips()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
+      <button type="button" onclick="jumpToReadySlips()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
         Open Orders &amp; Slips →
       </button>
     </div>
+
+    <!-- LIVE ADMIN ACTIVITY & DONE DEALS FEED -->
+    <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Admin Alerts — Bookings, Seller Confirms &amp; Done Deals</h2>
+          <p class="text-[11px] text-slate-400">Order aane ke baad seller confirm karta hai, phir admin slip send/approve karta hai aur done deal record hota hai</p>
+        </div>
+        <span id="admin-alerts-count" class="text-[11px] font-bold bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-full">0 Recent Events</span>
+      </div>
+      <div id="admin-activity-feed" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+    </section>
 
     <!-- TIME PERIOD & GLOBAL FILTERS -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-semibold text-slate-400">Hisab Period:</span>
-          <button onclick="setPeriod('today')" id="p-today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Today</button>
-          <button onclick="setPeriod('month')" id="p-month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">This Month</button>
-          <button onclick="setPeriod('all')" id="p-all" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950">All Time</button>
+          <button type="button" onclick="setPeriod('today')" id="p-today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">Today</button>
+          <button type="button" onclick="setPeriod('month')" id="p-month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">This Month</button>
+          <button type="button" onclick="setPeriod('all')" id="p-all" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950">All Time</button>
         </div>
         <div class="flex items-center gap-2">
           <label class="text-xs text-slate-400">Month:</label>
@@ -167,8 +171,8 @@
           <option value="Cosmetics & Beauty">Cosmetics &amp; Beauty</option>
           <option value="Garments & Fashion">Garments &amp; Fashion</option>
           <option value="Bags & Accessories">Bags &amp; Accessories</option>
-          <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
-          <option value="General / Other Stock">General / Other Stock</option>
+          <option value="Electronics & Gadgets">Electronics</option>
+          <option value="General / Other Stock">General / Other</option>
         </select>
 
         <select id="flt-mode" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
@@ -224,16 +228,16 @@
     <!-- TABS -->
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
       <div class="flex flex-wrap gap-2">
-        <button onclick="switchTab('approvals')" id="tab-approvals" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950">1. Stock Approvals</button>
-        <button onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">
+        <button type="button" onclick="switchTab('approvals')" id="tab-approvals" class="px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950">1. Stock Approvals</button>
+        <button type="button" onclick="switchTab('orders')" id="tab-orders" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">
           2. Slips &amp; Deals (<span id="orders-tab-count">0</span>)
           <span id="tab-ready-slips-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 slip-blink-alert">0</span>
         </button>
-        <button onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">3. Registered Users (<span id="users-tab-count">0</span>)</button>
-        <button onclick="switchTab('monthly')" id="tab-monthly" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">4. Monthly VC Summary</button>
-        <button onclick="switchTab('crm')" id="tab-crm" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">5. Sourcing CRM (<span id="crm-tab-count">0</span>)</button>
+        <button type="button" onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">3. Registered Users (<span id="users-tab-count">0</span>)</button>
+        <button type="button" onclick="switchTab('monthly')" id="tab-monthly" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">4. Monthly VC Summary</button>
+        <button type="button" onclick="switchTab('crm')" id="tab-crm" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">5. Sourcing CRM (<span id="crm-tab-count">0</span>)</button>
       </div>
-      <span class="text-[11px] text-slate-400">Tip: Kisi bhi deal par click karein poora page kholne ke liye</span>
+      <span class="text-[11px] text-slate-400">Tip: Kisi bhi slip ya deal card par click karein poora page kholne ke liye</span>
     </div>
 
     <section id="sec-approvals" class="space-y-3">
@@ -362,663 +366,774 @@
   </main>
 
   <script>
-    const CRM_STORAGE_KEY = "lotix_sourcing_crm_v1";
+    const SUPABASE_URL = "https://jwfjtarubgevoutmjhvv.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_r-DGI2cI1r3lNQTQdSBsiA_DY-fsINi";
+    const ADMIN_PIN = "7860";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const ANALYTICS_KEY = "lotix_first_party_analytics_v1";
+    const CRM_KEY = "lotix_sourcing_crm_v1";
 
     let allLots = [];
     let allOrders = [];
     let allUsers = [];
     let crmLeads = [];
-    let userMap = {};
-    let lotMap = {};
-    let orderByLotMap = {};
-    let currentPeriod = 'all';
-    let customMonthVal = '';
-    let activeDetailLotId = null;
+    let currentPeriod = "all";
+    let customMonthVal = "";
 
-    function renderFirstPartyAnalyticsSummary() {
-      try {
-        const raw = localStorage.getItem(ANALYTICS_KEY);
-        const data = raw ? JSON.parse(raw) : { visits: 0, referrer: 'Direct', lastVisit: '' };
-        const vEl = document.getElementById('fp-visits-count');
-        const rEl = document.getElementById('fp-visits-ref');
-        const lEl = document.getElementById('fp-visits-last');
-        if (vEl) vEl.textContent = Number(data.visits) || 0;
-        if (rEl) rEl.textContent = toTitleCase(data.referrer || 'Direct');
-        if (lEl) lEl.textContent = data.lastVisit ? formatDateTime(data.lastVisit) : '—';
-      } catch (_) {}
+    function esc(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function toTitleCase(str) {
-      return String(str ?? '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(/\b\w+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      return String(str ?? "").replace(/\s+/g, " ").trim().replace(/\b\w+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
     }
 
-    document.addEventListener('input', (e) => {
-      const el = e.target;
-      if (!el || !['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
-      const type = (el.type || '').toLowerCase();
-      if (['password', 'email', 'tel', 'number', 'date', 'month', 'file', 'hidden', 'checkbox', 'radio'].includes(type)) return;
-      if (['flt-search', 'usr-search', 'crm-search'].includes(el.id)) return;
-      if (el.dataset.noTitleCase === 'true') return;
-
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      const formatted = String(el.value || '').replace(/\b([a-zA-Z])([a-zA-Z']*)/g, (_, first, rest) => first.toUpperCase() + rest.toLowerCase());
-      if (formatted !== el.value) {
-        el.value = formatted;
-        if (typeof start === 'number' && typeof end === 'number') el.setSelectionRange(start, end);
-      }
-    });
-
-    function toggleCrmCustom(selectId, inputId) {
-      const sel = document.getElementById(selectId);
-      const inp = document.getElementById(inputId);
-      if (!sel || !inp) return;
-      if (sel.value === "Other") { inp.classList.remove("hidden"); inp.required = true; }
-      else { inp.classList.add("hidden"); inp.required = false; inp.value = ""; }
-    }
-
-    function getCrmDropdownValue(selectId, inputId) {
-      const sel = document.getElementById(selectId);
-      if (!sel) return "";
-      return sel.value === "Other" ? toTitleCase(document.getElementById(inputId)?.value || "Other") : sel.value;
-    }
-
-    function loadCrmLeads() {
-      try { crmLeads = JSON.parse(localStorage.getItem(CRM_STORAGE_KEY) || '[]'); } catch (_) { crmLeads = []; }
-      document.getElementById('crm-tab-count').textContent = crmLeads.length;
-    }
-
-    function saveCrmLeads() {
-      localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(crmLeads));
-      document.getElementById('crm-tab-count').textContent = crmLeads.length;
-    }
-
-    function addCrmLead(e) {
-      e.preventDefault();
-      const roleVal = getCrmDropdownValue('crm-role', 'crm-role-other');
-      const contactName = toTitleCase(document.getElementById('crm-contact').value);
-      const areaVal = getCrmDropdownValue('crm-area-opt', 'crm-area-other') || 'Karachi';
-      crmLeads.unshift({
-        id: "CRM-" + Date.now(),
-        brand: toTitleCase(document.getElementById('crm-brand').value),
-        contact: `${contactName} (${roleVal})`,
-        phone: document.getElementById('crm-phone').value.trim(),
-        area: areaVal,
-        category: document.getElementById('crm-cat').value,
-        stage: document.getElementById('crm-stage').value,
-        followUp: document.getElementById('crm-followup').value || '',
-        notes: toTitleCase(document.getElementById('crm-notes').value),
-        createdAt: formatDateTime(new Date())
-      });
-      saveCrmLeads();
-      e.target.reset();
-      toggleCrmCustom('crm-role', 'crm-role-other');
-      toggleCrmCustom('crm-area-opt', 'crm-area-other');
-      renderCrmLeads();
-    }
-
-    function updateCrmStage(leadId, newStage) { const t = crmLeads.find(l => l.id === leadId); if (t) { t.stage = newStage; saveCrmLeads(); renderCrmLeads(); } }
-    function deleteCrmLead(leadId) { crmLeads = crmLeads.filter(l => l.id !== leadId); saveCrmLeads(); renderCrmLeads(); }
-
-    function renderCrmLeads() {
-      const q = (document.getElementById('crm-search')?.value || '').trim().toLowerCase();
-      const stFlt = document.getElementById('crm-stage-flt')?.value || 'ALL';
-      const filtered = crmLeads.filter(l => (stFlt === 'ALL' || l.stage === stFlt) && (!q || `${l.brand} ${l.contact} ${l.phone} ${l.area} ${l.category} ${l.notes}`.toLowerCase().includes(q)));
-      document.getElementById('crm-showing-badge').textContent = `${filtered.length} Leads`;
-      const box = document.getElementById('crm-leads-list');
-      if (!filtered.length) { box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi sourcing lead match nahi hui.</div>`; return; }
-      box.innerHTML = filtered.map(l => {
-        const pitch = `Assalam-o-Alaikum ${l.contact}, Lotix se baat kar raha hoon (${l.area}). Hum leftover / cut-size stock par 100% blind-drop aur 24–48h direct cash payout dete hain.`;
-        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-white text-sm">${esc(toTitleCase(l.brand))}</span><span class="text-[10px] font-bold bg-orange-400/20 text-orange-300 px-2.5 py-0.5 rounded-full">${esc(l.category)}</span><span class="text-[11px] text-slate-400">${esc(toTitleCase(l.area))} • ${esc(l.phone)}</span></div><p class="text-slate-300">Contact: <strong>${esc(toTitleCase(l.contact))}</strong></p></div><div class="flex flex-wrap items-center gap-2"><select onchange="updateCrmStage('${l.id}', this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-semibold">${['New Lead', 'Contacted / Pitch Sent', 'Trial Lot Requested', 'Onboarded / Active'].map(st => `<option value="${st}" ${l.stage === st ? 'selected' : ''}>${st}</option>`).join('')}</select><a href="${formatWhatsAppLink(l.phone, pitch)}" target="_blank" class="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl font-bold">WhatsApp Pitch</a><button onclick="deleteCrmLead('${l.id}')" class="bg-rose-500/15 text-rose-300 px-2.5 py-1.5 rounded-xl font-bold">✕</button></div></div>`;
-      }).join('');
-    }
-
-    function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function formatDateTime(isoOrDate) {
-      if (!isoOrDate) return 'N/A';
+      if (!isoOrDate) return "—";
       const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
       if (isNaN(d.getTime())) return String(isoOrDate);
-      return `${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} • ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+      return `${d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} • ${d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}`;
     }
 
-    function extractQAEntries(rawStr) {
-      const list = []; const regex = /•\s*QA\[([^\]]+)\]:\s*([^•]+)/g; let m;
-      while ((m = regex.exec(String(rawStr || ''))) !== null) {
-        const ansParts = m[2].trim().split(/\s*\|\|\s*Ans:\s*/i);
-        list.push({ rawMatch: m[0], meta: m[1].trim(), question: ansParts[0]?.trim() || '', answer: ansParts[1]?.trim() || '' });
-      }
-      return list;
+    function isSellerConfirmedOrder(ord) {
+      const notes = String(ord?.admin_notes || "");
+      const st = String(ord?.delivery_status || "").toLowerCase();
+      return /SellerConfirmed:/i.test(notes) || /ReadyForSlip:YES/i.test(notes) || ["seller_confirmed", "dispatched", "delivered"].includes(st);
     }
 
-    function formatWhatsAppLink(phone, customText = '') {
-      const digits = String(phone || '').replace(/\D/g, '');
-      if (!digits) return '#';
-      const intl = digits.startsWith('0') ? '92' + digits.slice(1) : digits;
-      return `https://wa.me/${intl}${customText ? `?text=${encodeURIComponent(customText)}` : ''}`;
+    function isAdminApprovedOrder(ord) {
+      const notes = String(ord?.admin_notes || "");
+      const st = String(ord?.delivery_status || "").toLowerCase();
+      return /OrderApproved:YES/i.test(notes) || ["dispatched", "delivered"].includes(st);
     }
 
-    function isOrderApprovedByAdmin(o) {
-      const notes = String(o?.admin_notes || '');
-      const st = String(o?.delivery_status || '').toLowerCase();
-      return /OrderApproved:YES/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(st) || /SellerConfirmed:/i.test(notes) || /SlipSent:YES/i.test(notes) || isPaidDirectOrder(o);
-    }
-
-    function isPaidDirectOrder(o) {
-      const notes = String(o?.admin_notes || '');
-      return /Payout:\s*Paid Direct/i.test(notes) || String(o?.deal_outcome || '').toLowerCase() === 'paid_direct';
-    }
-
-    function shouldBlinkOrder(o) {
-      const notes = String(o?.admin_notes || '');
-      const st = String(o?.delivery_status || '').toLowerCase();
-      if (isPaidDirectOrder(o) || /SlipSent:YES/i.test(notes) || ['dispatched', 'delivered'].includes(st) || String(o?.deal_outcome || '').toLowerCase() === 'lost') {
-        return false;
-      }
-      const awaitingAdminApproval = !isOrderApprovedByAdmin(o);
-      const sellerConfirmedAndUnsent = /SellerConfirmed:/i.test(notes) && !/SlipSent:YES/i.test(notes);
-      return awaitingAdminApproval || sellerConfirmedAndUnsent;
-    }
-
-    function extractPostExFromOrder(o) {
-      return String(o?.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i)?.[1]?.trim() || '';
-    }
-
-    function buildSellerSlipWhatsAppText(o, lot, seller, buyer) {
-      const postex = extractPostExFromOrder(o) || 'Assigned via LOTIX';
-      return [
-        `LOTIX — BLIND-DROP DISPATCH SLIP`,
-        `Order Code: ${o.blind_slip_code}`,
-        `Item: ${toTitleCase(lot.title || 'Stock Item')}`,
-        `Consignee: ${toTitleCase(buyer.full_name || 'Buyer')} (${buyer.phone || ''})`,
-        `Address/City: ${buyer.zone || 'Karachi'}`,
-        `COD Amount: Rs. ${Number(o.final_price || 0).toLocaleString()}`,
-        `PostEx Ref: ${postex}`,
-        `Note: Shipper label LOTIX rakhein. Delivery confirm ke 24–48h mein direct payout track hota hai.`
-      ].join('\n');
-    }
-
-    function updateSlipBlinkBanner() {
-      const activeAlerts = allOrders.filter(shouldBlinkOrder);
-      const banner = document.getElementById('slip-blink-banner');
-      const badge = document.getElementById('tab-ready-slips-badge');
-      if (!banner || !badge) return;
-
-      if (activeAlerts.length > 0) {
-        banner.classList.remove('hidden');
-        badge.classList.remove('hidden');
-        badge.textContent = activeAlerts.length;
-        const firstCode = activeAlerts[0].blind_slip_code || '';
-        document.getElementById('slip-blink-title').textContent = `${activeAlerts.length} NEW ORDER / SLIP ACTION${activeAlerts.length > 1 ? 'S' : ''}`;
-        document.getElementById('slip-blink-sub').textContent = `Latest: ${firstCode} — Approve karte hi blink band ho jayega.`;
-      } else {
-        banner.classList.add('hidden');
-        badge.classList.add('hidden');
-      }
-    }
-
-    function jumpToReadySlips() {
-      switchTab('orders');
-      document.getElementById('sec-orders')?.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function approveOrderForSellerSlip(orderId) {
-      const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
-      let notes = String(cur?.admin_notes || '').trim();
-      notes = notes.replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
-      notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES (${formatDateTime(new Date())})`;
-      await sb.from('orders').update({ admin_notes: notes, delivery_status: 'admin_approved' }).eq('id', orderId);
-      await loadAllData();
-    }
-
-    async function markOrderDeliveredAndStamp(orderId) {
-      const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
-      let notes = String(cur?.admin_notes || '').trim();
-      if (!/Done Deal Time:/i.test(notes)) {
-        notes = `${notes ? notes + ' | ' : ''}Done Deal Time: ${formatDateTime(new Date())}`;
-      }
-      await sb.from('orders').update({ delivery_status: 'delivered', admin_notes: notes }).eq('id', orderId);
-      await loadAllData();
-    }
-
-    async function savePostExAndMarkSent(orderId, sellerPhone, slipText) {
-      const inp = document.getElementById(`postex-inp-${orderId}`);
-      const trackVal = toTitleCase(inp?.value || '');
-      const { data: cur } = await sb.from('orders').select('admin_notes').eq('id', orderId).maybeSingle();
-      let notes = String(cur?.admin_notes || '').trim();
-      notes = notes.replace(/\s*\|\s*PostEx:[^|]+/gi, '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SlipSent:[^\s|]+/gi, '').replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
-      if (trackVal) notes = `${notes ? notes + ' | ' : ''}PostEx: ${trackVal}`;
-      notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES | SlipSent:YES`;
-
-      await sb.from('orders').update({ admin_notes: notes, delivery_status: 'dispatched' }).eq('id', orderId);
-      if (sellerPhone) window.open(formatWhatsAppLink(sellerPhone, slipText), '_blank');
-      await loadAllData();
-    }
-
-    async function toggleDirectPayoutStatus(orderId) {
-      const { data: cur } = await sb.from('orders').select('admin_notes, deal_outcome, delivery_status').eq('id', orderId).maybeSingle();
-      if (!cur) return;
-      let notes = String(cur.admin_notes || '').trim();
-      const alreadyPaid = /Payout:\s*Paid Direct/i.test(notes) || cur.deal_outcome === 'paid_direct';
-
-      if (alreadyPaid) {
-        notes = notes.replace(/\s*\|\s*Payout:\s*Paid Direct(?:\s*\([^)]*\))?/gi, '');
-        notes = `${notes ? notes + ' | ' : ''}Payout: Pending Payout (24–48h)`;
-        await sb.from('orders').update({ admin_notes: notes, deal_outcome: 'cracked' }).eq('id', orderId);
-      } else {
-        const refInput = toTitleCase(document.getElementById(`payout-ref-${orderId}`)?.value || '') || formatDateTime(new Date());
-        notes = notes.replace(/\s*\|\s*Payout:\s*Pending Payout(?:\s*\(24–48h\))?/gi, '').replace(/\s*\|\s*SlipSent:[^\s|]+/gi, '').replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, '');
-        if (!/Done Deal Time:/i.test(notes)) notes = `${notes ? notes + ' | ' : ''}Done Deal Time: ${formatDateTime(new Date())}`;
-        notes = `${notes ? notes + ' | ' : ''}OrderApproved:YES | SlipSent:YES | Payout: Paid Direct (${refInput})`;
-        await sb.from('orders').update({ admin_notes: notes, delivery_status: 'delivered' }).eq('id', orderId);
-      }
-      await loadAllData();
-    }
-
-    function parseLotDetails(rawStr) {
-      const raw = String(rawStr || '');
-      const cleanRaw = raw.replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '');
-      const segments = cleanRaw.split('•').map(s => s.trim()).filter(Boolean);
-      const parsed = { subCat: '', lotCat: '', quantity: '', specs: [], brandPublicity: '', source: '', dispatch: '', payment: '', tax: '', origWorth: null, offPct: null, mediaUrl: '', raw };
-      segments.forEach((seg, idx) => {
-        if (seg.startsWith('SubCat:')) parsed.subCat = seg.replace('SubCat:', '').trim();
-        else if (seg.startsWith('LotCat:')) parsed.lotCat = seg.replace('LotCat:', '').trim();
-        else if (seg.startsWith('Media:')) parsed.mediaUrl = seg.replace('Media:', '').trim();
-        else if (idx === 2 || (idx === 1 && !parsed.subCat && !seg.startsWith('LotCat:'))) parsed.quantity = seg;
-        else if (seg.startsWith('Brand:')) parsed.brandPublicity = seg.replace('Brand:', '').trim();
-        else if (seg.startsWith('Src:')) parsed.source = seg.replace('Src:', '').trim();
-        else if (seg.startsWith('Dispatch:')) parsed.dispatch = seg.replace('Dispatch:', '').trim();
-        else if (seg.startsWith('Pay:')) parsed.payment = seg.replace('Pay:', '').trim();
-        else if (seg.startsWith('Tax:')) parsed.tax = seg.replace('Tax:', '').trim();
-        else if (seg.startsWith('Orig:')) {
-          const origM = seg.match(/Orig:\s*Rs\.?\s*(\d+)/i); const offM = seg.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i);
-          if (origM) parsed.origWorth = Number(origM[1]); if (offM) parsed.offPct = Number(offM[1]);
-        } else parsed.specs.push(seg);
-      });
-      if (!parsed.mediaUrl) {
-        const urlM = raw.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
-        if (urlM) parsed.mediaUrl = urlM[1];
-      }
-      return parsed;
-    }
-
-    function renderMediaBlock(mediaUrl) {
-      if (!mediaUrl) return `<div class="bg-slate-950 border border-dashed border-slate-800 rounded-xl p-4 text-center text-xs text-slate-400">Is listing ke sath koi photo/video attach nahi hui.</div>`;
-      if (/\.(mp4|mov|webm|ogg)(\?|$)/i.test(mediaUrl)) return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><video src="${esc(mediaUrl)}" controls class="max-h-80 w-full rounded-lg bg-black"></video></div>`;
-      return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><img src="${esc(mediaUrl)}" alt="Uploaded Stock Photo" class="max-h-96 w-auto max-w-full rounded-lg object-contain mx-auto border border-slate-800" /></div>`;
+    function isAdminSlipSentOrder(ord) {
+      const notes = String(ord?.admin_notes || "");
+      const st = String(ord?.delivery_status || "").toLowerCase();
+      return /AdminSlipSent:YES/i.test(notes) || ["dispatched", "delivered"].includes(st);
     }
 
     function unlockAdmin() {
-      if (document.getElementById('pin-input').value === ADMIN_PIN) {
-        document.getElementById('pin-gate').classList.add('hidden');
-        renderFirstPartyAnalyticsSummary();
-        loadCrmLeads();
-        renderCrmLeads();
+      const pin = document.getElementById("pin-input").value.trim();
+      if (pin === ADMIN_PIN) {
+        document.getElementById("pin-gate").classList.add("hidden");
+        loadFirstPartyStats();
+        loadCrmFromStorage();
         loadAllData();
       } else {
-        alert("Ghalat PIN!");
+        alert("Ghalat PIN! Sahi Founder PIN daalein.");
       }
     }
 
-    function switchTab(tab) {
-      ['approvals', 'orders', 'users', 'monthly', 'crm'].forEach(t => {
-        document.getElementById('sec-' + t).classList.add('hidden');
-        document.getElementById('tab-' + t).className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300";
-      });
-      document.getElementById('sec-' + tab).classList.remove('hidden');
-      document.getElementById('tab-' + tab).className = "px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950";
-      if (tab === 'crm') renderCrmLeads();
+    function loadFirstPartyStats() {
+      try {
+        const stats = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || "{}");
+        document.getElementById("fp-visits-count").textContent = stats.visits || 0;
+        document.getElementById("fp-visits-ref").textContent = stats.referrer || "Direct";
+        document.getElementById("fp-visits-last").textContent = stats.lastVisit ? formatDateTime(stats.lastVisit) : "—";
+      } catch (_) {}
     }
 
     function setPeriod(p) {
-      currentPeriod = p; customMonthVal = ''; document.getElementById('month-picker').value = '';
-      ['today', 'month', 'all'].forEach(k => document.getElementById('p-' + k).className = k === p ? "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950" : "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300");
+      currentPeriod = p;
+      customMonthVal = "";
+      document.getElementById("month-picker").value = "";
+      document.querySelectorAll(".period-btn").forEach(btn => {
+        btn.className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
+      });
+      const activeBtn = document.getElementById("p-" + p);
+      if (activeBtn) activeBtn.className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-400 text-slate-950";
       applyFilters();
     }
 
     function setCustomMonth() {
-      customMonthVal = document.getElementById('month-picker').value;
-      if (customMonthVal) {
-        currentPeriod = 'custom';
-        ['today', 'month', 'all'].forEach(k => document.getElementById('p-' + k).className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300");
-        applyFilters();
-      }
+      const v = document.getElementById("month-picker").value;
+      if (!v) return setPeriod("all");
+      currentPeriod = "custom";
+      customMonthVal = v;
+      document.querySelectorAll(".period-btn").forEach(btn => {
+        btn.className = "period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300";
+      });
+      applyFilters();
     }
 
-    function matchesPeriod(dateStr) {
-      if (!dateStr || currentPeriod === 'all') return true;
-      const d = new Date(dateStr); const now = new Date();
-      if (currentPeriod === 'today') return d.toDateString() === now.toDateString();
-      if (currentPeriod === 'month') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      if (currentPeriod === 'custom' && customMonthVal) return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` === customMonthVal;
+    function matchesDateFilter(isoStr) {
+      if (currentPeriod === "all") return true;
+      if (!isoStr) return false;
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return false;
+      const now = new Date();
+      if (currentPeriod === "today") {
+        return d.toDateString() === now.toDateString();
+      }
+      if (currentPeriod === "month") {
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      }
+      if (currentPeriod === "custom" && customMonthVal) {
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        return ym === customMonthVal;
+      }
       return true;
     }
 
+    function switchTab(tabName) {
+      ["approvals", "orders", "users", "monthly", "crm"].forEach(t => {
+        document.getElementById("sec-" + t).classList.add("hidden");
+        const btn = document.getElementById("tab-" + t);
+        if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300";
+      });
+      document.getElementById("sec-" + tabName).classList.remove("hidden");
+      const active = document.getElementById("tab-" + tabName);
+      if (active) active.className = "px-4 py-2 rounded-xl text-xs font-bold bg-orange-400 text-slate-950";
+    }
+
+    function jumpToReadySlips() {
+      switchTab("orders");
+      document.getElementById("sec-orders")?.scrollIntoView({ behavior: "smooth" });
+    }
+
     async function loadAllData() {
-      renderFirstPartyAnalyticsSummary();
-      const [{ data: lots }, { data: users }, { data: orders }] = await Promise.all([
-        sb.from('lots').select('*').order('created_at', { ascending: false }),
-        sb.from('users').select('*').order('created_at', { ascending: false }),
-        sb.from('orders').select('*').order('created_at', { ascending: false })
+      const [lotsRes, ordersRes, usersRes] = await Promise.all([
+        sb.from("lots").select("*").order("created_at", { ascending: false }),
+        sb.from("orders").select("*").order("created_at", { ascending: false }),
+        sb.from("users").select("*").order("created_at", { ascending: false })
       ]);
+      allLots = lotsRes.data || [];
+      allOrders = ordersRes.data || [];
+      allUsers = usersRes.data || [];
 
-      allLots = lots || []; allUsers = users || []; allOrders = orders || [];
-      userMap = {}; allUsers.forEach(u => userMap[u.id] = u);
-      lotMap = {}; allLots.forEach(l => lotMap[l.id] = l);
-      orderByLotMap = {}; allOrders.forEach(o => { if (!orderByLotMap[o.lot_id]) orderByLotMap[o.lot_id] = o; });
+      document.getElementById("orders-tab-count").textContent = allOrders.length;
+      document.getElementById("users-tab-count").textContent = allUsers.length;
+      const buyers = allUsers.filter(u => (u.role || "buyer") === "buyer").length;
+      const sellers = allUsers.length - buyers;
+      document.getElementById("kpi-users-count").textContent = `${allUsers.length} Users`;
+      document.getElementById("kpi-users-split").textContent = `${buyers} Buyers • ${sellers} Sellers`;
 
-      document.getElementById('orders-tab-count').textContent = allOrders.length;
-      document.getElementById('users-tab-count').textContent = allUsers.length;
-      updateSlipBlinkBanner();
-
-      const buyersCount = allUsers.filter(u => u.role === 'buyer').length;
-      const sellersCount = allUsers.length - buyersCount;
-      document.getElementById('kpi-users-count').textContent = `${allUsers.length} Users`;
-      document.getElementById('kpi-users-split').textContent = `${buyersCount} Buyers • ${sellersCount} Sellers`;
-
+      renderAdminActivityFeed();
+      updateBlinkAlerts();
       applyFilters();
       renderUsersDirectory();
-      renderMonthlyTable();
-      if (activeDetailLotId) openFullDetail(activeDetailLotId, false);
+      renderMonthlyVC();
     }
 
-    function renderUsersDirectory() {
-      const q = (document.getElementById('usr-search')?.value || '').trim().toLowerCase();
-      const roleFlt = document.getElementById('usr-role-flt')?.value || 'ALL';
-      const filtered = allUsers.filter(u => (roleFlt !== 'buyer' || u.role === 'buyer') && (roleFlt !== 'seller' || u.role !== 'buyer') && (!q || `${u.full_name || ''} ${u.phone || ''} ${u.zone || ''} ${u.role || ''}`.toLowerCase().includes(q)));
-      document.getElementById('usr-showing-badge').textContent = `${filtered.length} Users`;
-      const box = document.getElementById('users-list');
-      if (!filtered.length) { box.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi registered user nahi hai.</div>`; return; }
-      box.innerHTML = filtered.map(u => {
-        const isBuyer = u.role === 'buyer';
-        const displayName = toTitleCase(u.full_name || 'N/A');
-        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3"><div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${isBuyer ? 'bg-sky-500/20 text-sky-300' : 'bg-orange-400/20 text-orange-300'}">${esc(isBuyer ? 'Buyer' : (u.role || 'Seller'))}</span><span class="text-[11px] text-slate-500">Joined: ${esc(formatDateTime(u.created_at))}</span></div><p class="font-bold text-white text-sm">${esc(displayName)}</p><p class="text-xs text-slate-300 font-semibold">${esc(u.phone || 'N/A')}</p><p class="text-[11px] text-slate-400">${esc(u.zone || 'Area not specified')}</p></div>${u.phone ? `<a href="${formatWhatsAppLink(u.phone)}" target="_blank" class="shrink-0 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold">WhatsApp</a>` : ''}</div>`;
-      }).join('');
+    function renderAdminActivityFeed() {
+      const box = document.getElementById("admin-activity-feed");
+      const countEl = document.getElementById("admin-alerts-count");
+      if (!box) return;
+      const lotById = {};
+      allLots.forEach(l => lotById[l.id] = l);
+
+      const events = allOrders.slice(0, 6).map(o => {
+        const lot = lotById[o.lot_id] || {};
+        const st = String(o.delivery_status || "booked").toLowerCase();
+        const sellerDone = isSellerConfirmedOrder(o);
+        const adminDone = isAdminApprovedOrder(o);
+        const slipSent = isAdminSlipSentOrder(o);
+
+        let badge = "New Order → Awaiting Seller";
+        let badgeCls = "bg-amber-400/20 text-amber-300";
+        if (st === "delivered") {
+          badge = "Done / Delivered ✓";
+          badgeCls = "bg-emerald-500/20 text-emerald-300";
+        } else if (sellerDone && (!adminDone || !slipSent)) {
+          badge = "Seller Confirmed → Send Slip";
+          badgeCls = "bg-sky-500/20 text-sky-300";
+        } else if (adminDone) {
+          badge = "Slip Approved / Sent ✓";
+          badgeCls = "bg-orange-500/20 text-orange-300";
+        }
+
+        return `
+          <div onclick="openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-950 hover:border-orange-400/60 border border-slate-800 rounded-xl p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-white truncate">${esc(o.blind_slip_code || "LTX-SLIP")}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${badge}</span>
+            </div>
+            <p class="text-slate-300 font-semibold truncate">${esc(toTitleCase(lot.title || "Order Item"))} • Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
+            <p class="text-[10px] text-slate-400">${esc(formatDateTime(o.created_at))}</p>
+          </div>
+        `;
+      });
+
+      if (countEl) countEl.textContent = `${events.length} Recent Events`;
+      box.innerHTML = events.length
+        ? events.join("")
+        : `<div class="col-span-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-400">Abhi koi order/done activity record nahi hai.</div>`;
     }
 
-    function getOrderFinancials(o) {
-      const lot = lotMap[o.lot_id] || {};
-      const base = Number(lot.base_rate || 0);
-      const listed = Number(o.final_price || 0);
-      const settled = (o.negotiated_price !== null && o.negotiated_price !== undefined && o.negotiated_price !== '') ? Number(o.negotiated_price) : listed;
-      const deliv = Number(o.delivery_cost || 0);
-      const outcome = o.deal_outcome === 'lost' ? 'lost' : 'cracked';
-      const bargainDiff = Math.max(0, listed - settled);
-      const netProfit = outcome === 'cracked' ? (settled - base - deliv) : -deliv;
-      return { lot, base, listed, settled, deliv, outcome, bargainDiff, netProfit };
+    function updateBlinkAlerts() {
+      const actionNeededOrders = allOrders.filter(o => {
+        const st = String(o.delivery_status || "").toLowerCase();
+        if (["delivered", "lost", "cancelled"].includes(st)) return false;
+        return !isSellerConfirmedOrder(o) || !isAdminApprovedOrder(o) || !isAdminSlipSentOrder(o);
+      });
+
+      const readyForAdminSlip = allOrders.filter(o => {
+        const st = String(o.delivery_status || "").toLowerCase();
+        if (["delivered", "lost", "cancelled"].includes(st)) return false;
+        return isSellerConfirmedOrder(o) && (!isAdminApprovedOrder(o) || !isAdminSlipSentOrder(o));
+      });
+
+      const banner = document.getElementById("slip-blink-banner");
+      const badge = document.getElementById("tab-ready-slips-badge");
+      if (actionNeededOrders.length > 0) {
+        banner.classList.remove("hidden");
+        badge.classList.remove("hidden");
+        badge.textContent = actionNeededOrders.length;
+        document.getElementById("slip-blink-title").textContent = readyForAdminSlip.length > 0
+          ? `${readyForAdminSlip.length} SELLER-CONFIRMED ORDER(S) READY FOR ADMIN SLIP`
+          : `${actionNeededOrders.length} ACTIVE ORDER(S) IN SELLER / SLIP PIPELINE`;
+        document.getElementById("slip-blink-sub").textContent = "Seller ke confirm karne ke baad Admin slip approve/send karega to blink ruk jayega.";
+      } else {
+        banner.classList.add("hidden");
+        badge.classList.add("hidden");
+      }
     }
 
     function applyFilters() {
-      const q = document.getElementById('flt-search').value.trim().toLowerCase();
-      const cat = document.getElementById('flt-cat').value;
-      const mode = document.getElementById('flt-mode').value;
-      const st = document.getElementById('flt-status').value;
+      const q = (document.getElementById("flt-search").value || "").trim().toLowerCase();
+      const cat = document.getElementById("flt-cat").value;
+      const mode = document.getElementById("flt-mode").value;
+      const st = document.getElementById("flt-status").value;
 
-      const filteredOrders = allOrders.filter(o => {
-        if (!matchesPeriod(o.created_at)) return false;
-        const f = getOrderFinancials(o);
-        const buyer = userMap[o.buyer_id] || {}; const seller = userMap[f.lot.seller_id] || {};
-        if (cat !== 'ALL' && f.lot.category !== cat) return false;
-        if (mode !== 'ALL' && f.lot.mode !== mode) return false;
-        if ((st === 'cracked' || st === 'lost') && f.outcome !== st) return false;
-        if (q && !`${o.blind_slip_code} ${f.lot.title} ${buyer.full_name} ${buyer.phone} ${seller.full_name} ${seller.phone}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+      const userById = {};
+      allUsers.forEach(u => userById[u.id] = u);
+      const lotById = {};
+      allLots.forEach(l => lotById[l.id] = l);
 
       const filteredLots = allLots.filter(l => {
-        if (!matchesPeriod(l.created_at)) return false;
-        const seller = userMap[l.seller_id] || {};
-        if (cat !== 'ALL' && l.category !== cat) return false;
-        if (mode !== 'ALL' && l.mode !== mode) return false;
-        if ((st === 'pending_approval' || st === 'live' || st === 'sold' || st === 'lost') && l.status !== st) return false;
-        if (q && !`${l.title} ${l.category} ${l.sizes_or_qty} ${seller.full_name} ${seller.phone}`.toLowerCase().includes(q)) return false;
+        if (!matchesDateFilter(l.created_at)) return false;
+        if (cat !== "ALL" && l.category !== cat) return false;
+        if (mode !== "ALL" && (l.mode || "lot") !== mode) return false;
+        if (st !== "ALL" && st !== "cracked" && String(l.status || "") !== st) return false;
+        if (q) {
+          const seller = userById[l.seller_id] || {};
+          const hay = `${l.title || ""} ${l.category || ""} ${l.sizes_or_qty || ""} ${seller.full_name || ""} ${seller.phone || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
-      renderOrdersAndKPIs(filteredOrders);
-      renderLots(filteredLots);
-    }
-
-    function renderOrdersAndKPIs(filteredOrders) {
-      let gmv = 0, totalBase = 0, totalProfit = 0, crackedCount = 0, lostCount = 0;
-      filteredOrders.forEach(o => {
-        const f = getOrderFinancials(o);
-        if (f.outcome === 'cracked') { crackedCount++; gmv += f.settled; totalBase += f.base; totalProfit += f.netProfit; }
-        else { lostCount++; totalProfit += f.netProfit; }
+      const filteredOrders = allOrders.filter(o => {
+        if (!matchesDateFilter(o.created_at)) return false;
+        const lot = lotById[o.lot_id] || {};
+        const buyer = userById[o.buyer_id] || {};
+        const seller = userById[lot.seller_id] || {};
+        if (cat !== "ALL" && lot.category !== cat) return false;
+        if (mode !== "ALL" && (lot.mode || "lot") !== mode) return false;
+        if (st === "cracked" && String(o.delivery_status || "").toLowerCase() !== "delivered") return false;
+        if (st === "lost" && String(o.delivery_status || "").toLowerCase() !== "lost") return false;
+        if (q) {
+          const hay = `${o.blind_slip_code || ""} ${lot.title || ""} ${buyer.full_name || ""} ${buyer.phone || ""} ${seller.full_name || ""} ${seller.phone || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      const totalDeals = crackedCount + lostCount;
-      document.getElementById('kpi-gmv').textContent = `Rs. ${gmv.toLocaleString()}`;
-      document.getElementById('kpi-base').textContent = `Seller Payout: Rs. ${totalBase.toLocaleString()}`;
-      document.getElementById('kpi-profit').textContent = `Rs. ${totalProfit.toLocaleString()}`;
-      document.getElementById('kpi-profit').className = `text-xl font-black mt-1 ${totalProfit >= 0 ? 'text-orange-400' : 'text-rose-400'}`;
-      document.getElementById('kpi-margin').textContent = `Net Margin: ${gmv > 0 ? ((totalProfit / gmv) * 100).toFixed(1) : 0}%`;
-      document.getElementById('kpi-deals').textContent = `${crackedCount} Cracked / ${lostCount} Lost`;
-      document.getElementById('kpi-conv').textContent = `Win Rate: ${totalDeals > 0 ? Math.round((crackedCount / totalDeals) * 100) : 0}%`;
 
-      const list = document.getElementById('orders-list');
-      if (!filteredOrders.length) { list.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Abhi koi booked / done deal nahi hai.</div>`; return; }
-
-      list.innerHTML = filteredOrders.map(o => {
-        const f = getOrderFinancials(o);
-        const buyer = userMap[o.buyer_id] || {};
-        const seller = userMap[f.lot.seller_id] || {};
-        const sellTimeStr = formatDateTime(o.created_at);
-        const isDelivered = String(o.delivery_status || '').toLowerCase() === 'delivered' || /Done Deal Time:/i.test(String(o.admin_notes || ''));
-        const adminApproved = isOrderApprovedByAdmin(o);
-        const blinkCard = shouldBlinkOrder(o);
-        const paidDirect = isPaidDirectOrder(o);
-        const postexTrack = extractPostExFromOrder(o);
-        const slipWaText = buildSellerSlipWhatsAppText(o, f.lot, seller, buyer);
-
-        return `
-          <div class="bg-slate-900 transition border ${blinkCard ? 'border-amber-400 slip-blink-alert' : (f.outcome === 'lost' ? 'border-rose-500/40' : 'border-emerald-500/30')} rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-black text-orange-400">${esc(o.blind_slip_code)}</span>
-                ${!adminApproved
-                  ? `<span class="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">NEW ORDER — APPROVE FOR SLIP</span>`
-                  : `<span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Approved ✓</span>`}
-                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${paidDirect ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50' : 'bg-amber-400/15 text-amber-300'}">${paidDirect ? 'Paid Direct ✓' : 'Pending Payout (24–48h)'}</span>
-                <span class="text-[11px] text-slate-400">Sell: <strong class="text-slate-200">${esc(sellTimeStr)}</strong></span>
-                <span class="text-[11px] ${isDelivered ? 'text-emerald-300' : 'text-amber-300'}">Delivery: <strong>${isDelivered ? 'Delivered (Stamp Added)' : 'Pending'}</strong></span>
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="text-xs font-bold ${f.netProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">Net Profit/Loss: Rs. ${f.netProfit.toLocaleString()}</span>
-                <button onclick="openFullDetail('${o.lot_id}')" class="text-[11px] text-orange-400 font-semibold underline">Full Inspector →</button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              <div>
-                <p class="font-bold text-white text-sm">${esc(toTitleCase(f.lot.title || 'Item'))}</p>
-                <p class="text-slate-400 mt-0.5">Seller: <strong class="text-slate-200">${esc(toTitleCase(seller.full_name || 'N/A'))}</strong> (${esc(seller.phone || '')}) • Base Payout: <strong>Rs. ${f.base.toLocaleString()}</strong></p>
-                <p class="text-slate-400">Buyer: <strong class="text-slate-200">${esc(toTitleCase(buyer.full_name || 'N/A'))}</strong> (${esc(buyer.phone || '')}) — ${esc(buyer.zone || '')}</p>
-              </div>
-              <div class="flex items-center md:justify-end text-xs text-slate-300">
-                <span>Settled: <strong class="text-white">Rs. ${f.settled.toLocaleString()}</strong> • Delivery: Rs. ${f.deliv.toLocaleString()}</span>
-              </div>
-            </div>
-
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
-                ${!adminApproved
-                  ? `<button onclick="approveOrderForSellerSlip('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Approve Order for Seller Slip ✓</button>`
-                  : `
-                    <input type="text" id="postex-inp-${o.id}" value="${esc(postexTrack)}" placeholder="PostEx Tracking #" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white w-40" />
-                    <button onclick="savePostExAndMarkSent('${o.id}', '${esc(seller.phone || '')}', ${JSON.stringify(slipWaText)})" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-3 py-1.5 rounded-lg text-[11px]">
-                      Send Slip on Seller WhatsApp →
-                    </button>
-                  `}
-                ${!isDelivered ? `<button onclick="markOrderDeliveredAndStamp('${o.id}')" class="bg-sky-500/20 border border-sky-400/40 text-sky-300 hover:bg-sky-500/30 font-bold px-3 py-1.5 rounded-lg text-[11px]">Mark Delivered (Add Stamp) ✓</button>` : ''}
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <input type="text" id="payout-ref-${o.id}" placeholder="Raast / Bank Ref #" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white w-36" />
-                <button onclick="toggleDirectPayoutStatus('${o.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold ${paidDirect ? 'bg-slate-800 text-emerald-300 border border-emerald-500/40' : 'bg-orange-400 hover:bg-orange-300 text-slate-950'}">
-                  ${paidDirect ? 'Paid Direct ✓ (Undo)' : 'Mark Paid Direct ✓'}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      updateKPIs(filteredOrders, lotById);
+      renderLotsList(filteredLots, userById);
+      renderOrdersList(filteredOrders, lotById, userById);
     }
 
-    function renderLots(filteredLots) {
-      const box = document.getElementById('lots-list');
-      box.innerHTML = filteredLots.map(l => {
-        const seller = userMap[l.seller_id] || {};
-        const parsed = parseLotDetails(l.sizes_or_qty);
-        const qaItems = extractQAEntries(l.sizes_or_qty);
-        const finalP = Math.round(Number(l.base_rate) * (1 + Number(l.markup_pct) / 100));
-        const statusBadge = l.status === 'live' ? 'bg-emerald-500/20 text-emerald-300' : l.status === 'sold' ? 'bg-amber-400/20 text-amber-300' : l.status === 'lost' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300';
-        const statusLabel = l.status === 'pending_approval' ? 'Pending / Revision' : (l.status === 'sold' ? 'SOLD / DONE' : l.status);
-        return `
-          <div onclick="openFullDetail('${l.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 transition border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-start gap-3.5">
-              ${parsed.mediaUrl ? `<img src="${esc(parsed.mediaUrl)}" alt="Pic" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />` : ''}
-              <div class="space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full ${statusBadge}">${esc(statusLabel)}</span>
-                  <span class="text-[11px] font-semibold text-orange-300">${esc(l.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''} • ${l.mode === 'single' ? '1–2 Pc / Cut-Size' : 'Bulk Lot'}</span>
-                  <span class="text-[11px] text-slate-400">Uploaded: <strong class="text-slate-200">${esc(formatDateTime(l.created_at))}</strong></span>
-                  ${qaItems.length ? `<span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">${qaItems.length} Q&amp;A</span>` : ''}
-                </div>
-                <h3 class="font-bold text-white text-base">${esc(toTitleCase(l.title))}</h3>
-                <p class="text-xs text-slate-400">Seller: <strong class="text-slate-200">${esc(toTitleCase(seller.full_name || 'N/A'))}</strong> (${esc(seller.phone || '')})</p>
-                <p class="text-xs text-slate-400">Net Worth: <strong class="text-white">Rs. ${Number(l.base_rate).toLocaleString()}</strong> → Buyer (${l.markup_pct}%): <strong class="text-orange-400">Rs. ${finalP.toLocaleString()}</strong></p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2" onclick="event.stopPropagation()">
-              <button onclick="openFullDetail('${l.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3.5 py-2 rounded-xl text-xs">Open Full Details →</button>
-              ${l.status !== 'live' && l.status !== 'sold' ? `<button onclick="quickApproveLot('${l.id}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">Approve &amp; Live</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('') || `<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">Is filter mein koi listing nahi hai.</div>`;
+    function updateKPIs(orders, lotById) {
+      let gmv = 0, payout = 0, cracked = 0, lost = 0;
+      orders.forEach(o => {
+        const st = String(o.delivery_status || "").toLowerCase();
+        const lot = lotById[o.lot_id] || {};
+        if (st === "lost" || st === "cancelled") {
+          lost++;
+        } else {
+          gmv += Number(o.final_price || 0);
+          payout += Number(lot.base_rate || 0);
+          if (st === "delivered") cracked++;
+        }
+      });
+      const profit = Math.max(0, gmv - payout);
+      const margin = gmv > 0 ? Math.round((profit / gmv) * 100) : 0;
+      const totalDeals = cracked + lost;
+      const winRate = totalDeals > 0 ? Math.round((cracked / totalDeals) * 100) : 0;
+
+      document.getElementById("kpi-gmv").textContent = `Rs. ${gmv.toLocaleString()}`;
+      document.getElementById("kpi-base").textContent = `Seller Payout: Rs. ${payout.toLocaleString()}`;
+      document.getElementById("kpi-profit").textContent = `Rs. ${profit.toLocaleString()}`;
+      document.getElementById("kpi-margin").textContent = `Net Margin: ${margin}%`;
+      document.getElementById("kpi-deals").textContent = `${cracked} Cracked / ${lost} Lost`;
+      document.getElementById("kpi-conv").textContent = `Win Rate: ${winRate}%`;
     }
 
-    function openFullDetail(lotId, scrollTop = true) {
-      const lot = lotMap[lotId];
-      if (!lot) return;
-      activeDetailLotId = lotId;
-      const seller = userMap[lot.seller_id] || {};
-      const order = orderByLotMap[lot.id] || null;
-      const buyer = order ? (userMap[order.buyer_id] || {}) : null;
-      const parsed = parseLotDetails(lot.sizes_or_qty);
-      const baseRate = Number(lot.base_rate || 0);
-      const markupPct = Number(lot.markup_pct || 8);
-      const lotCode = `LTX-${String(lot.id).slice(0, 4).toUpperCase()}`;
-
-      document.getElementById('detail-top-badges').innerHTML = `<span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">Lot #${lotCode}</span><span class="text-xs font-bold bg-orange-400/20 text-orange-300 px-3 py-1 rounded-lg">${esc(lot.status)}</span>`;
-
-      let orderSectionHTML = '';
-      if (order) {
-        const f = getOrderFinancials(order);
-        const adminApproved = isOrderApprovedByAdmin(order);
-        const slipWaText = buildSellerSlipWhatsAppText(order, lot, seller, buyer);
-        orderSectionHTML = `
-          <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-              <div>
-                <h3 class="text-base font-bold text-emerald-300">Order Approval, Slip &amp; Direct Payout Ledger</h3>
-                <p class="text-xs text-slate-400">Slip Code: <strong class="text-white">${esc(order.blind_slip_code)}</strong> • Status: <strong>${adminApproved ? 'Approved for Seller Slip ✓' : 'Awaiting Admin Approval'}</strong></p>
-              </div>
-              <div class="flex items-center gap-2">
-                ${!adminApproved
-                  ? `<button onclick="approveOrderForSellerSlip('${order.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs">Approve Order for Seller Slip ✓</button>`
-                  : (seller.phone ? `<a href="${formatWhatsAppLink(seller.phone, slipWaText)}" target="_blank" class="bg-emerald-500 text-slate-950 font-extrabold px-3 py-1.5 rounded-xl text-xs">Send Slip on WhatsApp →</a>` : '')}
-              </div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-              <div><label class="block text-[11px] text-slate-400 mb-1">Settled Price</label><input type="number" id="det-settled" value="${f.settled}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-bold" /></div>
-              <div><label class="block text-[11px] text-slate-400 mb-1">Delivery Cost</label><input type="number" id="det-deliv" value="${f.deliv}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" /></div>
-              <div><label class="block text-[11px] text-slate-400 mb-1">Outcome</label><select id="det-outcome" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"><option value="cracked" ${f.outcome === 'cracked' ? 'selected' : ''}>Cracked</option><option value="lost" ${f.outcome === 'lost' ? 'selected' : ''}>Lost</option></select></div>
-              <button onclick="saveDetailOrder('${order.id}', '${lot.id}')" class="bg-emerald-400 text-slate-950 font-extrabold py-2.5 px-4 rounded-xl text-xs">Save Order</button>
-              <div class="col-span-full"><input type="text" id="det-notes" value="${esc(order.admin_notes || '')}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" /></div>
-            </div>
-          </div>
-        `;
+    function renderLotsList(lots, userById) {
+      const box = document.getElementById("lots-list");
+      if (!lots.length) {
+        box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Is filter mein koi stock listing nahi mili.</div>`;
+        return;
       }
-
-      document.getElementById('full-detail-content').innerHTML = `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="border-b border-slate-800 pb-3">
-            <span class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category)}${parsed.subCat ? ' • ' + esc(parsed.subCat) : ''}</span>
-            <h2 class="text-xl font-black text-white mt-0.5">${esc(toTitleCase(lot.title))}</h2>
-            <p class="text-xs text-slate-400 mt-1">Seller: <strong>${esc(toTitleCase(seller.full_name || 'N/A'))}</strong> (${esc(seller.phone || '')})</p>
-          </div>
-          ${renderMediaBlock(parsed.mediaUrl)}
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap items-end justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Admin Markup %</label>
-                <input type="number" id="det-markup" value="${markupPct}" step="any" class="w-28 bg-slate-900 border border-orange-400/50 rounded-xl px-3 py-2 text-sm text-orange-300 font-bold" />
+      box.innerHTML = lots.map(l => {
+        const seller = userById[l.seller_id] || {};
+        const sellPrice = Math.round((Number(l.base_rate) || 0) * (1 + (Number(l.markup_pct) || 0) / 100));
+        const modeLabel = (l.mode || "lot") === "single" ? "1–2 Pc / Single" : "Bulk Lot (100% Blind-Drop)";
+        return `
+          <div onclick="openFullLotDetail('${l.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/60 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-[10px]">
+                <span class="px-2.5 py-0.5 rounded-full font-extrabold bg-orange-500/20 text-orange-300">${esc(l.category || "Stock")}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold bg-slate-800 text-slate-200">${modeLabel}</span>
+                <span class="text-slate-400">${esc(formatDateTime(l.created_at))}</span>
               </div>
-              <button onclick="updateDetailLotStatus('${lot.id}', 'live')" class="bg-orange-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs">Approve &amp; Go Live</button>
+              <p class="text-sm font-black text-white">${esc(toTitleCase(l.title || "Item"))}</p>
+              <p class="text-xs text-slate-400 line-clamp-1">${esc(l.sizes_or_qty || "")}</p>
+              <p class="text-[11px] text-sky-300">Seller: ${esc(seller.full_name || "Unknown")} (${esc(seller.phone || "—")})</p>
             </div>
-            <button onclick="updateDetailLotStatus('${lot.id}', 'lost')" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-2 rounded-xl text-xs">Reject / Lost</button>
+            <div class="text-right space-y-1.5" onclick="event.stopPropagation()">
+              <p class="text-xs text-slate-400">Base: Rs. ${Number(l.base_rate || 0).toLocaleString()} • <strong class="text-orange-400">List: Rs. ${sellPrice.toLocaleString()}</strong></p>
+              <div class="flex flex-wrap justify-end gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[10px] uppercase font-extrabold bg-slate-800 text-amber-300">${esc(l.status || "pending_approval")}</span>
+                ${l.status !== "live" ? `<button type="button" onclick="updateLotStatus('${l.id}', 'live')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[11px]">Approve Live ✓</button>` : ""}
+                <button type="button" onclick="openFullLotDetail('${l.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1 rounded-lg text-[11px]">Inspect →</button>
+              </div>
+            </div>
           </div>
-        </div>
-        ${orderSectionHTML}
-      `;
-      document.getElementById('main-dashboard').classList.add('hidden');
-      document.getElementById('full-detail-page').classList.remove('hidden');
-      if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+        `;
+      }).join("");
     }
 
-    function closeFullDetail() { activeDetailLotId = null; document.getElementById('full-detail-page').classList.add('hidden'); document.getElementById('main-dashboard').classList.remove('hidden'); }
-    async function updateDetailLotStatus(lotId, newStatus) { const mk = Number(document.getElementById('det-markup')?.value) || 8; await sb.from('lots').update({ status: newStatus, markup_pct: mk }).eq('id', lotId); await loadAllData(); }
-    async function quickApproveLot(lotId) { await sb.from('lots').update({ status: 'live' }).eq('id', lotId); await loadAllData(); }
-
-    async function saveDetailOrder(orderId, lotId) {
-      const settled = Number(document.getElementById('det-settled').value);
-      const deliv = Number(document.getElementById('det-deliv').value) || 0;
-      const outcome = document.getElementById('det-outcome').value;
-      const note = toTitleCase(document.getElementById('det-notes').value);
-      await sb.from('orders').update({ negotiated_price: settled, delivery_cost: deliv, deal_outcome: outcome, admin_notes: note }).eq('id', orderId);
-      if (outcome === 'lost' && lotId) await sb.from('lots').update({ status: 'live' }).eq('id', lotId);
+    async function updateLotStatus(lotId, newStatus) {
+      const { error } = await sb.from("lots").update({ status: newStatus }).eq("id", lotId);
+      if (error) return alert("Error: " + error.message);
       await loadAllData();
     }
 
-    function getMonthlySummaryRows() {
-      const months = {};
+    function renderOrdersList(orders, lotById, userById) {
+      const box = document.getElementById("orders-list");
+      if (!orders.length) {
+        box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi order / slip nahi mili.</div>`;
+        return;
+      }
+      box.innerHTML = orders.map(o => {
+        const lot = lotById[o.lot_id] || {};
+        const buyer = userById[o.buyer_id] || {};
+        const seller = userById[lot.seller_id] || {};
+        const isBulkLot = (lot.mode || "lot") !== "single";
+        const modeTag = isBulkLot ? "Bulk Lot (100% Blind-Drop)" : "1–2 Pc / Single";
+        const sellerDone = isSellerConfirmedOrder(o);
+        const isApproved = isAdminApprovedOrder(o);
+        const isSlipSent = isAdminSlipSentOrder(o);
+        const needsBlink = !["delivered", "lost", "cancelled"].includes(String(o.delivery_status || "").toLowerCase()) && (!sellerDone || !isApproved || !isSlipSent);
+
+        const stageLabel = !sellerDone
+          ? "1. Awaiting Seller Confirmation"
+          : (!isApproved
+            ? "2. Seller Confirmed → Ready for Admin Slip"
+            : (!isSlipSent ? "3. Approved → Send Slip" : "Slip Sent ✓"));
+
+        return `
+          <div onclick="openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 border ${needsBlink ? "border-amber-400 slip-blink-alert" : "border-slate-800"} rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-[10px]">
+                <span class="font-black text-orange-400 text-xs">${esc(o.blind_slip_code || "LTX-SLIP")}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-extrabold ${isBulkLot ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}">${modeTag}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${isApproved && isSlipSent ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-400/20 text-amber-300"}">${stageLabel}</span>
+                <span class="text-slate-400">${esc(formatDateTime(o.created_at))}</span>
+              </div>
+              <p class="text-sm font-black text-white">${esc(toTitleCase(lot.title || "Booked Item"))}</p>
+              <p class="text-[11px] text-slate-300">
+                <strong>Buyer (Admin View):</strong> ${esc(buyer.full_name || "Buyer")} (${esc(buyer.phone || "—")}) • <strong>Seller:</strong> ${esc(seller.full_name || "Seller")} (${esc(seller.phone || "—")})
+              </p>
+              ${isBulkLot ? `<p class="text-[10px] text-emerald-300 font-semibold">🛡 Blind-Drop Active: Seller slip par buyer ka naam/phone/address 100% hidden hai.</p>` : ""}
+            </div>
+
+            <div class="text-right space-y-1.5" onclick="event.stopPropagation()">
+              <p class="text-sm font-black text-orange-400">Rs. ${Number(o.final_price || 0).toLocaleString()} <span class="text-[10px] uppercase text-slate-400">(${esc(o.delivery_status || "booked")})</span></p>
+              <div class="flex flex-wrap justify-end gap-1.5">
+                ${!isApproved ? `<button type="button" onclick="approveOrderGate('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">${sellerDone ? "Approve &amp; Unlock Slip ✓" : "Force Approve ✓"}</button>` : ""}
+                ${isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${o.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">Send / Mark Slip Sent ✓</button>` : ""}
+                ${String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[11px]">Mark Done / Delivered</button>` : ""}
+                <button type="button" onclick="openFullOrderDetail('${o.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1 rounded-lg text-[11px]">Full Slip →</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approveOrderGate(orderId) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      if (!isSellerConfirmedOrder(ord)) {
+        const ok = confirm("Is order ko abhi Seller ne confirm nahi kiya. Kya aap phir bhi Admin approval dena chahte hain?");
+        if (!ok) return;
+      }
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, "");
+      const updatedNotes = `${cleaned ? cleaned + " | " : ""}OrderApproved:YES | ApprovedAt: ${formatDateTime(new Date())}`;
+      const { error } = await sb.from("orders").update({ admin_notes: updatedNotes }).eq("id", orderId);
+      if (error) return alert("Approval Error: " + error.message);
+      await loadAllData();
+      if (!document.getElementById("full-detail-page").classList.contains("hidden")) {
+        openFullOrderDetail(orderId);
+      }
+    }
+
+    async function markAdminSlipSent(orderId) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      if (!isSellerConfirmedOrder(ord)) {
+        alert("Pehle Seller order confirm karega, uske baad slip send mark hogi.");
+        return;
+      }
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*OrderApproved:[^\s|]+/gi, "").replace(/\s*\|\s*AdminSlipSent:[^\s|]+/gi, "");
+      const updatedNotes = `${cleaned ? cleaned + " | " : ""}OrderApproved:YES | AdminSlipSent:YES | SlipSentAt: ${formatDateTime(new Date())}`;
+      const { error } = await sb.from("orders").update({ admin_notes: updatedNotes }).eq("id", orderId);
+      if (error) return alert("Error: " + error.message);
+      await loadAllData();
+      if (!document.getElementById("full-detail-page").classList.contains("hidden")) {
+        openFullOrderDetail(orderId);
+      }
+    }
+
+    async function markOrderDelivered(orderId) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*Done Deal Time:[^|]+/gi, "");
+      const updatedNotes = `${cleaned ? cleaned + " | " : ""}OrderApproved:YES | AdminSlipSent:YES | Done Deal Time: ${formatDateTime(new Date())}`;
+      const { error } = await sb.from("orders").update({ delivery_status: "delivered", admin_notes: updatedNotes }).eq("id", orderId);
+      if (error) return alert("Error: " + error.message);
+      if (ord.lot_id) {
+        const lot = allLots.find(l => String(l.id) === String(ord.lot_id));
+        if (lot && lot.status === "reserved") {
+          await sb.from("lots").update({ status: "sold" }).eq("id", lot.id);
+        }
+      }
+      await loadAllData();
+      if (!document.getElementById("full-detail-page").classList.contains("hidden")) {
+        openFullOrderDetail(orderId);
+      }
+    }
+
+    function openFullOrderDetail(orderId) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      const lot = allLots.find(l => String(l.id) === String(ord.lot_id)) || {};
+      const buyer = allUsers.find(u => String(u.id) === String(ord.buyer_id)) || {};
+      const seller = allUsers.find(u => String(u.id) === String(lot.seller_id)) || {};
+      const isBulkLot = (lot.mode || "lot") !== "single";
+      const modeTag = isBulkLot ? "Bulk Lot (100% Blind-Drop)" : "1–2 Pc / Single";
+      const sellerDone = isSellerConfirmedOrder(ord);
+      const isApproved = isAdminApprovedOrder(ord);
+      const isSlipSent = isAdminSlipSentOrder(ord);
+
+      document.getElementById("detail-top-badges").innerHTML = `
+        <span class="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-black">${esc(ord.blind_slip_code)}</span>
+        <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">${modeTag}</span>
+      `;
+
+      document.getElementById("full-detail-content").innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2 text-xs">
+            <h3 class="text-sm font-black text-orange-300">Admin Full Order &amp; Party Details</h3>
+            <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} (${esc(lot.category || "")})</p>
+            <p><strong>Specs / Qty:</strong> ${esc(lot.sizes_or_qty || "—")}</p>
+            <p><strong>Final Order Price:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} (Seller Base: Rs. ${Number(lot.base_rate || 0).toLocaleString()})</p>
+            <p><strong>Seller Confirm:</strong> ${sellerDone ? "YES ✓" : "Awaiting Seller"} • <strong>Approved:</strong> ${isApproved ? "YES ✓" : "PENDING"} • <strong>Slip Sent:</strong> ${isSlipSent ? "YES ✓" : "NO"}</p>
+            <div class="pt-2 border-t border-slate-800 space-y-1">
+              <p class="text-sky-300 font-bold">Buyer (Admin Only):</p>
+              <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
+              <p class="text-slate-400">${esc(buyer.zone || "—")}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-1">
+              <p class="text-amber-300 font-bold">Seller:</p>
+              <p>${esc(seller.full_name || "Seller")} • ${esc(seller.phone || "—")}</p>
+              <p class="text-slate-400">${esc(seller.zone || "—")}</p>
+            </div>
+            <div class="pt-3 flex flex-wrap gap-2">
+              ${!isApproved ? `<button type="button" onclick="approveOrderGate('${ord.id}')" class="bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Approve Order ✓</button>` : ""}
+              ${isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${ord.id}')" class="bg-sky-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send / Mark Slip Sent ✓</button>` : ""}
+              ${String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${ord.id}')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Done / Delivered ✓</button>` : ""}
+            </div>
+          </div>
+
+          <div class="bg-white text-gray-900 border-2 border-gray-900 rounded-2xl p-5 space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-gray-300 pb-2">
+              <span class="font-black text-sm">SELLER-FACING SLIP PREVIEW</span>
+              <span class="px-2 py-0.5 rounded bg-gray-900 text-white text-[10px] font-bold">${modeTag}</span>
+            </div>
+            <p><strong>Slip Ref:</strong> ${esc(ord.blind_slip_code)}</p>
+            <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))}</p>
+            <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()}</p>
+            ${isBulkLot
+              ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1">
+                   <p class="font-black">100% BLIND-DROP PROTECTED</p>
+                   <p>Consignee: LOTIX Blind-Drop Hub (Buyer ka naam, phone, aur address seller ko bilkul nazar nahi aayega).</p>
+                 </div>`
+              : `<div class="p-3 rounded-xl bg-sky-50 border border-sky-300 text-sky-950 space-y-1">
+                   <p class="font-bold">1–2 Pc / Single Consignee (Unlocked after Admin Approval):</p>
+                   <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
+                   <p>${esc(buyer.zone || "Karachi")}</p>
+                 </div>`}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("main-dashboard").classList.add("hidden");
+      document.getElementById("full-detail-page").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+function openFullLotDetail(lotId) {
+      const lot = allLots.find(l => String(l.id) === String(lotId));
+      if (!lot) return;
+      const seller = allUsers.find(u => String(u.id) === String(lot.seller_id)) || {};
+      const baseRate = Number(lot.base_rate) || 0;
+      const curMarkup = Number(lot.markup_pct ?? 8);
+      const sellPrice = Math.round(baseRate * (1 + curMarkup / 100));
+      const cleanSpecs = String(lot.sizes_or_qty || "").replace(/\s*•\s*ImproveNote:\s*[^•]+/gi, "");
+
+      document.getElementById("detail-top-badges").innerHTML = `
+        <span class="px-3 py-1 rounded-lg bg-slate-800 text-orange-300 text-xs font-black">#LTX-${String(lot.id).slice(0, 6).toUpperCase()}</span>
+        <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">${esc(lot.status || "pending_approval")}</span>
+      `;
+
+      document.getElementById("full-detail-content").innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
+          <div>
+            <h3 class="text-lg font-black text-white">${esc(toTitleCase(lot.title || "Item"))}</h3>
+            <p class="text-slate-400 mt-0.5">${esc(lot.category || "")} • ${(lot.mode || "lot") === "single" ? "1–2 Pc / Single" : "Bulk Lot (100% Blind-Drop)"}</p>
+          </div>
+          <p class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200">${esc(lot.sizes_or_qty || "")}</p>
+          <p><strong>Seller:</strong> ${esc(seller.full_name || "Unknown")} • ${esc(seller.phone || "—")} • ${esc(seller.zone || "")}</p>
+
+          <div class="bg-slate-950 border border-orange-400/35 rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-orange-300">Admin Commission / Markup Percentage (%)</span>
+              <span id="detail-calc-price" class="text-sm font-black text-emerald-300">Marketplace Price: Rs. ${sellPrice.toLocaleString()}</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Seller Base Worth: <strong>Rs. ${baseRate.toLocaleString()}</strong> • Current Markup: <strong id="detail-cur-pct-label">${curMarkup}%</strong></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="pct-dec-btn" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold">-1%</button>
+              <input type="number" id="admin-markup-inp" step="0.5" min="-50" max="500" value="${curMarkup}" class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-bold" />
+              <span class="text-xs text-slate-300 font-bold">%</span>
+              <button type="button" id="pct-inc-btn" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold">+1%</button>
+              <button type="button" id="save-markup-btn" class="bg-orange-400 hover:bg-orange-300 text-slate-950 px-4 py-1.5 rounded-lg text-xs font-extrabold">Save % ✓</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <label class="block font-bold text-amber-300">Send Proposal / Revision Note to Seller:</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="admin-improve-inp" placeholder="e.g. Rate Rs. 150 kam karein ya clear photo bhejein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="button" id="send-improve-btn" class="bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Proposal</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button type="button" onclick="updateLotStatus('${lot.id}', 'live')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Approve &amp; Make Live ✓</button>
+            <button type="button" onclick="updateLotStatus('${lot.id}', 'sold')" class="bg-sky-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Sold</button>
+            <button type="button" onclick="updateLotStatus('${lot.id}', 'lost')" class="bg-rose-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Reject / Lost</button>
+          </div>
+        </div>
+      `;
+
+      const pctInput = document.getElementById("admin-markup-inp");
+      const refreshCalcView = () => {
+        const val = Number(pctInput.value) || 0;
+        const nextPrice = Math.round(baseRate * (1 + val / 100));
+        document.getElementById("detail-cur-pct-label").textContent = `${val}%`;
+        document.getElementById("detail-calc-price").textContent = `Marketplace Price: Rs. ${nextPrice.toLocaleString()}`;
+      };
+      pctInput.addEventListener("input", refreshCalcView);
+      document.getElementById("pct-dec-btn").onclick = () => { pctInput.value = (Number(pctInput.value) || 0) - 1; refreshCalcView(); };
+      document.getElementById("pct-inc-btn").onclick = () => { pctInput.value = (Number(pctInput.value) || 0) + 1; refreshCalcView(); };
+
+      document.getElementById("save-markup-btn").onclick = async () => {
+        const nextPct = Number(pctInput.value);
+        if (isNaN(nextPct)) return alert("Sahi percentage number daalein.");
+        const { error } = await sb.from("lots").update({ markup_pct: nextPct }).eq("id", lot.id);
+        if (error) return alert("Error: " + error.message);
+        alert(`Markup ${nextPct}% save ho gaya!`);
+        await loadAllData();
+        openFullLotDetail(lot.id);
+      };
+
+      document.getElementById("send-improve-btn").onclick = async () => {
+        const note = toTitleCase(document.getElementById("admin-improve-inp").value);
+        if (!note) return alert("Pehle note likhein.");
+        await sb.from("lots").update({
+          sizes_or_qty: `${cleanSpecs} • ImproveNote: ${note}`,
+          status: "pending_approval"
+        }).eq("id", lot.id);
+        alert("Proposal seller ko bhej diya gaya!");
+        await loadAllData();
+        openFullLotDetail(lot.id);
+      };
+
+      document.getElementById("main-dashboard").classList.add("hidden");
+      document.getElementById("full-detail-page").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function closeFullDetail() {
+      document.getElementById("full-detail-page").classList.add("hidden");
+      document.getElementById("main-dashboard").classList.remove("hidden");
+    }
+
+    function renderUsersDirectory() {
+      const q = (document.getElementById("usr-search").value || "").trim().toLowerCase();
+      const roleFlt = document.getElementById("usr-role-flt").value;
+      const list = allUsers.filter(u => {
+        const r = String(u.role || "buyer").toLowerCase();
+        if (roleFlt === "buyer" && r !== "buyer") return false;
+        if (roleFlt === "seller" && r === "buyer") return false;
+        if (q && !`${u.full_name || ""} ${u.phone || ""} ${u.zone || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("usr-showing-badge").textContent = `${list.length} Users`;
+      const box = document.getElementById("users-list");
+      box.innerHTML = list.length ? list.map(u => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-white text-sm">${esc(u.full_name || "User")}</strong>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-slate-800 text-sky-300">${esc(u.role || "buyer")}</span>
+          </div>
+          <p class="text-orange-300 font-semibold">${esc(u.phone || "—")}</p>
+          <p class="text-slate-400">${esc(u.zone || "—")}</p>
+        </div>
+      `).join("") : `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Koi member nahi mila.</div>`;
+    }
+
+    function renderMonthlyVC() {
+      const lotById = {};
+      allLots.forEach(l => lotById[l.id] = l);
+      const byMonth = {};
       allOrders.forEach(o => {
         const d = o.created_at ? new Date(o.created_at) : new Date();
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        if (!months[key]) months[key] = { cracked: 0, lost: 0, gmv: 0, bargain: 0, deliv: 0, profit: 0 };
-        const f = getOrderFinancials(o);
-        if (f.outcome === 'cracked') { months[key].cracked++; months[key].gmv += f.settled; months[key].bargain += f.bargainDiff; months[key].deliv += f.deliv; months[key].profit += f.netProfit; }
-        else { months[key].lost++; months[key].deliv += f.deliv; months[key].profit += f.netProfit; }
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        if (!byMonth[ym]) byMonth[ym] = { cracked: 0, lost: 0, gmv: 0, base: 0 };
+        const st = String(o.delivery_status || "").toLowerCase();
+        const lot = lotById[o.lot_id] || {};
+        if (st === "lost" || st === "cancelled") {
+          byMonth[ym].lost++;
+        } else {
+          byMonth[ym].gmv += Number(o.final_price || 0);
+          byMonth[ym].base += Number(lot.base_rate || 0);
+          if (st === "delivered") byMonth[ym].cracked++;
+        }
       });
-      return months;
+      const rows = Object.entries(byMonth).sort((a, b) => b[0].localeCompare(a[0]));
+      document.getElementById("monthly-tbody").innerHTML = rows.length ? rows.map(([m, v]) => {
+        const profit = Math.max(0, v.gmv - v.base);
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-white">${esc(m)}</td>
+            <td class="py-2.5 px-3 text-emerald-300 font-bold">${v.cracked}</td>
+            <td class="py-2.5 px-3 text-rose-300">${v.lost}</td>
+            <td class="py-2.5 px-3">Rs. ${v.gmv.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-slate-400">Rs. 0</td>
+            <td class="py-2.5 px-3 text-slate-400">Rs. 0</td>
+            <td class="py-2.5 px-3 font-black text-orange-400">Rs. ${profit.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="7" class="py-6 text-center text-slate-400">Abhi koi monthly record nahi hai.</td></tr>`;
     }
 
-    function renderMonthlyTable() {
-      const months = getMonthlySummaryRows();
-      document.getElementById('monthly-tbody').innerHTML = Object.keys(months).sort().reverse().map(m => {
-        const x = months[m];
-        return `<tr><td class="py-2.5 px-3 font-bold text-white">${m}</td><td class="py-2.5 px-3 text-amber-300 font-semibold">${x.cracked}</td><td class="py-2.5 px-3 text-rose-400 font-semibold">${x.lost}</td><td class="py-2.5 px-3">Rs. ${x.gmv.toLocaleString()}</td><td class="py-2.5 px-3 text-orange-300">Rs. ${x.bargain.toLocaleString()}</td><td class="py-2.5 px-3">Rs. ${x.deliv.toLocaleString()}</td><td class="py-2.5 px-3 font-black ${x.profit >= 0 ? 'text-orange-400' : 'text-rose-400'}">Rs. ${x.profit.toLocaleString()}</td></tr>`;
-      }).join('') || `<tr><td colspan="7" class="py-4 text-center text-slate-400">Abhi monthly data nahi hai.</td></tr>`;
+    function toggleCrmCustom(selId, inpId) {
+      const sel = document.getElementById(selId);
+      const inp = document.getElementById(inpId);
+      if (!sel || !inp) return;
+      const isOther = sel.value === "Other";
+      inp.classList.toggle("hidden", !isOther);
+      inp.required = isOther;
+      if (!isOther) inp.value = "";
     }
 
-    function buildStyledSheet(headers, rows) {
-      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-      if (rows.length > 0) ws['!autofilter'] = { ref: `A1:${XLSX.utils.encode_col(headers.length - 1)}${rows.length + 1}` };
-      return ws;
+    function loadCrmFromStorage() {
+      try { crmLeads = JSON.parse(localStorage.getItem(CRM_KEY) || "[]"); } catch (_) { crmLeads = []; }
+      renderCrmLeads();
+    }
+
+    function saveCrmToStorage() {
+      localStorage.setItem(CRM_KEY, JSON.stringify(crmLeads));
+      renderCrmLeads();
+    }
+
+    function addCrmLead(e) {
+      e.preventDefault();
+      const roleSel = document.getElementById("crm-role").value;
+      const areaSel = document.getElementById("crm-area-opt").value;
+      crmLeads.unshift({
+        id: "CRM-" + Date.now(),
+        brand: toTitleCase(document.getElementById("crm-brand").value),
+        role: roleSel === "Other" ? toTitleCase(document.getElementById("crm-role-other").value) : roleSel,
+        contact: toTitleCase(document.getElementById("crm-contact").value),
+        phone: document.getElementById("crm-phone").value.trim(),
+        category: document.getElementById("crm-cat").value,
+        area: areaSel === "Other" ? toTitleCase(document.getElementById("crm-area-other").value) : areaSel,
+        stage: document.getElementById("crm-stage").value,
+        followup: document.getElementById("crm-followup").value,
+        notes: toTitleCase(document.getElementById("crm-notes").value)
+      });
+      saveCrmToStorage();
+      e.target.reset();
+    }
+
+    function deleteCrmLead(id) {
+      crmLeads = crmLeads.filter(l => l.id !== id);
+      saveCrmToStorage();
+    }
+
+    function renderCrmLeads() {
+      document.getElementById("crm-tab-count").textContent = crmLeads.length;
+      const q = (document.getElementById("crm-search")?.value || "").trim().toLowerCase();
+      const st = document.getElementById("crm-stage-flt")?.value || "ALL";
+      const list = crmLeads.filter(l => {
+        if (st !== "ALL" && l.stage !== st) return false;
+        if (q && !`${l.brand} ${l.contact} ${l.role} ${l.area} ${l.phone}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("crm-showing-badge").textContent = `${list.length} Leads`;
+      const box = document.getElementById("crm-leads-list");
+      if (!box) return;
+      box.innerHTML = list.length ? list.map(l => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="text-white text-sm">${esc(l.brand)}</strong>
+              <span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-bold">${esc(l.stage)}</span>
+              <span class="text-slate-400">${esc(l.category)} • ${esc(l.area)}</span>
+            </div>
+            <p class="text-slate-300">${esc(l.contact)} (${esc(l.role)}) • <strong class="text-sky-300">${esc(l.phone)}</strong></p>
+            ${l.notes ? `<p class="text-slate-400">${esc(l.notes)}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-2">
+            ${l.followup ? `<span class="text-[11px] text-amber-300">Follow-up: ${esc(l.followup)}</span>` : ""}
+            <button type="button" onclick="deleteCrmLead('${l.id}')" class="bg-rose-500/15 text-rose-300 px-3 py-1.5 rounded-lg text-[11px]">Delete</button>
+          </div>
+        </div>
+      `).join("") : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi CRM lead nahi hai.</div>`;
     }
 
     function exportMasterExcel() {
+      const lotById = {};
+      allLots.forEach(l => lotById[l.id] = l);
+      const userById = {};
+      allUsers.forEach(u => userById[u.id] = u);
+
       const wb = XLSX.utils.book_new();
-      const orderRows = allOrders.map(o => {
-        const f = getOrderFinancials(o); const buyer = userMap[o.buyer_id] || {}; const seller = userMap[f.lot.seller_id] || {};
-        return [formatDateTime(o.created_at), o.blind_slip_code, f.outcome, isPaidDirectOrder(o) ? 'Paid Direct' : 'Pending Payout (24–48h)', f.lot.mode || '', f.lot.category || '', toTitleCase(f.lot.title || ''), toTitleCase(seller.full_name || ''), seller.phone || '', toTitleCase(buyer.full_name || ''), buyer.phone || '', f.base, f.settled, f.netProfit];
-      });
-      XLSX.utils.book_append_sheet(wb, buildStyledSheet(['Sell Time', 'Slip', 'Outcome', 'Payout', 'Mode', 'Category', 'Item', 'Seller', 'Seller Phone', 'Buyer', 'Buyer Phone', 'Base', 'Settled', 'Net Profit'], orderRows), "Profit_&_Orders");
-      XLSX.writeFile(wb, `Lotix_Master_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+      const wsOrders = XLSX.utils.aoa_to_sheet([
+        ["Slip Code", "Date", "Mode", "Item", "Buyer", "Buyer Phone", "Seller", "Seller Phone", "Price (PKR)", "Status"],
+        ...allOrders.map(o => {
+          const lot = lotById[o.lot_id] || {};
+          const buyer = userById[o.buyer_id] || {};
+          const seller = userById[lot.seller_id] || {};
+          return [o.blind_slip_code, formatDateTime(o.created_at), lot.mode || "lot", lot.title || "", buyer.full_name || "", buyer.phone || "", seller.full_name || "", seller.phone || "", Number(o.final_price || 0), o.delivery_status || ""];
+        })
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsOrders, "Orders_&_Slips");
+
+      const wsLots = XLSX.utils.aoa_to_sheet([
+        ["Created", "Mode", "Category", "Title", "Specs", "Base Rate", "Status"],
+        ...allLots.map(l => [formatDateTime(l.created_at), l.mode || "lot", l.category || "", l.title || "", l.sizes_or_qty || "", Number(l.base_rate || 0), l.status || ""])
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsLots, "Stock_Lots");
+
+      XLSX.writeFile(wb, `Lotix_Founder_Master_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
   </script>
 </body>
