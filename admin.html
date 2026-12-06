@@ -172,7 +172,7 @@
           <option value="Garments & Fashion">Garments &amp; Fashion</option>
           <option value="Bags & Accessories">Bags &amp; Accessories</option>
           <option value="Electronics & Gadgets">Electronics</option>
-          <option value="General / Other Stock">General / Other</option>
+          <option value="Packaging / Craft / Other Stock">Packaging / Craft / Other Stock</option>
         </select>
 
         <select id="flt-mode" onchange="applyFilters()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
@@ -236,6 +236,7 @@
         <button type="button" onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">3. Registered Users (<span id="users-tab-count">0</span>)</button>
         <button type="button" onclick="switchTab('monthly')" id="tab-monthly" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">4. Monthly VC Summary</button>
         <button type="button" onclick="switchTab('crm')" id="tab-crm" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">5. Sourcing CRM (<span id="crm-tab-count">0</span>)</button>
+        <button type="button" onclick="switchTab('collabs')" id="tab-collabs" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300">6. Brand Collabs (<span id="collabs-tab-count">0</span>)</button>
       </div>
       <span class="text-[11px] text-slate-400">Tip: Kisi bhi slip ya deal card par click karein poora page kholne ke liye</span>
     </div>
@@ -363,6 +364,27 @@
       <div id="crm-leads-list" class="space-y-2.5"></div>
     </section>
 
+    <!-- TAB 6: ADMIN BRAND COLLAB MANAGER -->
+    <section id="sec-collabs" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-orange-400/35 rounded-2xl p-5 space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-white">Admin Brand Collab Manager</h3>
+          <p class="text-xs text-slate-400">Yahan se aap khud brands/stores ko Lotix collab mein add, update, ya remove kar sakte hain</p>
+        </div>
+
+        <form onsubmit="addAdminCollab(event)" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+          <input type="text" id="col-brand-name" required placeholder="Brand / Store Name *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="col-badge" required placeholder="Collab Tag (e.g. Footwear Collab) *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="col-city" required placeholder="City / Area (e.g. Karachi) *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="col-summary" required placeholder="Short Summary *" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="col-details" required placeholder="Full Collab Terms / Offer Details *" class="sm:col-span-2 md:col-span-3 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button type="submit" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">+ Add Brand Collab</button>
+        </form>
+      </div>
+
+      <div id="admin-collabs-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
   </main>
 
   <script>
@@ -373,11 +395,20 @@
 
     const ANALYTICS_KEY = "lotix_first_party_analytics_v1";
     const CRM_KEY = "lotix_sourcing_crm_v1";
+    const ADMIN_COLLABS_KEY = "lotix_admin_collabs_v1";
+
+    const DEFAULT_COLLABS = [
+      { id: "collab-1", brand: "Ansari Shoes", initials: "AS", badge: "Footwear Collab", city: "Karachi", summary: "Wholesale footwear & cut-size / running pair clearance drops.", details: "Ansari Shoes Lotix ke sath footwear lots aur select running pairs par collab kar raha hai.", active: true },
+      { id: "collab-2", brand: "Hoor Beauty", initials: "HB", badge: "Beauty Collab", city: "Karachi", summary: "Selected running shades, press-on nails & beauty clearance deals.", details: "Hoor Beauty Store ke sath selected shades aur retail/clearance drops ka collab live hai.", active: true },
+      { id: "collab-3", brand: "Rosh", initials: "R", badge: "Fragrance Collab", city: "Karachi", summary: "Short, minimalist fragrance & scent drops via Lotix.", details: "Rosh fragrance line ke sath special lot aur sample/clearance collaboration plan kiya ja raha hai.", active: true },
+      { id: "collab-4", brand: "Frizo", initials: "FZ", badge: "Beverage Collab", city: "Karachi", summary: "8-flavor beverage brand collab & bulk stock drops.", details: "Frizo beverage line (8 flavors) ke sath promotional aur bulk trade collaboration ke drops shamil honge.", active: true }
+    ];
 
     let allLots = [];
     let allOrders = [];
     let allUsers = [];
     let crmLeads = [];
+    let adminCollabs = [];
     let currentPeriod = "all";
     let customMonthVal = "";
 
@@ -402,8 +433,8 @@
       const qtyMatch = raw.match(/•\s*(\d+\s*(?:Pairs|Pcs|Dozens|Cartons|Sets))\s*•/i);
       const qtyStr = qtyMatch ? qtyMatch[1].trim() : "";
       if (isBulkLot) return `Full Lot Booked${qtyStr ? " (" + qtyStr + ")" : ""}`;
-      const unitWord = qtyStr.replace(/^\d+\s*/, "") || ((lot?.category || "").includes("Footwear") ? "Pair" : "Pc");
-      return `1 ${unitWord} Booked`;
+      const isFootwear = (lot?.category || "").includes("Footwear") || /pair/i.test(qtyStr);
+      return isFootwear ? "1 Pair Booked" : "1 Pc Booked";
     }
 
     function isRejectedOrder(ord) {
@@ -437,6 +468,7 @@
         document.getElementById("pin-gate").classList.add("hidden");
         loadFirstPartyStats();
         loadCrmFromStorage();
+        loadCollabsFromStorage();
         loadAllData();
       } else {
         alert("Ghalat PIN! Sahi Founder PIN daalein.");
@@ -495,7 +527,7 @@
     }
 
     function switchTab(tabName) {
-      ["approvals", "orders", "users", "monthly", "crm"].forEach(t => {
+      ["approvals", "orders", "users", "monthly", "crm", "collabs"].forEach(t => {
         document.getElementById("sec-" + t).classList.add("hidden");
         const btn = document.getElementById("tab-" + t);
         if (btn) btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300";
@@ -535,15 +567,23 @@
       renderMonthlyVC();
     }
 
+    function openAlertOrderByIndex(idx) {
+      const recent = allOrders.slice(0, 6);
+      const ord = recent[idx];
+      if (!ord) return;
+      openFullOrderDetail(ord.id);
+    }
+
     function renderAdminActivityFeed() {
       const box = document.getElementById("admin-activity-feed");
       const countEl = document.getElementById("admin-alerts-count");
       if (!box) return;
       const lotById = {};
-      allLots.forEach(l => lotById[l.id] = l);
+      allLots.forEach(l => lotById[String(l.id)] = l);
 
-      const events = allOrders.slice(0, 6).map(o => {
-        const lot = lotById[o.lot_id] || {};
+      const recentOrders = allOrders.slice(0, 6);
+      const events = recentOrders.map((o, idx) => {
+        const lot = lotById[String(o.lot_id)] || {};
         const st = String(o.delivery_status || "booked").toLowerCase();
         const rejected = isRejectedOrder(o);
         const sellerDone = isSellerConfirmedOrder(o);
@@ -567,14 +607,14 @@
         }
 
         return `
-          <div role="button" tabindex="0" onclick="openFullOrderDetail('${o.id}')" onkeydown="if(event.key==='Enter') openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-950 hover:bg-slate-900 hover:border-orange-400 transition border border-slate-800 rounded-xl p-3 space-y-1">
+          <button type="button" onclick="openAlertOrderByIndex(${idx})" class="w-full text-left cursor-pointer bg-slate-950 hover:bg-slate-900 hover:border-orange-400 transition border border-slate-800 rounded-xl p-3 space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-black text-white truncate">${esc(o.blind_slip_code || "LTX-SLIP")}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${badge}</span>
             </div>
             <p class="text-slate-300 font-semibold truncate">${esc(toTitleCase(lot.title || "Order Item"))} • ${esc(getBookedQtyTextForLot(lot))} • Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-            <p class="text-[10px] text-orange-300">Click kar ke order &amp; slip kholein →</p>
-          </div>
+            <p class="text-[10px] text-orange-300 font-bold">Click kar ke order &amp; slip kholein →</p>
+          </button>
         `;
       });
 
@@ -1138,6 +1178,88 @@
           </div>
         </div>
       `).join("") : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi CRM lead nahi hai.</div>`;
+    }
+
+    // Admin Brand Collabs
+    function loadCollabsFromStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ADMIN_COLLABS_KEY) || "null");
+        adminCollabs = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_COLLABS));
+      } catch (_) {
+        adminCollabs = JSON.parse(JSON.stringify(DEFAULT_COLLABS));
+      }
+      localStorage.setItem(ADMIN_COLLABS_KEY, JSON.stringify(adminCollabs));
+      renderAdminCollabs();
+    }
+
+    function saveCollabsToStorage() {
+      localStorage.setItem(ADMIN_COLLABS_KEY, JSON.stringify(adminCollabs));
+      renderAdminCollabs();
+    }
+
+    function addAdminCollab(e) {
+      e.preventDefault();
+      const brand = toTitleCase(document.getElementById("col-brand-name").value);
+      const badge = toTitleCase(document.getElementById("col-badge").value);
+      const city = toTitleCase(document.getElementById("col-city").value);
+      const summary = toTitleCase(document.getElementById("col-summary").value);
+      const details = toTitleCase(document.getElementById("col-details").value);
+      if (!brand || !badge || !city || !summary || !details) return;
+      const initials = brand.split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "LX";
+      adminCollabs.unshift({
+        id: "collab-" + Date.now(),
+        brand,
+        initials,
+        badge,
+        city,
+        summary,
+        details,
+        active: true
+      });
+      saveCollabsToStorage();
+      e.target.reset();
+    }
+
+    function toggleCollabActive(id) {
+      const item = adminCollabs.find(c => c.id === id);
+      if (!item) return;
+      item.active = item.active === false ? true : false;
+      saveCollabsToStorage();
+    }
+
+    function deleteAdminCollab(id) {
+      adminCollabs = adminCollabs.filter(c => c.id !== id);
+      saveCollabsToStorage();
+    }
+
+    function renderAdminCollabs() {
+      const cnt = document.getElementById("collabs-tab-count");
+      if (cnt) cnt.textContent = adminCollabs.length;
+      const box = document.getElementById("admin-collabs-list");
+      if (!box) return;
+      box.innerHTML = adminCollabs.length ? adminCollabs.map(c => {
+        const isActive = c.active !== false;
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-orange-500/20 text-orange-300 font-black flex items-center justify-center shrink-0">${esc(c.initials)}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-black text-white truncate">${esc(c.brand)}</p>
+                  <p class="text-[10px] text-orange-300 font-bold">${esc(c.badge)} • ${esc(c.city)}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isActive ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${isActive ? "Active Collab" : "Paused"}</span>
+            </div>
+            <p class="text-slate-300 font-semibold">${esc(c.summary)}</p>
+            <p class="text-slate-400 text-[11px]">${esc(c.details)}</p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" onclick="toggleCollabActive('${c.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg text-[11px]">${isActive ? "Pause" : "Activate"}</button>
+              <button type="button" onclick="deleteAdminCollab('${c.id}')" class="bg-rose-500/15 text-rose-300 px-3 py-1.5 rounded-lg text-[11px]">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi brand collab add nahi hua.</div>`;
     }
 
     function exportMasterExcel() {

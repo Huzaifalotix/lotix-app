@@ -170,11 +170,11 @@
                 <option value="Cosmetics & Beauty">Cosmetics &amp; Beauty</option>
                 <option value="Garments & Fashion">Garments &amp; Fashion</option>
                 <option value="Bags & Accessories">Bags &amp; Accessories</option>
-                <option value="Electronics & Gadgets">Electronics</option>
-                <option value="General / Other Stock">General / Other</option>
+                <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
+                <option value="Packaging / Craft / Other Stock">Packaging / Craft / Other Stock</option>
               </select>
             </div>
-            <input type="text" id="search-input" oninput="renderDeals()" placeholder="Search item, shade, size, colour..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64" />
+            <input type="text" id="search-input" oninput="renderDeals()" placeholder="Search item, shade, size, variant..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full sm:w-64" />
           </div>
         </div>
 
@@ -289,11 +289,11 @@
 
     <!-- VIEW 2: SELLER STOCK LISTING FORM -->
     <div id="view-sell" class="hidden">
-      <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div class="bg-slate-900 border border-orange-500/30 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">+ Seller &amp; Brand Collab Hub</span>
-            <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein Ya <span class="text-orange-400">Brand Collab</span> Karein</h2>
+            <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Seller Stock Form</span>
+            <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein — <span class="text-orange-400">Bulk Lots &amp; 1–2 Pc</span></h2>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="switchAppView('seller-orders')" class="bg-sky-500/20 border border-sky-400/40 text-sky-300 px-3 py-2 rounded-xl text-xs font-bold">Booked Orders &amp; Q&amp;A →</button>
@@ -301,8 +301,8 @@
           </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <form onsubmit="submitStock(event)" class="space-y-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <form onsubmit="submitStock(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">1. Main Category</label>
@@ -312,7 +312,7 @@
                   <option value="Garments & Fashion">Garments &amp; Fashion</option>
                   <option value="Bags & Accessories">Bags &amp; Accessories</option>
                   <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
-                  <option value="General / Other Stock">General / Other Stock</option>
+                  <option value="Packaging / Craft / Other Stock">Packaging / Craft / Other Stock</option>
                 </select>
               </div>
               <div>
@@ -324,13 +324,29 @@
               </div>
             </div>
 
-            <div id="separate-cat-panel" class="mt-1.5 bg-slate-950/70 border border-slate-800 rounded-2xl p-3"></div>
+            <!-- MULTI-COLUMN CASCADING SUB-CATEGORY PICKER -->
+            <div id="separate-cat-panel" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-3"></div>
             <div id="bulk-lot-banner" class="hidden bg-amber-400/10 border border-amber-400/30 rounded-xl px-3.5 py-2 text-xs text-amber-300">Bulk Lot Selected: 100% Blind-Drop (Buyer identity hidden) &amp; 24–48h Direct Cash Payout flow active.</div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div><label class="block text-xs font-semibold text-orange-300 mb-1">Items / Lot Category</label><select id="sel-lot-cat" onchange="toggleCustom('sel-lot-cat', 'sel-lot-cat-other')" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select><input type="text" id="sel-lot-cat-other" placeholder="Lot / Item category..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>
+              <div><label class="block text-xs font-semibold text-orange-300 mb-1">Stock / Lot Type</label><select id="sel-lot-cat" onchange="toggleCustom('sel-lot-cat', 'sel-lot-cat-other')" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select><input type="text" id="sel-lot-cat-other" placeholder="Stock / Lot type..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>
               <div><label class="block text-xs font-semibold text-slate-300 mb-1">Quantity</label><div class="flex gap-2"><input type="number" id="sel-qty-num" min="1" placeholder="e.g. 1 ya 500" required class="w-1/2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /><select id="sel-qty-unit" class="w-1/2 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm text-white"><option value="Pairs">Pairs</option><option value="Pcs">Pcs</option><option value="Dozens">Dozens</option><option value="Cartons">Cartons</option><option value="Sets">Sets</option></select></div></div>
               <div><label class="block text-xs font-semibold text-slate-300 mb-1">Item / Lot Title</label><input type="text" id="sel-title" placeholder="e.g. Loafer / Matte Lipstick" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
+            </div>
+
+            <!-- VARIANTS BUILDER -->
+            <div class="bg-slate-950 border border-sky-500/30 rounded-2xl p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-sky-300">Variants (Shades / Sizes / Colours / Packs — Optional)</p>
+                  <p class="text-[10px] text-slate-400">Har variant ka naam ya size/shade likh kar Add karein (e.g. Size 41, Shade #04)</p>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="sel-variant-input" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addSellerVariant(); }" placeholder="e.g. Size 40-44 / Ruby Shade / Black" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+                <button type="button" onclick="addSellerVariant()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">+ Add Variant</button>
+              </div>
+              <div id="sel-variants-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
             </div>
 
             <div class="bg-slate-950 border border-orange-400/30 rounded-2xl p-4 space-y-3">
@@ -389,7 +405,7 @@
         </div>
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Pehle seller Haan/Naa mein jawab deta hai, phir admin slip unlock/send karta hai</p></div>
+            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Pehle Haan/Naa mein jawab dein, phir slip unlock/send hone par click ya Print karein</p></div>
             <button type="button" onclick="loadSellerOrdersFlow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Orders</button>
           </div>
           <div id="seller-incoming-orders" class="space-y-2.5 pt-1"><p class="text-xs text-slate-400">Number daal kar Load Orders dabayein.</p></div>
@@ -409,7 +425,7 @@
     <div id="view-notifications" class="hidden">
       <main class="max-w-3xl mx-auto px-4 py-6 space-y-5">
         <div class="bg-slate-900 border border-amber-400/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-          <div><span class="text-[10px] uppercase font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">Live Updates Feed</span><h2 class="text-xl font-black text-white mt-1">Notifications — Order Bookings, Approvals &amp; Changes</h2></div>
+          <div><span class="text-[10px] uppercase font-extrabold bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full">Live Updates Feed</span><h2 class="text-xl font-black text-white mt-1">Notifications — Order Bookings &amp; Updates</h2></div>
           <button type="button" onclick="refreshNotificationsFeed()" class="bg-orange-500 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold">Refresh Alerts</button>
         </div>
         <div id="notifications-feed-list" class="space-y-2.5"></div>
@@ -454,7 +470,10 @@
         <button type="button" onclick="closeOrderDetailModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
       </div>
       <div id="odm-body" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-slate-200"></div>
-      <button type="button" onclick="closeOrderDetailModal()" class="w-full py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button>
+      <div class="flex gap-2">
+        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-orange-300 text-xs font-bold">Print Slip 🖨</button>
+        <button type="button" onclick="closeOrderDetailModal()" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button>
+      </div>
     </div>
   </div>
 
@@ -553,13 +572,71 @@
     const LOYALTY_GOAL = 8;
     const LOYALTY_REWARD_PCT = 75;
 
+    // Lotix-specific cascading category tree (no non-lot/service/digital/charity noise)
+    const LOTIX_CATEGORY_TREE = {
+      "Footwear / Shoes": {
+        "Men": {
+          "Shoes": ["Sneakers", "Slip-Ons & Loafers", "Formal Shoes", "Khusa & Kolapuri", "Boots", "Sandals & Slippers"]
+        },
+        "Women": {
+          "Shoes": ["Heels & Pumps", "Flats & Sandals", "Khusa & Kolapuri", "Sneakers & Loafers", "Bridal Footwear"]
+        },
+        "Kids / Bachkana": {
+          "Shoes": ["School & Jogger Shoes", "Sandals & Slippers", "Party & Fancy Shoes"]
+        }
+      },
+      "Cosmetics & Beauty": {
+        "Lips": {
+          "Lip Products": ["Matte Lipstick", "Liquid Tint / Lip Stain", "Lip Gloss & Oil", "Lip Liner"]
+        },
+        "Face & Base": {
+          "Complexion": ["Foundation & BB", "Concealer", "Highlighter & Blush", "Compact & Loose Powder"]
+        },
+        "Eyes & Brows": {
+          "Eye Makeup": ["Mascara", "Eyeliner & Kajal", "Eyebrow Cream / Gel", "Eyeshadow Palette"]
+        },
+        "Skincare & Nails": {
+          "Care & Nails": ["Face Serum", "Cream & Moisturizer", "Press-On Nails", "Perfume / Body Mist"]
+        }
+      },
+      "Garments & Fashion": {
+        "Men": {
+          "Clothing": ["Trousers & Chinos", "Jeans & Denim", "T-Shirts & Polos", "Shirts & Kurtas", "Hoodies & Jackets"]
+        },
+        "Women": {
+          "Clothing": ["Kurti & Kameez", "Trousers & Shalwar", "Co-ord Sets", "Abaya & Modest Wear", "Dupatta & Shawl"]
+        },
+        "Kids / Bachkana": {
+          "Clothing": ["Baby Boy Bottoms & Sets", "Baby Girl Frocks & Sets", "Kids Tees & Denim"]
+        }
+      },
+      "Bags & Accessories": {
+        "Bags": {
+          "Carry": ["Handbags & Totes", "Crossbody & Sling Bags", "Backpacks & Wallets"]
+        },
+        "Jewellery & Fashion": {
+          "Accessories": ["Earrings & Rings", "Necklaces & Bracelets", "Hair Clips & Scrunchies", "Belts & Caps"]
+        }
+      },
+      "Electronics & Gadgets": {
+        "Audio & Mobile": {
+          "Tech Stock": ["Earbuds & Handsfree", "Chargers & Cables", "Powerbanks", "Smartwatches & Covers"]
+        }
+      },
+      "Packaging / Craft / Other Stock": {
+        "Packaging & Craft": {
+          "Supplies": ["Mailer & Kraft Boxes", "Bouquet & Gift Wraps", "Ribbons, Pearls & Craft", "Clearance / Mixed Stock"]
+        }
+      }
+    };
+
     const PUBLIC_CATEGORY_CARDS = [
       { id: "Footwear / Shoes", label: "Footwear & Shoes", sub: "Cut-size & lots", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=300&q=70" },
       { id: "Cosmetics & Beauty", label: "Cosmetics & Beauty", sub: "Shades & clearance", img: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=300&q=70" },
       { id: "Garments & Fashion", label: "Garments & Fashion", sub: "Leftover & bundles", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=300&q=70" },
       { id: "Bags & Accessories", label: "Bags & Accessories", sub: "Purses & jewellery", img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=70" },
       { id: "Electronics & Gadgets", label: "Electronics & Tech", sub: "Audio & accessories", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=70" },
-      { id: "General / Other Stock", label: "Other Stock & Lots", sub: "Mixed & clearance", img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70" }
+      { id: "Packaging / Craft / Other Stock", label: "Packaging & Other", sub: "Boxes, craft & lots", img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70" }
     ];
 
     const COLLAB_STORIES = [
@@ -599,7 +676,7 @@
     const DEMO_DEALS_SEED = Array.from({ length: 28 }, (_, i) => {
       const n = i + 1;
       const isLot = n % 2 === 1;
-      const cats = ["Footwear / Shoes", "Cosmetics & Beauty", "Garments & Fashion", "Bags & Accessories", "Electronics & Gadgets", "General / Other Stock"];
+      const cats = ["Footwear / Shoes", "Cosmetics & Beauty", "Garments & Fashion", "Bags & Accessories", "Electronics & Gadgets", "Packaging / Craft / Other Stock"];
       const cat = cats[i % cats.length];
       const unit = cat === "Footwear / Shoes" ? "Pairs" : "Pcs";
       const qtyCount = isLot ? (12 + (n % 8) * 4) : (1 + (n % 3));
@@ -617,7 +694,7 @@
         status: "live",
         isDemo: true,
         created_at: new Date(Date.now() - n * 3600 * 1000).toISOString(),
-        sizes_or_qty: `SubCat: Demo Stock • LotCat: ${isLot ? "Wholesale Lot" : "Single / 1-2 Pc"} • ${qtyCount} ${unit} • Src: Test Catalog • Orig: Rs.${orig} (${offPct}% OFF)`
+        sizes_or_qty: `SubCat: Demo Stock • LotCat: ${isLot ? "Wholesale Lot" : "Single / 1-2 Pc"} • ${qtyCount} ${unit} • Variants: Standard Pack • Src: Test Catalog • Orig: Rs.${orig} (${offPct}% OFF)`
       };
     });
 
@@ -643,6 +720,18 @@
     let activeLot = null;
     let myLoadedLots = [];
     let notificationsList = [];
+    let sellerVariants = [];
+
+    // Cascading picker state
+    let cascadeSearchQuery = "";
+    let colFilter1 = "";
+    let colFilter2 = "";
+    let colFilter3 = "";
+    let colFilter4 = "";
+    let selectedLevel1 = "";
+    let selectedLevel2 = "";
+    let selectedLevel3 = "";
+    let selectedLevel4 = "";
 
     function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function toTitleCase(str) { return String(str ?? '').replace(/\s+/g, ' ').trim().replace(/\b\w+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); }
@@ -652,7 +741,7 @@
       if (!el || !['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
       const type = (el.type || '').toLowerCase();
       if (['password', 'email', 'tel', 'number', 'date', 'month', 'file', 'hidden', 'checkbox', 'radio'].includes(type)) return;
-      if (['search-input', 'top-search-input', 'buyer-qa-input'].includes(el.id)) return;
+      if (['search-input', 'top-search-input', 'buyer-qa-input', 'cascade-top-search', 'cascade-f1', 'cascade-f2', 'cascade-f3', 'cascade-f4'].includes(el.id)) return;
       const start = el.selectionStart; const end = el.selectionEnd;
       const formatted = String(el.value || '').replace(/\b([a-zA-Z])([a-zA-Z']*)/g, (_, f, r) => f.toUpperCase() + r.toLowerCase());
       if (formatted !== el.value) { el.value = formatted; if (typeof start === 'number' && typeof end === 'number') el.setSelectionRange(start, end); }
@@ -689,6 +778,144 @@
         entries.push({ rawMatch: m[0], meta: m[1].trim(), question: ansSplit[0]?.trim() || '', answer: ansSplit[1]?.trim() || '' });
       }
       return entries;
+    }
+
+    // Variants helpers
+    function addSellerVariant() {
+      const inp = document.getElementById('sel-variant-input');
+      if (!inp) return;
+      const val = toTitleCase(inp.value);
+      if (!val) return;
+      if (!sellerVariants.some(v => v.toLowerCase() === val.toLowerCase())) {
+        sellerVariants.push(val);
+      }
+      inp.value = '';
+      renderSellerVariants();
+    }
+
+    function removeSellerVariant(idx) {
+      sellerVariants.splice(idx, 1);
+      renderSellerVariants();
+    }
+
+    function renderSellerVariants() {
+      const box = document.getElementById('sel-variants-chips');
+      if (!box) return;
+      if (!sellerVariants.length) {
+        box.innerHTML = `<span class="text-[10px] text-slate-500">Koi variant add nahi kiya gaya (optional).</span>`;
+        return;
+      }
+      box.innerHTML = sellerVariants.map((v, idx) => `
+        <span class="inline-flex items-center gap-1.5 bg-sky-500/15 border border-sky-400/40 text-sky-200 px-2.5 py-1 rounded-lg text-[11px] font-bold">
+          <span>${esc(v)}</span>
+          <button type="button" onclick="removeSellerVariant(${idx})" class="text-rose-300 hover:text-white font-black">✕</button>
+        </span>
+      `).join('');
+    }
+
+    // Multi-column cascading sub-category picker
+    function initCascadeForMainCat(mainCat) {
+      const tree = LOTIX_CATEGORY_TREE[mainCat] || {};
+      const l1Keys = Object.keys(tree);
+      selectedLevel1 = l1Keys[0] || "";
+      const l2Obj = selectedLevel1 ? (tree[selectedLevel1] || {}) : {};
+      const l2Keys = Object.keys(l2Obj);
+      selectedLevel2 = l2Keys[0] || "";
+      const l3Arr = selectedLevel2 ? (l2Obj[selectedLevel2] || []) : [];
+      selectedLevel3 = l3Arr[0] || "";
+      selectedLevel4 = "";
+      colFilter1 = ""; colFilter2 = ""; colFilter3 = ""; colFilter4 = "";
+      renderCascadePanel();
+    }
+
+    function getCascadeSelectionText() {
+      const mainCat = document.getElementById('sel-cat')?.value || '';
+      const chain = [mainCat, selectedLevel1, selectedLevel2, selectedLevel3, selectedLevel4].filter(Boolean);
+      return chain.join(' > ') || mainCat;
+    }
+
+    function renderCascadePanel() {
+      const panel = document.getElementById('separate-cat-panel');
+      if (!panel) return;
+      const mainCat = document.getElementById('sel-cat')?.value || 'Footwear / Shoes';
+      const tree = LOTIX_CATEGORY_TREE[mainCat] || {};
+      const qTop = cascadeSearchQuery.trim().toLowerCase();
+
+      const l1All = Object.keys(tree).filter(k => {
+        const matchSelf = k.toLowerCase().includes(colFilter1.toLowerCase());
+        if (!qTop) return matchSelf;
+        const subStr = JSON.stringify(tree[k] || {}).toLowerCase();
+        return (k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf;
+      });
+      if (selectedLevel1 && !l1All.includes(selectedLevel1)) selectedLevel1 = l1All[0] || "";
+
+      const l2Obj = selectedLevel1 ? (tree[selectedLevel1] || {}) : {};
+      const l2All = Object.keys(l2Obj).filter(k => {
+        const matchSelf = k.toLowerCase().includes(colFilter2.toLowerCase());
+        if (!qTop) return matchSelf;
+        const subStr = JSON.stringify(l2Obj[k] || []).toLowerCase();
+        return (k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf;
+      });
+      if (selectedLevel2 && !l2All.includes(selectedLevel2)) selectedLevel2 = l2All[0] || "";
+
+      const l3Arr = selectedLevel2 ? (l2Obj[selectedLevel2] || []) : [];
+      const l3All = l3Arr.filter(item => {
+        const matchSelf = item.toLowerCase().includes(colFilter3.toLowerCase());
+        if (!qTop) return matchSelf;
+        return item.toLowerCase().includes(qTop) && matchSelf;
+      });
+      if (selectedLevel3 && !l3All.includes(selectedLevel3)) selectedLevel3 = l3All[0] || "";
+
+      const l4All = ["Standard / Running Pack", "Cut-Size Assorted", "Wholesale Bundle"].filter(x => x.toLowerCase().includes(colFilter4.toLowerCase()));
+
+      panel.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="relative">
+            <input type="text" id="cascade-top-search" value="${esc(cascadeSearchQuery)}" oninput="cascadeSearchQuery=this.value; renderCascadePanel();" placeholder="Search category or sub-category..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+            <!-- Col 1: Group / Gender / Section -->
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
+              <input type="text" id="cascade-f1" value="${esc(colFilter1)}" oninput="colFilter1=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
+              <div class="max-h-36 overflow-y-auto space-y-0.5">
+                ${l1All.map(k => `<button type="button" onclick="selectedLevel1='${esc(k)}'; selectedLevel2=''; selectedLevel3=''; renderCascadePanel();" class="w-full text-left px-2 py-1.5 rounded text-[11px] flex items-center justify-between ${selectedLevel1 === k ? 'bg-slate-800 text-orange-300 font-bold' : 'text-slate-300 hover:bg-slate-900'}"><span>${esc(k)}</span><span>›</span></button>`).join('') || '<p class="text-[10px] text-slate-500 p-1">No match</p>'}
+              </div>
+            </div>
+
+            <!-- Col 2: Sub-Group -->
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
+              <input type="text" id="cascade-f2" value="${esc(colFilter2)}" oninput="colFilter2=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
+              <div class="max-h-36 overflow-y-auto space-y-0.5">
+                ${l2All.map(k => `<button type="button" onclick="selectedLevel2='${esc(k)}'; selectedLevel3=''; renderCascadePanel();" class="w-full text-left px-2 py-1.5 rounded text-[11px] flex items-center justify-between ${selectedLevel2 === k ? 'bg-slate-800 text-orange-300 font-bold' : 'text-slate-300 hover:bg-slate-900'}"><span>${esc(k)}</span><span>›</span></button>`).join('') || '<p class="text-[10px] text-slate-500 p-1">No match</p>'}
+              </div>
+            </div>
+
+            <!-- Col 3: Leaf Sub-Category -->
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
+              <input type="text" id="cascade-f3" value="${esc(colFilter3)}" oninput="colFilter3=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
+              <div class="max-h-36 overflow-y-auto space-y-0.5">
+                ${l3All.map(item => `<button type="button" onclick="selectedLevel3='${esc(item)}'; renderCascadePanel();" class="w-full text-left px-2 py-1.5 rounded text-[11px] flex items-center justify-between ${selectedLevel3 === item ? 'bg-orange-500/20 text-orange-300 font-extrabold' : 'text-slate-300 hover:bg-slate-900'}"><span>${esc(item)}</span><span>${selectedLevel3 === item ? '✓' : '›'}</span></button>`).join('') || '<p class="text-[10px] text-slate-500 p-1">No match</p>'}
+              </div>
+            </div>
+
+            <!-- Col 4: Selection / Pack Option -->
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
+              <input type="text" id="cascade-f4" value="${esc(colFilter4)}" oninput="colFilter4=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
+              <div class="max-h-36 overflow-y-auto space-y-0.5">
+                ${l4All.map(opt => `<button type="button" onclick="selectedLevel4=(selectedLevel4==='${esc(opt)}'?'':'${esc(opt)}'); renderCascadePanel();" class="w-full text-left px-2 py-1.5 rounded text-[11px] flex items-center justify-between ${selectedLevel4 === opt ? 'text-orange-400 font-extrabold bg-slate-900' : 'text-slate-300 hover:bg-slate-900'}"><span>${selectedLevel4 === opt ? '✓ ' : ''}${esc(opt)}</span></button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+            <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5">
+              <span class="text-slate-400">Current selection : </span>
+              <strong class="text-orange-400">${esc(getCascadeSelectionText())}</strong>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function rebuildAllLiveLots() {
@@ -1115,12 +1342,14 @@
       return parsed && parsed.count > 0 ? Math.max(1, Math.min(20, parsed.count)) : 10;
     }
 
-    function addToCart(lotId) {
+    function addToCart(lotId, chosenVariant = "") {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId) && String(l.status || '').toLowerCase() === 'live');
       if (!lot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
+      const info = parseDealStructured(lot.sizes_or_qty);
+      const variantLabel = chosenVariant || info.variants[0] || "";
       const unitPrice = calcPrice(lot.base_rate, lot.markup_pct);
       const maxQty = getCartItemMaxQty(lot);
-      const existing = cartItems.find(i => String(i.id) === String(lot.id));
+      const existing = cartItems.find(i => String(i.id) === String(lot.id) && (i.selectedVariant || "") === variantLabel);
       if (existing) {
         if (existing.cartQty < existing.maxQty) {
           existing.cartQty += 1;
@@ -1135,14 +1364,15 @@
         category: lot.category,
         mode: lot.mode,
         isDemo: Boolean(lot.isDemo),
-        qty: parseDealStructured(lot.sizes_or_qty).qty || 'As Listed',
+        qty: info.qty || 'As Listed',
+        selectedVariant: variantLabel,
         unitPrice,
         price: unitPrice,
         cartQty: 1,
         maxQty
       });
       saveCartToStorage();
-      alert(`"${lot.title}" Cart mein add ho gaya!`);
+      alert(`"${lot.title}"${variantLabel ? ` (${variantLabel})` : ""} Cart mein add ho gaya!`);
     }
 
     function changeCartQty(lotId, delta) {
@@ -1189,7 +1419,7 @@
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
               <p class="text-xs font-bold text-white truncate">${esc(toTitleCase(i.title))}</p>
-              <p class="text-[11px] text-slate-400">${esc(i.category)} • Stock: ${esc(i.qty)}</p>
+              <p class="text-[11px] text-slate-400">${esc(i.category)} • Stock: ${esc(i.qty)}${i.selectedVariant ? ` • Variant: <strong class="text-sky-300">${esc(i.selectedVariant)}</strong>` : ''}</p>
               <div class="flex items-center gap-2 pt-0.5">
                 <button type="button" onclick="changeCartQty('${i.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">−</button>
                 <span class="text-xs font-extrabold text-amber-300 min-w-[54px] text-center">${esc(unitLabel)}</span>
@@ -1209,7 +1439,7 @@
       footer.classList.remove('hidden');
     }
 
-    function saveLocalDemoOrder(slip, lotObj, finalPrice, buyerName, buyerPhone, fullAddr, bookedQty = '1 Pc Booked') {
+    function saveLocalDemoOrder(slip, lotObj, finalPrice, buyerName, buyerPhone, fullAddr, bookedQty = '1 Pc Booked', variantStr = '') {
       try {
         const list = JSON.parse(localStorage.getItem(DEMO_ORDERS_KEY) || '[]');
         list.unshift({
@@ -1218,6 +1448,7 @@
           lot_title: lotObj.title,
           lot_mode: lotObj.mode,
           booked_qty: bookedQty,
+          variant_name: variantStr,
           final_price: finalPrice,
           buyer_name: buyerName,
           buyer_phone: buyerPhone,
@@ -1241,6 +1472,7 @@
       document.getElementById('odm-body').innerHTML = `
         <p><strong>Item:</strong> ${esc(toTitleCase(o.lot_title))}</p>
         <p><strong>Booked Qty:</strong> ${esc(o.booked_qty || '1 Pc Booked')}</p>
+        ${o.variant_name ? `<p><strong>Variant:</strong> ${esc(o.variant_name)}</p>` : ''}
         <p><strong>Type:</strong> ${o.lot_mode === 'single' ? '1–2 Pc / Single' : 'Bulk Lot'}</p>
         <p><strong>Amount:</strong> Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
         <p><strong>Status:</strong> ${esc(o.status)}</p>
@@ -1269,7 +1501,7 @@
             <div onclick="openSavedOrderModalBySlip('${esc(o.slip_code)}')" class="cursor-pointer bg-slate-950 hover:border-orange-400 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
               <div class="space-y-0.5">
                 <p class="font-bold text-orange-300">${esc(o.slip_code)} • ${esc(toTitleCase(o.lot_title))}</p>
-                <p class="text-[10px] text-slate-300">Booked Qty: <strong>${esc(o.booked_qty || '1 Pc Booked')}</strong> • ${o.lot_mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</p>
+                <p class="text-[10px] text-slate-300">Booked Qty: <strong>${esc(o.booked_qty || '1 Pc Booked')}</strong>${o.variant_name ? ` • Variant: <strong>${esc(o.variant_name)}</strong>` : ''} • ${o.lot_mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</p>
                 <p class="text-[10px] text-slate-400">${esc(o.booked_at)} • ${esc(o.buyer_zone || '')}</p>
               </div>
               <div class="text-right">
@@ -1304,6 +1536,7 @@
         const chosenQty = Math.max(1, Number(item.cartQty) || 1);
         const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
         const finalPrice = Math.round(unitPrice * chosenQty * factor);
+        const variantStr = item.selectedVariant || "";
         if (!lotObj) continue;
         const isBulk = (lotObj.mode || 'lot') === 'lot';
         const qtyMinus = isBulk ? getOrderDecrementQty(lotObj, 1) * chosenQty : chosenQty;
@@ -1314,6 +1547,7 @@
           slipCode: slip,
           itemTitle: lotObj.title,
           bookedQty: bookedQtyText,
+          variantName: variantStr,
           modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
           price: finalPrice,
           status: 'Booked',
@@ -1324,17 +1558,17 @@
         };
         if (lotObj.isDemo) {
           applyQuantityMinusLocally(item.id, qtyMinus);
-          saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText);
-          pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+          saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText, variantStr);
+          pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText}${variantStr ? ' • ' + variantStr : ''} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
           count++;
         } else if (buyer) {
-          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${variantStr ? ' | Variant: ' + variantStr : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
           if (!error) {
             const dec = decrementLotQtyInSpecs(lotObj.sizes_or_qty, qtyMinus);
             await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', item.id);
             applyQuantityMinusLocally(item.id, qtyMinus);
-            saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText);
-            pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+            saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText, variantStr);
+            pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText}${variantStr ? ' • ' + variantStr : ''} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
             count++;
           }
         }
@@ -1357,16 +1591,23 @@
       const mediaMatch = str.match(/Media:\s*(https?:\/\/[^\s•]+)/i) || str.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
       const cleanStr = str.replace(/\s*•?\s*Media:\s*https?:\/\/[^\s•]+/i, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
       const parts = cleanStr.split('•').map(s => s.trim()).filter(Boolean);
-      let origWorth = null, offPct = null, brandBadge = null, lotCat = '', qty = '', notes = ''; const buyerSpecs = [];
+      let origWorth = null, offPct = null, brandBadge = null, lotCat = '', qty = '', notes = '';
+      const buyerSpecs = [];
+      let variants = [];
+
       parts.forEach((p, idx) => {
         if (p.startsWith('SubCat:')) buyerSpecs.push(p.replace('SubCat:', 'Sub-Category:').trim());
         else if (p.startsWith('LotCat:')) lotCat = p.replace('LotCat:', '').trim();
+        else if (p.startsWith('Variants:')) {
+          variants = p.replace('Variants:', '').split('/').map(s => s.trim()).filter(Boolean);
+          buyerSpecs.push(`Variants: ${variants.join(', ')}`);
+        }
         else if (idx === 2 || (idx === 1 && !p.startsWith('SubCat:') && !p.startsWith('LotCat:'))) qty = p;
         else if (p.startsWith('Brand:')) brandBadge = p.replace('Brand:', '').trim();
         else if (p.startsWith('Orig:')) { const om = p.match(/Orig:\s*Rs\.?\s*(\d+)/i); const fm = p.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i); if (om) origWorth = Number(om[1]); if (fm) offPct = Number(fm[1]); }
         else if (!/^(Src|Dispatch|Pay|Tax|ImproveNote|SellerReply):/i.test(p)) { if (p.includes(':')) buyerSpecs.push(p); else notes = notes ? `${notes}, ${p}` : p; }
       });
-      return { origWorth, offPct, brandBadge, mediaUrl: mediaMatch ? mediaMatch[1].trim() : "", lotCat, qty, notes, buyerSpecs };
+      return { origWorth, offPct, brandBadge, mediaUrl: mediaMatch ? mediaMatch[1].trim() : "", lotCat, qty, notes, buyerSpecs, variants };
     }
 
     function renderCardMedia(url, title) {
@@ -1412,8 +1653,12 @@
       if (!lot) { alert("Yeh item book ho chuka hai ya ab live nahi hai."); closeBuyerDetail(); renderDeals(); return; }
       const price = calcPrice(lot.base_rate, lot.markup_pct); const info = parseDealStructured(lot.sizes_or_qty); const qaList = parseQAEntries(lot.sizes_or_qty);
       const offAmt = info.origWorth && info.origWorth > price ? (info.origWorth - price) : 0;
+      const variantSelectorHTML = info.variants.length
+        ? `<div class="space-y-1.5"><label class="block text-[11px] font-bold text-sky-300">Select Variant:</label><select id="detail-variant-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${info.variants.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></div>`
+        : '';
+
       document.getElementById('buyer-detail-badges').innerHTML = `<span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span><span class="text-xs text-slate-300 bg-slate-800 px-3 py-1 rounded-lg">${esc(formatDateTime(lot.created_at))}</span>`;
-      document.getElementById('buyer-detail-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div>${info.mediaUrl ? renderCardMedia(info.mediaUrl, lot.title) : '<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>'}</div><div class="flex flex-col justify-between space-y-4"><div class="space-y-3"><p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p><h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2><p class="text-2xl font-black text-orange-400">Rs. ${price.toLocaleString()} ${info.origWorth ? `<span class="text-xs text-slate-400 line-through font-normal ml-1">Rs. ${info.origWorth.toLocaleString()}</span>` : ''}</p>${offAmt > 0 ? `<p class="text-xs font-bold text-emerald-300">${info.offPct || ''}% OFF — Rs. ${offAmt.toLocaleString()} ki bachat</p>` : ''}<div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}</div><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart</button><button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button></div></div></div><div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3"><h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3><div class="flex flex-col sm:flex-row gap-2"><input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" /><button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button></div><div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div></div>`;
+      document.getElementById('buyer-detail-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div>${info.mediaUrl ? renderCardMedia(info.mediaUrl, lot.title) : '<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>'}</div><div class="flex flex-col justify-between space-y-4"><div class="space-y-3"><p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p><h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2><p class="text-2xl font-black text-orange-400">Rs. ${price.toLocaleString()} ${info.origWorth ? `<span class="text-xs text-slate-400 line-through font-normal ml-1">Rs. ${info.origWorth.toLocaleString()}</span>` : ''}</p>${offAmt > 0 ? `<p class="text-xs font-bold text-emerald-300">${info.offPct || ''}% OFF — Rs. ${offAmt.toLocaleString()} ki bachat</p>` : ''}<div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>${variantSelectorHTML}${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}</div><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="addToCart('${lot.id}', document.getElementById('detail-variant-select')?.value || '')" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart</button><button type="button" onclick="openBook('${lot.id}', document.getElementById('detail-variant-select')?.value || '')" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button></div></div></div><div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3"><h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3><div class="flex flex-col sm:flex-row gap-2"><input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" /><button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button></div><div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div></div>`;
       document.getElementById('buyer-main-page').classList.add('hidden'); document.getElementById('buyer-detail-page').classList.remove('hidden');
       if (focusQA) document.getElementById('buyer-qa-section')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -1428,11 +1673,13 @@
 
     function closeBuyerDetail() { document.getElementById('buyer-detail-page').classList.add('hidden'); document.getElementById('buyer-main-page').classList.remove('hidden'); }
     function jumpToItemQAFromBooking() { const id = activeLot?.id; closeModal(); if (id) openBuyerDetail(id, true); }
-    function openBook(id) {
+    function openBook(id, chosenVariant = "") {
       activeLot = allLiveLots.find(l => String(l.id) === String(id) && String(l.status || '').toLowerCase() === 'live');
       if (!activeLot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
+      const info = parseDealStructured(activeLot.sizes_or_qty);
+      activeLot._selectedVariant = chosenVariant || info.variants[0] || "";
       const base = calcPrice(activeLot.base_rate, activeLot.markup_pct); const ready = loyaltyStamps >= LOYALTY_GOAL;
-      document.getElementById('modal-summary').textContent = `${activeLot.title} — Rs. ${(ready ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base).toLocaleString()}`;
+      document.getElementById('modal-summary').textContent = `${activeLot.title}${activeLot._selectedVariant ? ' (' + activeLot._selectedVariant + ')' : ''} — Rs. ${(ready ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base).toLocaleString()}`;
       document.getElementById('single-loyalty-note').textContent = `Loyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} delivered orders (stamp delivery par lagega).`;
       document.getElementById('booking-modal').classList.remove('hidden');
     }
@@ -1441,6 +1688,7 @@
     async function confirmOrder() {
       if (!activeLot) return;
       const bookedLot = activeLot;
+      const chosenVariant = bookedLot._selectedVariant || "";
       const name = toTitleCase(document.getElementById('buy-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('buy-phone').value.trim()) || document.getElementById('buy-phone').value.trim();
       const zone = toTitleCase(document.getElementById('buy-zone').value);
@@ -1456,6 +1704,7 @@
         slipCode: slip,
         itemTitle: bookedLot.title,
         bookedQty: bookedQtyText,
+        variantName: chosenVariant,
         modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
         price: finalPrice,
         status: 'Booked',
@@ -1467,44 +1716,35 @@
 
       if (bookedLot.isDemo) {
         applyQuantityMinusLocally(bookedLot.id, qtyMinus);
-        saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText);
-        pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+        saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText, chosenVariant);
+        pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText}${chosenVariant ? ' • ' + chosenVariant : ''} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
         alert(`Order Lock Ho Gaya! Ref: ${slip}\n${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`);
         closeModal(); closeBuyerDetail(); renderBuyerMyOrders(); return;
       }
 
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
-      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${chosenVariant ? ' | Variant: ' + chosenVariant : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
       if (oErr) return alert("Order Error: " + oErr.message);
 
       const dec = decrementLotQtyInSpecs(bookedLot.sizes_or_qty, qtyMinus);
       await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', bookedLot.id);
       applyQuantityMinusLocally(bookedLot.id, qtyMinus);
-      saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText);
-      pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+      saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText, chosenVariant);
+      pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText}${chosenVariant ? ' • ' + chosenVariant : ''} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
       alert(`Order Lock Ho Gaya! Ref: ${slip}\n${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`);
       closeModal(); closeBuyerDetail(); loadDeals();
     }
 
-    const DIRECT_SUBCATEGORIES = {
-      "Footwear / Shoes": ["Gents Shoes / Loafers", "Ladies Shoes / Heels / Bridal", "Bachkana / Kids Footwear", "Joggers / Sandals / Slippers", "Other"],
-      "Cosmetics & Beauty": ["Lipstick / Lip Gloss / Tint", "Foundation / Concealer / Base", "Mascara / Eyeliner / Eyebrow", "Skincare / Serum / Facial", "Press-On Nails / Perfume / Compact", "Other"],
-      "Garments & Fashion": ["Trousers / Pants / Jeans", "Kurti / Kameez / Shalwar / Abaya", "T-Shirts / Shirts / Hoodies", "Bachkana / Kids Wear", "Dupatta / Shawl / Mix", "Other"],
-      "Bags & Accessories": ["Handbags / Purses / Clutches", "Crossbody / Backpacks / Wallets", "Jewellery / Earrings / Rings", "Hair Accessories / Belts / Caps", "Other"],
-      "Electronics & Gadgets": ["Earbuds / Handsfree / Audio", "Chargers / Cables / Powerbanks", "Smartwatches / Mobile Accessories", "Mini Gadgets / Lamps", "Other"],
-      "General / Other Stock": ["Household / Kitchen Items", "Stationery / Craft / Toys", "Mixed / Clearance Stock", "Other"]
-    };
     const LOT_CAT_OPTIONS = ["Cut-Size / Single Piece", "Running Bundle / Dozen", "Wholesale / Carton Lot", "Clearance / Surplus Lot", "Other"];
 
     function toggleCustom(selId, inpId) { const sel = document.getElementById(selId); const inp = document.getElementById(inpId); if (!sel || !inp) return; const isOther = sel.value === "Other"; inp.classList.toggle("hidden", !isOther); inp.required = isOther; if (!isOther) inp.value = ""; }
     function onModeToggle() { const isLot = document.querySelector('input[name="sale_mode"]:checked')?.value === "lot"; document.getElementById("bulk-lot-banner")?.classList.toggle("hidden", !isLot); document.getElementById("pickup-field-wrap")?.classList.toggle("hidden", isLot); document.getElementById("publicity-toggle-box")?.classList.toggle("hidden", isLot); }
 
     function syncCategoryUI() {
-      const cat = document.getElementById("sel-cat").value; const panel = document.getElementById("separate-cat-panel");
+      const cat = document.getElementById("sel-cat").value;
       document.getElementById("sel-qty-unit").value = cat === "Footwear / Shoes" ? "Pairs" : "Pcs";
       const lotSel = document.getElementById("sel-lot-cat"); lotSel.innerHTML = LOT_CAT_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join(""); toggleCustom("sel-lot-cat", "sel-lot-cat-other");
-      const subs = DIRECT_SUBCATEGORIES[cat] || ["General Stock", "Other"];
-      panel.innerHTML = `<div><label class="block text-xs font-semibold text-orange-300 mb-1">Sub-Category (${esc(cat)})</label><select id="sel-subcat" onchange="toggleCustom('sel-subcat', 'sel-subcat-other')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">${subs.map(s => `<option value="${s}">${s}</option>`).join("")}</select><input type="text" id="sel-subcat-other" placeholder="Apni sub-category..." class="hidden mt-1.5 w-full bg-slate-900 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>`;
+      initCascadeForMainCat(cat);
       onModeToggle();
     }
 
@@ -1546,7 +1786,9 @@
     async function submitStock(e) {
       e.preventDefault();
       const { orig, off, netWorth } = calcWorthPreview(); if (orig <= 0 || netWorth <= 0) return alert("Original Worth aur % OFF sahi daalein.");
-      const category = document.getElementById('sel-cat').value; const subCat = getVal("sel-subcat"); const mode = document.querySelector('input[name="sale_mode"]:checked').value;
+      const category = document.getElementById('sel-cat').value;
+      const subCat = getCascadeSelectionText();
+      const mode = document.querySelector('input[name="sale_mode"]:checked').value;
       const lotCat = getVal("sel-lot-cat"); const qtyStr = `${document.getElementById('sel-qty-num').value.trim()} ${document.getElementById('sel-qty-unit').value}`;
       const personName = toTitleCase(document.getElementById('sel-person-name').value); const shopName = toTitleCase(document.getElementById('sel-shop-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('sel-phone').value.trim()) || document.getElementById('sel-phone').value.trim();
@@ -1554,6 +1796,7 @@
       let mediaUrl = "";
       if (file) { const path = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`; const { error } = await sb.storage.from('lot-media').upload(path, file); if (error) return alert("Upload Error: " + error.message); mediaUrl = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || ""; }
       const parts = [`SubCat: ${subCat}`, `LotCat: ${lotCat}`, qtyStr];
+      if (sellerVariants.length) parts.push(`Variants: ${sellerVariants.join(' / ')}`);
       if (mode === "single" && document.getElementById('sel-show-brand')?.checked) parts.push(`Brand: ${shopName} (${areaOpt})`);
       parts.push(`Src: ${getVal("sel-source-opt")}`, `Dispatch: ${mode === "single" ? getVal("sel-pickup-opt") : "Lotix Managed Blind-Drop"}`, `Pay: ${getVal("sel-pay-opt")}`, `Tax: ${getVal("sel-ntn-opt")}`);
       if (document.getElementById('sel-details').value.trim()) parts.push(toTitleCase(document.getElementById('sel-details').value));
@@ -1562,6 +1805,8 @@
       const { data: u } = await sb.from('users').upsert({ full_name: `${personName} — ${shopName}`, phone, zone: [getVal("sel-role-opt"), areaOpt, getVal("sel-source-opt"), getVal("sel-pay-opt")].filter(Boolean).join(" | "), role: mode === 'single' ? 'reseller' : 'wholesaler' }, { onConflict: 'phone' }).select().single();
       const { error: lErr } = await sb.from('lots').insert({ seller_id: u.id, mode, category, title, sizes_or_qty: parts.join(" • "), base_rate: netWorth, markup_pct: 8, status: 'pending_approval' });
       if (lErr) return alert("Save Error: " + lErr.message);
+      sellerVariants = [];
+      renderSellerVariants();
       pushNotification(`New Stock Submitted (${title})`, `${qtyStr} • ${mode === 'single' ? '1–2 Pc' : 'Bulk Lot'} — Pending Admin Approval`, 'seller-orders');
       alert("Stock submit ho gaya!"); document.getElementById('check-phone').value = phone; e.target.reset(); calcWorthPreview(); syncCategoryUI(); loadMyLots();
     }
@@ -1620,23 +1865,74 @@
       loadDeals();
     }
 
+    function openSellerSlipModal(slipCode, itemTitle, bookedQtyLabel, finalPrice, modeTag, isBulkLot, buyerName, buyerPhone, buyerZone, postex) {
+      const modal = document.getElementById('order-detail-modal');
+      if (!modal) return;
+      document.getElementById('odm-title').textContent = `DISPATCH SLIP • ${slipCode}`;
+      document.getElementById('odm-body').innerHTML = `
+        <p><strong>Mode:</strong> ${esc(modeTag)}</p>
+        <p><strong>Item:</strong> ${esc(itemTitle)}</p>
+        <p><strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p>
+        <p><strong>Order Value:</strong> Rs. ${Number(finalPrice || 0).toLocaleString()}</p>
+        <p><strong>Dispatch Ref:</strong> ${esc(postex)}</p>
+        ${isBulkLot
+          ? `<p class="text-emerald-300 font-bold pt-1">Consignee: LOTIX Blind-Drop Hub (Buyer Identity Hidden)</p>`
+          : `<p class="pt-1"><strong>Consignee:</strong> ${esc(buyerName || 'Buyer')} (${esc(buyerPhone || '')})</p><p><strong>Address:</strong> ${esc(buyerZone || 'Karachi')}</p>`}
+      `;
+      modal.classList.remove('hidden');
+    }
+
     function renderBlindDropSlipHTML(ord, lObj, b) {
       const isBulkLot = (lObj.mode || 'lot') !== 'single';
       const modeTag = isBulkLot ? 'Bulk Lot (100% Blind-Drop)' : '1–2 Pc / Single';
       const rawQty = parseDealStructured(lObj.sizes_or_qty || '').qty || '';
       const unitMatch = rawQty.match(/\d+\s*(.+)/);
-      const unitWord = unitMatch ? unitMatch[1].trim() : ((lObj.category || '').includes('Footwear') ? 'Pairs' : 'Pc');
+      const isFootwear = (lObj.category || '').includes('Footwear') || /pair/i.test(rawQty);
+      const unitWord = unitMatch ? unitMatch[1].trim() : (isFootwear ? 'Pair' : 'Pc');
       const qtyFromNote = String(ord.admin_notes || '').match(/Qty:\s*([^|]+)/i)?.[1]?.trim() || '';
       const bookedQtyLabel = qtyFromNote || (isBulkLot
         ? `Full Lot Booked (${rawQty || '1 Lot'})`
         : `1 ${unitWord} Booked`);
       const postex = String(ord.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i)?.[1]?.trim() || 'Assigned via LOTIX Hub';
+      const titleClean = toTitleCase(lObj.title || ord.lot_title || 'Stock Item');
+      const bName = toTitleCase(b.full_name || 'Buyer');
+      const bPhone = b.phone || '';
+      const bZone = b.zone || 'Karachi';
 
       const buyerBlock = isBulkLot
         ? `<p class="font-bold text-emerald-800">Consignee: LOTIX Blind-Drop Hub (Buyer Identity 100% Hidden)</p><p>Instruction: Parcel par sirf <strong>LOTIX (${esc(ord.blind_slip_code)})</strong> label lagayein. Direct payout 24–48h mein track hoga.</p>`
-        : `<p><strong>Consignee (1–2 Pc):</strong> ${esc(toTitleCase(b.full_name || 'Buyer'))} (${esc(b.phone || '')})</p><p><strong>Delivery Area/Addr:</strong> ${esc(b.zone || 'Karachi')}</p>`;
+        : `<p><strong>Consignee (1–2 Pc):</strong> ${esc(bName)} (${esc(bPhone)})</p><p><strong>Delivery Area/Addr:</strong> ${esc(bZone)}</p>`;
 
-      return `<div class="lotix-slip-card text-[11px] space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-1.5"><span class="font-black text-xs">LOTIX DISPATCH SLIP • ${esc(ord.blind_slip_code)}</span><span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag}</span></div><p><strong>Item:</strong> ${esc(toTitleCase(lObj.title || ord.lot_title || 'Stock Item'))} • <strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p><p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Ref:</strong> ${esc(postex)}</p>${buyerBlock}</div>`;
+      const encodedPayload = encodeURIComponent(JSON.stringify({
+        slipCode: ord.blind_slip_code || '',
+        itemTitle: titleClean,
+        bookedQtyLabel,
+        finalPrice: Number(ord.final_price || 0),
+        modeTag,
+        isBulkLot,
+        buyerName: bName,
+        buyerPhone: bPhone,
+        buyerZone: bZone,
+        postex
+      }));
+
+      return `
+        <div class="space-y-2">
+          <div onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex);" class="cursor-pointer lotix-slip-card text-[11px] space-y-1.5 hover:ring-2 hover:ring-orange-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-1.5">
+              <span class="font-black text-xs">LOTIX DISPATCH SLIP • ${esc(ord.blind_slip_code)}</span>
+              <span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag}</span>
+            </div>
+            <p><strong>Item:</strong> ${esc(titleClean)} • <strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p>
+            <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Ref:</strong> ${esc(postex)}</p>
+            ${buyerBlock}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex);" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3 py-1.5 rounded-lg text-[11px]">Open Slip Detail →</button>
+            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex); setTimeout(()=>window.print(),150);" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Print Slip 🖨</button>
+          </div>
+        </div>
+      `;
     }
 
     async function loadSellerOrdersFlow() {
@@ -1657,7 +1953,7 @@
         return;
       }
 
-      const { data: sLots } = await sb.from('lots').select('id, title, mode, sizes_or_qty').eq('seller_id', su.id);
+      const { data: sLots } = await sb.from('lots').select('id, title, mode, category, sizes_or_qty').eq('seller_id', su.id);
       if (!sLots?.length) {
         box.innerHTML = `<p class="text-xs text-slate-400">Is number par koi stock listing nahi mili.</p>`;
         return;
@@ -1692,7 +1988,7 @@
 
         let actionBlock = '';
         if (isRejected) {
-          actionBlock = `<p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">✕ Aapne is order par "Naa" mark kiya hai.</p>`;
+          actionBlock = `<p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">✕ Is order par "Naa" mark kiya gaya hai.</p>`;
         } else if (!sellerConfirmed) {
           actionBlock = `
             <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -1701,7 +1997,7 @@
             </div>
           `;
         } else if (!adminApproved) {
-          actionBlock = `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">✓ Aapne "Haan" confirm kar diya (${modeTag}) — ab Admin slip bhejega/unlock karega.</p>`;
+          actionBlock = `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">✓ "Haan" confirm ho chuka hai (${modeTag}) — slip approve/unlock ka intezar hai.</p>`;
         } else {
           actionBlock = renderBlindDropSlipHTML(ord, lObj, b);
         }
@@ -1739,6 +2035,7 @@
     loadCartFromStorage();
     loadNotifications();
     renderBuyerMyOrders();
+    renderSellerVariants();
     syncCategoryUI();
     calcWorthPreview();
 
