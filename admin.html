@@ -93,7 +93,7 @@
         <div class="w-9 h-9 rounded-xl bg-orange-400 flex items-center justify-center font-black text-slate-950 text-lg">L</div>
         <div>
           <h1 class="font-bold text-base text-white leading-none">LOTIX FOUNDER OS</h1>
-          <p class="text-[11px] text-orange-300">Seller Confirm → Admin Slip • 100% Blind-Drop Lots • 24–48h Payout</p>
+          <p class="text-[11px] text-orange-300">Seller Haan/Naa → Admin Slip • 100% Blind-Drop Lots • 24–48h Payout</p>
         </div>
       </div>
 
@@ -122,15 +122,15 @@
   <main id="main-dashboard" class="max-w-6xl mx-auto px-4 py-6 space-y-5">
 
     <!-- BLINKING ALERT FOR SELLER-CONFIRMED ORDERS AWAITING ADMIN SLIP OR NEW ORDERS -->
-    <div id="slip-blink-banner" class="hidden slip-blink-alert bg-amber-400/15 border-2 border-amber-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <div id="slip-blink-banner" onclick="jumpToReadySlips()" class="hidden cursor-pointer slip-blink-alert bg-amber-400/15 border-2 border-amber-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
       <div class="flex items-center gap-3">
         <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block shrink-0"></span>
         <div>
           <p id="slip-blink-title" class="text-sm font-black text-amber-300">ORDER / SLIP ACTION REQUIRED</p>
-          <p id="slip-blink-sub" class="text-xs text-slate-200">Seller confirm ke baad slip bhejein ya approve karein; action ke baad blink ruk jayega.</p>
+          <p id="slip-blink-sub" class="text-xs text-slate-200">Click karein: Seller ke confirm karne ke baad slip bhejein ya approve karein.</p>
         </div>
       </div>
-      <button type="button" onclick="jumpToReadySlips()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
+      <button type="button" onclick="event.stopPropagation(); jumpToReadySlips();" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs shrink-0">
         Open Orders &amp; Slips →
       </button>
     </div>
@@ -139,8 +139,8 @@
     <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Admin Alerts — Bookings, Seller Confirms &amp; Done Deals</h2>
-          <p class="text-[11px] text-slate-400">Order aane ke baad seller confirm karta hai, phir admin slip send/approve karta hai aur done deal record hota hai</p>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Admin Alerts — Bookings, Seller Haan/Naa &amp; Done Deals</h2>
+          <p class="text-[11px] text-slate-400">Kisi bhi alert card par click kar ke order &amp; slip detail kholein</p>
         </div>
         <span id="admin-alerts-count" class="text-[11px] font-bold bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded-full">0 Recent Events</span>
       </div>
@@ -396,10 +396,27 @@
       return `${d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })} • ${d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}`;
     }
 
-    function isSellerConfirmedOrder(ord) {
+    function getBookedQtyTextForLot(lot) {
+      const isBulkLot = (lot?.mode || "lot") !== "single";
+      const raw = String(lot?.sizes_or_qty || "");
+      const qtyMatch = raw.match(/•\s*(\d+\s*(?:Pairs|Pcs|Dozens|Cartons|Sets))\s*•/i);
+      const qtyStr = qtyMatch ? qtyMatch[1].trim() : "";
+      if (isBulkLot) return `Full Lot Booked${qtyStr ? " (" + qtyStr + ")" : ""}`;
+      const unitWord = qtyStr.replace(/^\d+\s*/, "") || ((lot?.category || "").includes("Footwear") ? "Pair" : "Pc");
+      return `1 ${unitWord} Booked`;
+    }
+
+    function isRejectedOrder(ord) {
       const notes = String(ord?.admin_notes || "");
       const st = String(ord?.delivery_status || "").toLowerCase();
-      return /SellerConfirmed:/i.test(notes) || /ReadyForSlip:YES/i.test(notes) || ["seller_confirmed", "dispatched", "delivered"].includes(st);
+      return /SellerConfirmed:NO/i.test(notes) || ["cancelled", "lost"].includes(st);
+    }
+
+    function isSellerConfirmedOrder(ord) {
+      if (isRejectedOrder(ord)) return false;
+      const notes = String(ord?.admin_notes || "");
+      const st = String(ord?.delivery_status || "").toLowerCase();
+      return /SellerConfirmed:(?!NO)/i.test(notes) || /ReadyForSlip:YES/i.test(notes) || ["seller_confirmed", "dispatched", "delivered"].includes(st);
     }
 
     function isAdminApprovedOrder(ord) {
@@ -489,6 +506,7 @@
     }
 
     function jumpToReadySlips() {
+      closeFullDetail();
       switchTab("orders");
       document.getElementById("sec-orders")?.scrollIntoView({ behavior: "smooth" });
     }
@@ -527,17 +545,21 @@
       const events = allOrders.slice(0, 6).map(o => {
         const lot = lotById[o.lot_id] || {};
         const st = String(o.delivery_status || "booked").toLowerCase();
+        const rejected = isRejectedOrder(o);
         const sellerDone = isSellerConfirmedOrder(o);
         const adminDone = isAdminApprovedOrder(o);
         const slipSent = isAdminSlipSentOrder(o);
 
         let badge = "New Order → Awaiting Seller";
         let badgeCls = "bg-amber-400/20 text-amber-300";
-        if (st === "delivered") {
+        if (rejected) {
+          badge = "Seller: Naa / Rejected";
+          badgeCls = "bg-rose-500/20 text-rose-300";
+        } else if (st === "delivered") {
           badge = "Done / Delivered ✓";
           badgeCls = "bg-emerald-500/20 text-emerald-300";
         } else if (sellerDone && (!adminDone || !slipSent)) {
-          badge = "Seller Confirmed → Send Slip";
+          badge = "Seller: Haan ✓ → Send Slip";
           badgeCls = "bg-sky-500/20 text-sky-300";
         } else if (adminDone) {
           badge = "Slip Approved / Sent ✓";
@@ -545,13 +567,13 @@
         }
 
         return `
-          <div onclick="openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-950 hover:border-orange-400/60 border border-slate-800 rounded-xl p-3 space-y-1">
+          <div role="button" tabindex="0" onclick="openFullOrderDetail('${o.id}')" onkeydown="if(event.key==='Enter') openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-950 hover:bg-slate-900 hover:border-orange-400 transition border border-slate-800 rounded-xl p-3 space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-black text-white truncate">${esc(o.blind_slip_code || "LTX-SLIP")}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${badge}</span>
             </div>
-            <p class="text-slate-300 font-semibold truncate">${esc(toTitleCase(lot.title || "Order Item"))} • Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-            <p class="text-[10px] text-slate-400">${esc(formatDateTime(o.created_at))}</p>
+            <p class="text-slate-300 font-semibold truncate">${esc(toTitleCase(lot.title || "Order Item"))} • ${esc(getBookedQtyTextForLot(lot))} • Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
+            <p class="text-[10px] text-orange-300">Click kar ke order &amp; slip kholein →</p>
           </div>
         `;
       });
@@ -564,12 +586,14 @@
 
     function updateBlinkAlerts() {
       const actionNeededOrders = allOrders.filter(o => {
+        if (isRejectedOrder(o)) return false;
         const st = String(o.delivery_status || "").toLowerCase();
         if (["delivered", "lost", "cancelled"].includes(st)) return false;
         return !isSellerConfirmedOrder(o) || !isAdminApprovedOrder(o) || !isAdminSlipSentOrder(o);
       });
 
       const readyForAdminSlip = allOrders.filter(o => {
+        if (isRejectedOrder(o)) return false;
         const st = String(o.delivery_status || "").toLowerCase();
         if (["delivered", "lost", "cancelled"].includes(st)) return false;
         return isSellerConfirmedOrder(o) && (!isAdminApprovedOrder(o) || !isAdminSlipSentOrder(o));
@@ -623,7 +647,7 @@
         if (cat !== "ALL" && lot.category !== cat) return false;
         if (mode !== "ALL" && (lot.mode || "lot") !== mode) return false;
         if (st === "cracked" && String(o.delivery_status || "").toLowerCase() !== "delivered") return false;
-        if (st === "lost" && String(o.delivery_status || "").toLowerCase() !== "lost") return false;
+        if (st === "lost" && !isRejectedOrder(o)) return false;
         if (q) {
           const hay = `${o.blind_slip_code || ""} ${lot.title || ""} ${buyer.full_name || ""} ${buyer.phone || ""} ${seller.full_name || ""} ${seller.phone || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -641,7 +665,7 @@
       orders.forEach(o => {
         const st = String(o.delivery_status || "").toLowerCase();
         const lot = lotById[o.lot_id] || {};
-        if (st === "lost" || st === "cancelled") {
+        if (isRejectedOrder(o) || st === "lost" || st === "cancelled") {
           lost++;
         } else {
           gmv += Number(o.final_price || 0);
@@ -715,16 +739,20 @@
         const seller = userById[lot.seller_id] || {};
         const isBulkLot = (lot.mode || "lot") !== "single";
         const modeTag = isBulkLot ? "Bulk Lot (100% Blind-Drop)" : "1–2 Pc / Single";
+        const bookedQty = getBookedQtyTextForLot(lot);
+        const rejected = isRejectedOrder(o);
         const sellerDone = isSellerConfirmedOrder(o);
         const isApproved = isAdminApprovedOrder(o);
         const isSlipSent = isAdminSlipSentOrder(o);
-        const needsBlink = !["delivered", "lost", "cancelled"].includes(String(o.delivery_status || "").toLowerCase()) && (!sellerDone || !isApproved || !isSlipSent);
+        const needsBlink = !rejected && !["delivered", "lost", "cancelled"].includes(String(o.delivery_status || "").toLowerCase()) && (!sellerDone || !isApproved || !isSlipSent);
 
-        const stageLabel = !sellerDone
-          ? "1. Awaiting Seller Confirmation"
-          : (!isApproved
-            ? "2. Seller Confirmed → Ready for Admin Slip"
-            : (!isSlipSent ? "3. Approved → Send Slip" : "Slip Sent ✓"));
+        const stageLabel = rejected
+          ? "Seller: Naa / Rejected"
+          : (!sellerDone
+            ? "1. Awaiting Seller Haan/Naa"
+            : (!isApproved
+              ? "2. Seller Haan ✓ → Approve Slip"
+              : (!isSlipSent ? "3. Approved → Send Slip" : "Slip Sent ✓")));
 
         return `
           <div onclick="openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 border ${needsBlink ? "border-amber-400 slip-blink-alert" : "border-slate-800"} rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -732,10 +760,10 @@
               <div class="flex flex-wrap items-center gap-2 text-[10px]">
                 <span class="font-black text-orange-400 text-xs">${esc(o.blind_slip_code || "LTX-SLIP")}</span>
                 <span class="px-2.5 py-0.5 rounded-full font-extrabold ${isBulkLot ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}">${modeTag}</span>
-                <span class="px-2 py-0.5 rounded-full font-bold ${isApproved && isSlipSent ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-400/20 text-amber-300"}">${stageLabel}</span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${rejected ? "bg-rose-500/20 text-rose-300" : (isApproved && isSlipSent ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-400/20 text-amber-300")}">${stageLabel}</span>
                 <span class="text-slate-400">${esc(formatDateTime(o.created_at))}</span>
               </div>
-              <p class="text-sm font-black text-white">${esc(toTitleCase(lot.title || "Booked Item"))}</p>
+              <p class="text-sm font-black text-white">${esc(toTitleCase(lot.title || "Booked Item"))} • <span class="text-xs text-amber-300 font-bold">${esc(bookedQty)}</span></p>
               <p class="text-[11px] text-slate-300">
                 <strong>Buyer (Admin View):</strong> ${esc(buyer.full_name || "Buyer")} (${esc(buyer.phone || "—")}) • <strong>Seller:</strong> ${esc(seller.full_name || "Seller")} (${esc(seller.phone || "—")})
               </p>
@@ -745,9 +773,9 @@
             <div class="text-right space-y-1.5" onclick="event.stopPropagation()">
               <p class="text-sm font-black text-orange-400">Rs. ${Number(o.final_price || 0).toLocaleString()} <span class="text-[10px] uppercase text-slate-400">(${esc(o.delivery_status || "booked")})</span></p>
               <div class="flex flex-wrap justify-end gap-1.5">
-                ${!isApproved ? `<button type="button" onclick="approveOrderGate('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">${sellerDone ? "Approve &amp; Unlock Slip ✓" : "Force Approve ✓"}</button>` : ""}
-                ${isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${o.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">Send / Mark Slip Sent ✓</button>` : ""}
-                ${String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[11px]">Mark Done / Delivered</button>` : ""}
+                ${!rejected && !isApproved ? `<button type="button" onclick="approveOrderGate('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">${sellerDone ? "Approve &amp; Unlock Slip ✓" : "Force Approve ✓"}</button>` : ""}
+                ${!rejected && isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${o.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">Send / Mark Slip Sent ✓</button>` : ""}
+                ${!rejected && String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[11px]">Mark Done / Delivered</button>` : ""}
                 <button type="button" onclick="openFullOrderDetail('${o.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1 rounded-lg text-[11px]">Full Slip →</button>
               </div>
             </div>
@@ -817,6 +845,8 @@
       const seller = allUsers.find(u => String(u.id) === String(lot.seller_id)) || {};
       const isBulkLot = (lot.mode || "lot") !== "single";
       const modeTag = isBulkLot ? "Bulk Lot (100% Blind-Drop)" : "1–2 Pc / Single";
+      const bookedQty = getBookedQtyTextForLot(lot);
+      const rejected = isRejectedOrder(ord);
       const sellerDone = isSellerConfirmedOrder(ord);
       const isApproved = isAdminApprovedOrder(ord);
       const isSlipSent = isAdminSlipSentOrder(ord);
@@ -831,9 +861,9 @@
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2 text-xs">
             <h3 class="text-sm font-black text-orange-300">Admin Full Order &amp; Party Details</h3>
             <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} (${esc(lot.category || "")})</p>
-            <p><strong>Specs / Qty:</strong> ${esc(lot.sizes_or_qty || "—")}</p>
+            <p><strong>Booked Qty:</strong> ${esc(bookedQty)}</p>
             <p><strong>Final Order Price:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} (Seller Base: Rs. ${Number(lot.base_rate || 0).toLocaleString()})</p>
-            <p><strong>Seller Confirm:</strong> ${sellerDone ? "YES ✓" : "Awaiting Seller"} • <strong>Approved:</strong> ${isApproved ? "YES ✓" : "PENDING"} • <strong>Slip Sent:</strong> ${isSlipSent ? "YES ✓" : "NO"}</p>
+            <p><strong>Seller Haan/Naa:</strong> ${rejected ? "Naa / Rejected ✕" : (sellerDone ? "Haan ✓" : "Awaiting Seller")} • <strong>Approved:</strong> ${isApproved ? "YES ✓" : "PENDING"} • <strong>Slip Sent:</strong> ${isSlipSent ? "YES ✓" : "NO"}</p>
             <div class="pt-2 border-t border-slate-800 space-y-1">
               <p class="text-sky-300 font-bold">Buyer (Admin Only):</p>
               <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
@@ -845,9 +875,9 @@
               <p class="text-slate-400">${esc(seller.zone || "—")}</p>
             </div>
             <div class="pt-3 flex flex-wrap gap-2">
-              ${!isApproved ? `<button type="button" onclick="approveOrderGate('${ord.id}')" class="bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Approve Order ✓</button>` : ""}
-              ${isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${ord.id}')" class="bg-sky-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send / Mark Slip Sent ✓</button>` : ""}
-              ${String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${ord.id}')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Done / Delivered ✓</button>` : ""}
+              ${!rejected && !isApproved ? `<button type="button" onclick="approveOrderGate('${ord.id}')" class="bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Approve Order ✓</button>` : ""}
+              ${!rejected && isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${ord.id}')" class="bg-sky-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send / Mark Slip Sent ✓</button>` : ""}
+              ${!rejected && String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${ord.id}')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Done / Delivered ✓</button>` : ""}
             </div>
           </div>
 
@@ -857,7 +887,7 @@
               <span class="px-2 py-0.5 rounded bg-gray-900 text-white text-[10px] font-bold">${modeTag}</span>
             </div>
             <p><strong>Slip Ref:</strong> ${esc(ord.blind_slip_code)}</p>
-            <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))}</p>
+            <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} • <strong>Booked Qty:</strong> ${esc(bookedQty)}</p>
             <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()}</p>
             ${isBulkLot
               ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1">
@@ -878,7 +908,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-function openFullLotDetail(lotId) {
+    function openFullLotDetail(lotId) {
       const lot = allLots.find(l => String(l.id) === String(lotId));
       if (!lot) return;
       const seller = allUsers.find(u => String(u.id) === String(lot.seller_id)) || {};
@@ -969,6 +999,7 @@ function openFullLotDetail(lotId) {
       document.getElementById("full-detail-page").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
     function closeFullDetail() {
       document.getElementById("full-detail-page").classList.add("hidden");
       document.getElementById("main-dashboard").classList.remove("hidden");
@@ -1008,7 +1039,7 @@ function openFullLotDetail(lotId) {
         if (!byMonth[ym]) byMonth[ym] = { cracked: 0, lost: 0, gmv: 0, base: 0 };
         const st = String(o.delivery_status || "").toLowerCase();
         const lot = lotById[o.lot_id] || {};
-        if (st === "lost" || st === "cancelled") {
+        if (isRejectedOrder(o) || st === "lost" || st === "cancelled") {
           byMonth[ym].lost++;
         } else {
           byMonth[ym].gmv += Number(o.final_price || 0);
@@ -1117,12 +1148,12 @@ function openFullLotDetail(lotId) {
 
       const wb = XLSX.utils.book_new();
       const wsOrders = XLSX.utils.aoa_to_sheet([
-        ["Slip Code", "Date", "Mode", "Item", "Buyer", "Buyer Phone", "Seller", "Seller Phone", "Price (PKR)", "Status"],
+        ["Slip Code", "Date", "Mode", "Item", "Booked Qty", "Buyer", "Buyer Phone", "Seller", "Seller Phone", "Price (PKR)", "Status"],
         ...allOrders.map(o => {
           const lot = lotById[o.lot_id] || {};
           const buyer = userById[o.buyer_id] || {};
           const seller = userById[lot.seller_id] || {};
-          return [o.blind_slip_code, formatDateTime(o.created_at), lot.mode || "lot", lot.title || "", buyer.full_name || "", buyer.phone || "", seller.full_name || "", seller.phone || "", Number(o.final_price || 0), o.delivery_status || ""];
+          return [o.blind_slip_code, formatDateTime(o.created_at), lot.mode || "lot", lot.title || "", getBookedQtyTextForLot(lot), buyer.full_name || "", buyer.phone || "", seller.full_name || "", seller.phone || "", Number(o.final_price || 0), o.delivery_status || ""];
         })
       ]);
       XLSX.utils.book_append_sheet(wb, wsOrders, "Orders_&_Slips");

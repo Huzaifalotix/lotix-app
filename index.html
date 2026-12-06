@@ -37,7 +37,7 @@
       padding: 14px;
     }
     @media print {
-      #login-screen, header, #view-deals, #view-sell, #view-seller-orders, #view-notifications, #view-account, #cart-modal, #legal-modal, #collab-modal, #booking-modal, #seller-proposal-modal, #guide-modal, #messages-modal, .no-print {
+      #login-screen, header, #view-deals, #view-sell, #view-seller-orders, #view-notifications, #view-account, #cart-modal, #legal-modal, #collab-modal, #booking-modal, #seller-proposal-modal, #guide-modal, #messages-modal, #order-detail-modal, .no-print {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
@@ -330,7 +330,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div><label class="block text-xs font-semibold text-orange-300 mb-1">Items / Lot Category</label><select id="sel-lot-cat" onchange="toggleCustom('sel-lot-cat', 'sel-lot-cat-other')" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select><input type="text" id="sel-lot-cat-other" placeholder="Lot / Item category..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>
               <div><label class="block text-xs font-semibold text-slate-300 mb-1">Quantity</label><div class="flex gap-2"><input type="number" id="sel-qty-num" min="1" placeholder="e.g. 1 ya 500" required class="w-1/2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /><select id="sel-qty-unit" class="w-1/2 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm text-white"><option value="Pairs">Pairs</option><option value="Pcs">Pcs</option><option value="Dozens">Dozens</option><option value="Cartons">Cartons</option><option value="Sets">Sets</option></select></div></div>
-              <div><label class="block text-xs font-semibold text-slate-300 mb-1">Item / Lot Title</label><input type="text" id="sel-title" placeholder="e.g. Loafer / Matte Lipstick" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" /></div>
+              <div><label class="block text-xs font-semibold text-slate-300 mb-1">Item / Lot Title</label><input type="text" id="sel-title" placeholder="e.g. Loafer / Matte Lipstick" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
             </div>
 
             <div class="bg-slate-950 border border-orange-400/30 rounded-2xl p-4 space-y-3">
@@ -389,7 +389,7 @@
         </div>
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Bulk Lot mein buyer ki identity 100% hidden rehti hai; admin approval ke baad slip unlock hoti hai</p></div>
+            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Pehle seller Haan/Naa mein jawab deta hai, phir admin slip unlock/send karta hai</p></div>
             <button type="button" onclick="loadSellerOrdersFlow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Orders</button>
           </div>
           <div id="seller-incoming-orders" class="space-y-2.5 pt-1"><p class="text-xs text-slate-400">Number daal kar Load Orders dabayein.</p></div>
@@ -444,6 +444,20 @@
   </div>
 
   <!-- MODALS -->
+  <div id="order-detail-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Booked Order Details</span>
+          <h3 id="odm-title" class="text-base font-black text-white mt-1"></h3>
+        </div>
+        <button type="button" onclick="closeOrderDetailModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
+      </div>
+      <div id="odm-body" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-slate-200"></div>
+      <button type="button" onclick="closeOrderDetailModal()" class="w-full py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button>
+    </div>
+  </div>
+
   <div id="messages-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3"><div><span class="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">Messages &amp; Q&amp;A</span><h3 class="text-base font-black text-white mt-1">In-App Conversations &amp; Updates</h3></div><button type="button" onclick="closeMessagesModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button></div>
@@ -571,14 +585,14 @@
       { topic: "account", q: "Phone code / OTP na aaye ya password bhool jayein to kya karein?", a: "Login screen par 'Send OTP' dabayein ya 'Forgot Password?' par click kar ke apna 11-digit WhatsApp number aur naya password set karein." },
       { topic: "buying", q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?", a: "Bulk Lots wholesale/shop stock ke liye aur Single / 1–2 Pcs kam pieces ya trial ke liye hai." },
       { topic: "buying", q: "Seller se kisi item ke baare mein sawal kaise poochhein?", a: "Kisi bhi item card par click karein aur neeche 'Ask Seller / Q&A' box se sawal bhej dein." },
-      { topic: "seller", q: "Admin approval aur 24–48h direct payout kaise kaam karte hain?", a: "Order book hone ke baad Admin approve karta hai to seller slip generate hoti hai; delivery ke 24–48h mein direct payout track hota hai." },
+      { topic: "seller", q: "Admin approval aur 24–48h direct payout kaise kaam karte hain?", a: "Order book hone ke baad seller confirm karta hai aur Admin slip approve/send karta hai; delivery ke 24–48h mein direct payout track hota hai." },
       { topic: "delivery", q: "Parcel kharab ya galat ho to kitni der mein report karni chahiye?", a: "Seller dispatch se pehle photo/video proof rakhta hai; buyer milne ke 2 ghanton ke andar photo/video proof ke sath report kare." }
     ];
 
     const GUIDE_STEPS = [
       { title: "Step 1: Bulk Lot vs 1–2 Pc Chunein", desc: "Marketplace mein 'Bulk Lots' wholesale stock aur 'Single / 1–2 Pcs' kam pieces ke liye hai." },
       { title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein", desc: "Item card par click kar ke Q&A se sawal poochhein ya '+ Cart' / 'Book' karein." },
-      { title: "Step 3: Admin Approval, Slip & 24–48h Payout", desc: "Admin approval ke baad slip unlock hoti hai aur delivery ke 24–48h mein direct payout track hota hai." },
+      { title: "Step 3: Seller Confirm, Admin Slip & 24–48h Payout", desc: "Seller Haan/Naa jawab deta hai, Admin slip unlock/send karta hai aur delivery ke 24–48h mein payout track hota hai." },
       { title: "Step 4: 8 Delivered Orders = 75% OFF", desc: "Har delivered order par 1 stamp lagta hai; 8 delivered orders par 75% OFF reward milta hai." }
     ];
 
@@ -696,13 +710,47 @@
       renderDeals();
     }
 
+    function openOrderDetailModal(notifId) {
+      const n = notificationsList.find(item => String(item.id) === String(notifId));
+      const modal = document.getElementById('order-detail-modal');
+      if (!modal) return;
+      if (!n || !n.orderMeta) {
+        if (n?.targetView) switchAppView(n.targetView);
+        return;
+      }
+      const m = n.orderMeta;
+      document.getElementById('odm-title').textContent = `${m.slipCode || 'LTX'} • ${toTitleCase(m.itemTitle || 'Booked Order')}`;
+      document.getElementById('odm-body').innerHTML = `
+        <p><strong>Item:</strong> ${esc(toTitleCase(m.itemTitle || 'Item'))}</p>
+        <p><strong>Booked Qty:</strong> ${esc(m.bookedQty || '1 Unit')}</p>
+        <p><strong>Type:</strong> ${esc(m.modeLabel || 'Order')}</p>
+        <p><strong>Amount:</strong> Rs. ${Number(m.price || 0).toLocaleString()}</p>
+        <p><strong>Status:</strong> ${esc(m.status || 'Booked')}</p>
+        <p><strong>Booked At:</strong> ${esc(m.time || n.time || '—')}</p>
+        ${m.buyerName ? `<p><strong>Customer:</strong> ${esc(m.buyerName)} (${esc(m.buyerPhone || '')})</p>` : ''}
+        ${m.address ? `<p><strong>Address:</strong> ${esc(m.address)}</p>` : ''}
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function closeOrderDetailModal() {
+      document.getElementById('order-detail-modal')?.classList.add('hidden');
+    }
+
     function loadNotifications() {
       try { notificationsList = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]'); } catch (_) { notificationsList = []; }
       updateNotifBadge(); renderNotificationsFeed();
     }
 
-    function pushNotification(title, detail, targetView = 'seller-orders') {
-      notificationsList.unshift({ id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 1000), title, detail, targetView, time: formatDateTime(new Date()) });
+    function pushNotification(title, detail, targetView = 'account', orderMeta = null) {
+      notificationsList.unshift({
+        id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        title,
+        detail,
+        targetView,
+        orderMeta,
+        time: formatDateTime(new Date())
+      });
       notificationsList = notificationsList.slice(0, 50);
       localStorage.setItem(NOTIF_KEY, JSON.stringify(notificationsList));
       updateNotifBadge(); renderNotificationsFeed();
@@ -713,7 +761,16 @@
     function renderNotificationsFeed() {
       const box = document.getElementById('notifications-feed-list'); if (!box) return;
       if (!notificationsList.length) { box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi naya notification nahi hai.</div>`; return; }
-      box.innerHTML = notificationsList.map(n => `<div onclick="switchAppView('${esc(n.targetView || 'seller-orders')}')" class="cursor-pointer bg-slate-900 hover:border-amber-400/60 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3 text-xs"><div class="space-y-1"><p class="font-bold text-amber-300 text-sm">${esc(n.title)}</p><p class="text-slate-300">${esc(n.detail)}</p><p class="text-[10px] text-slate-500">${esc(n.time)}</p></div><span class="text-[11px] font-bold text-orange-300 shrink-0">Open →</span></div>`).join('');
+      box.innerHTML = notificationsList.map(n => `
+        <div onclick="${n.orderMeta ? `openOrderDetailModal('${esc(n.id)}')` : `switchAppView('${esc(n.targetView || 'account')}')`}" class="cursor-pointer bg-slate-900 hover:border-amber-400/60 border border-slate-800 rounded-2xl p-4 flex items-start justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <p class="font-bold text-amber-300 text-sm">${esc(n.title)}</p>
+            <p class="text-slate-300">${esc(n.detail)}</p>
+            <p class="text-[10px] text-slate-500">${esc(n.time)}</p>
+          </div>
+          <span class="text-[11px] font-bold text-orange-300 shrink-0">${n.orderMeta ? 'Order Details →' : 'Open →'}</span>
+        </div>
+      `).join('');
     }
 
     async function refreshNotificationsFeed() { await loadDeals(); if (currentUser?.phone) await loadMyLots(); renderNotificationsFeed(); }
@@ -729,6 +786,14 @@
       const m = String(qtyStr || '').trim().match(/^(\d+)\s*(.*)$/);
       if (!m) return null;
       return { count: Number(m[1]), unit: (m[2] || 'Pcs').trim() };
+    }
+
+    function getOrderDecrementQty(lotObj, fallbackQty = 1) {
+      if ((lotObj?.mode || 'lot') === 'lot') {
+        const q = parseQtyFromText(parseDealStructured(lotObj?.sizes_or_qty || '').qty);
+        return q ? Math.max(1, q.count) : Math.max(1, fallbackQty);
+      }
+      return Math.max(1, fallbackQty);
     }
 
     function decrementLotQtyInSpecs(sizesOrQty, bookQty = 1) {
@@ -752,7 +817,8 @@
     function applyQuantityMinusLocally(lotId, bookQty = 1) {
       const demoItem = demoDealsState.find(d => String(d.id) === String(lotId));
       if (demoItem) {
-        const dec = decrementLotQtyInSpecs(demoItem.sizes_or_qty, bookQty);
+        const qtyToMinus = getOrderDecrementQty(demoItem, bookQty);
+        const dec = decrementLotQtyInSpecs(demoItem.sizes_or_qty, qtyToMinus);
         demoItem.sizes_or_qty = dec.updatedSpecs;
         if (dec.remaining <= 0) demoItem.status = 'reserved';
         rebuildAllLiveLots(); cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderDeals();
@@ -760,7 +826,8 @@
       }
       const target = dbLiveLots.find(l => String(l.id) === String(lotId));
       if (!target) return 0;
-      const dec = decrementLotQtyInSpecs(target.sizes_or_qty, bookQty);
+      const qtyToMinus = getOrderDecrementQty(target, bookQty);
+      const dec = decrementLotQtyInSpecs(target.sizes_or_qty, qtyToMinus);
       if (dec.remaining <= 0) dbLiveLots = dbLiveLots.filter(l => String(l.id) !== String(lotId));
       else target.sizes_or_qty = dec.updatedSpecs;
       rebuildAllLiveLots(); cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderDeals();
@@ -1064,7 +1131,7 @@
       footer.classList.remove('hidden');
     }
 
-    function saveLocalDemoOrder(slip, lotObj, finalPrice, buyerName, buyerPhone, fullAddr) {
+    function saveLocalDemoOrder(slip, lotObj, finalPrice, buyerName, buyerPhone, fullAddr, bookedQty = '1 Pc Booked') {
       try {
         const list = JSON.parse(localStorage.getItem(DEMO_ORDERS_KEY) || '[]');
         list.unshift({
@@ -1072,16 +1139,38 @@
           slip_code: slip,
           lot_title: lotObj.title,
           lot_mode: lotObj.mode,
+          booked_qty: bookedQty,
           final_price: finalPrice,
           buyer_name: buyerName,
           buyer_phone: buyerPhone,
           buyer_zone: fullAddr,
-          status: 'Booked (Demo)',
+          status: 'Booked',
           booked_at: formatDateTime(new Date())
         });
         localStorage.setItem(DEMO_ORDERS_KEY, JSON.stringify(list.slice(0, 30)));
         renderBuyerMyOrders();
       } catch (_) {}
+    }
+
+    function openSavedOrderModalBySlip(slipCode) {
+      let demoOrders = [];
+      try { demoOrders = JSON.parse(localStorage.getItem(DEMO_ORDERS_KEY) || '[]'); } catch (_) { demoOrders = []; }
+      const o = demoOrders.find(x => x.slip_code === slipCode);
+      if (!o) return;
+      const modal = document.getElementById('order-detail-modal');
+      if (!modal) return;
+      document.getElementById('odm-title').textContent = `${o.slip_code} • ${toTitleCase(o.lot_title)}`;
+      document.getElementById('odm-body').innerHTML = `
+        <p><strong>Item:</strong> ${esc(toTitleCase(o.lot_title))}</p>
+        <p><strong>Booked Qty:</strong> ${esc(o.booked_qty || '1 Pc Booked')}</p>
+        <p><strong>Type:</strong> ${o.lot_mode === 'single' ? '1–2 Pc / Single' : 'Bulk Lot'}</p>
+        <p><strong>Amount:</strong> Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
+        <p><strong>Status:</strong> ${esc(o.status)}</p>
+        <p><strong>Booked At:</strong> ${esc(o.booked_at)}</p>
+        <p><strong>Customer:</strong> ${esc(o.buyer_name || '')} (${esc(o.buyer_phone || '')})</p>
+        <p><strong>Address:</strong> ${esc(o.buyer_zone || '')}</p>
+      `;
+      modal.classList.remove('hidden');
     }
 
     function renderBuyerMyOrders() {
@@ -1091,22 +1180,23 @@
       try { demoOrders = JSON.parse(localStorage.getItem(DEMO_ORDERS_KEY) || '[]'); } catch (_) { demoOrders = []; }
 
       if (!demoOrders.length) {
-        box.innerHTML = `<p class="font-bold text-white">My Booked Orders</p><p class="text-[11px] text-slate-400">Abhi koi demo order book nahi hua.</p>`;
+        box.innerHTML = `<p class="font-bold text-white">My Booked Orders</p><p class="text-[11px] text-slate-400">Abhi koi order book nahi hua.</p>`;
         return;
       }
 
       box.innerHTML = `
-        <p class="font-bold text-white">My Booked Orders (Buyer Receipt — Demo)</p>
+        <p class="font-bold text-white">My Booked Orders (Customer Details)</p>
         <div class="space-y-2">
           ${demoOrders.map(o => `
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-              <div>
+            <div onclick="openSavedOrderModalBySlip('${esc(o.slip_code)}')" class="cursor-pointer bg-slate-950 hover:border-orange-400 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5">
                 <p class="font-bold text-orange-300">${esc(o.slip_code)} • ${esc(toTitleCase(o.lot_title))}</p>
-                <p class="text-[10px] text-slate-400">${esc(o.booked_at)} • ${o.lot_mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</p>
+                <p class="text-[10px] text-slate-300">Booked Qty: <strong>${esc(o.booked_qty || '1 Pc Booked')}</strong> • ${o.lot_mode === 'single' ? '1–2 Pc' : 'Bulk Lot'}</p>
+                <p class="text-[10px] text-slate-400">${esc(o.booked_at)} • ${esc(o.buyer_zone || '')}</p>
               </div>
               <div class="text-right">
                 <p class="font-black text-white">Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-                <span class="text-[10px] font-bold text-emerald-300">${esc(o.status)}</span>
+                <span class="text-[10px] font-bold text-emerald-300">${esc(o.status)} • Details →</span>
               </div>
             </div>
           `).join('')}
@@ -1135,18 +1225,34 @@
         const lotObj = allLiveLots.find(l => String(l.id) === String(item.id));
         const finalPrice = Math.round(Number(item.price || 0) * factor);
         if (!lotObj) continue;
+        const qtyMinus = getOrderDecrementQty(lotObj, 1);
+        const isBulk = (lotObj.mode || 'lot') === 'lot';
+        const bookedQtyText = isBulk ? `Full Lot Booked (${parseDealStructured(lotObj.sizes_or_qty).qty || qtyMinus + ' Pcs'})` : `1 Pc / Pair Booked`;
+        const metaObj = {
+          slipCode: slip,
+          itemTitle: lotObj.title,
+          bookedQty: bookedQtyText,
+          modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
+          price: finalPrice,
+          status: 'Booked',
+          buyerName: name,
+          buyerPhone: phone,
+          address: fullAddr,
+          time: stampStr
+        };
         if (lotObj.isDemo) {
-          const rem = applyQuantityMinusLocally(item.id, 1);
-          saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr);
-          pushNotification(`[DEMO] Order Booked (${slip}) — ${toTitleCase(item.title)}`, `1 qty minus, remaining: ${rem}.`, 'account');
+          applyQuantityMinusLocally(item.id, qtyMinus);
+          saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText);
+          pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
           count++;
         } else if (buyer) {
-          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
           if (!error) {
-            const dec = decrementLotQtyInSpecs(lotObj.sizes_or_qty, 1);
+            const dec = decrementLotQtyInSpecs(lotObj.sizes_or_qty, qtyMinus);
             await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', item.id);
-            applyQuantityMinusLocally(item.id, 1);
-            pushNotification(`New Order Booked (${slip})`, `${toTitleCase(item.title)} — 1 qty minus, remaining: ${dec.remaining}`, 'seller-orders');
+            applyQuantityMinusLocally(item.id, qtyMinus);
+            saveLocalDemoOrder(slip, lotObj, finalPrice, name, phone, fullAddr, bookedQtyText);
+            pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
             count++;
           }
         }
@@ -1215,7 +1321,7 @@
       grid.innerHTML = filtered.map(lot => {
         const price = calcPrice(lot.base_rate, lot.markup_pct); const info = parseDealStructured(lot.sizes_or_qty);
         const qaCount = parseQAEntries(lot.sizes_or_qty).length; const offAmt = info.origWorth && info.origWorth > price ? (info.origWorth - price) : 0;
-        return `<div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 transition border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3.5"><div class="space-y-2.5">${renderCardMedia(info.mediaUrl, lot.title)}<div class="flex items-center justify-between gap-1 text-[10px]"><span class="bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full font-bold">${esc(lot.category || 'General')}</span>${info.offPct ? `<span class="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full font-extrabold">${info.offPct}% OFF${offAmt > 0 ? ' • Rs. ' + offAmt.toLocaleString() + ' OFF' : ''}</span>` : `<span class="text-slate-400">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span>`}</div><h3 class="font-bold text-white text-base leading-snug">${esc(toTitleCase(lot.title || 'Stock Item'))}</h3><div class="flex flex-wrap items-center justify-between gap-1.5"><span class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-semibold">${lot.mode === 'single' ? (info.brandBadge ? 'Shop: ' + esc(info.brandBadge) : '1–2 Pc Verified') : 'Blind-Drop • 24–48h Payout'}</span>${lot.isDemo ? `<span class="text-[10px] bg-amber-400/15 text-amber-300 px-2 py-0.5 rounded-md font-bold">DEMO</span>` : (qaCount ? `<span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">${qaCount} Q&amp;A</span>` : '')}</div><p class="text-[10px] text-slate-400">Uploaded: ${esc(formatDateTime(lot.created_at))}</p><div class="flex flex-wrap gap-1.5">${[info.qty, ...info.buyerSpecs.slice(0,2)].filter(Boolean).map(c => `<span class="bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-[11px] font-semibold">${esc(c)}</span>`).join('')}</div></div><div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2"><div>${info.origWorth ? `<p class="text-[11px] text-slate-500 line-through">Original: Rs. ${info.origWorth.toLocaleString()}</p>` : ''}<p class="text-lg font-black text-orange-400">Rs. ${price.toLocaleString()}</p>${offAmt > 0 ? `<p class="text-[10px] font-bold text-emerald-300">Rs. ${offAmt.toLocaleString()} Bachat</p>` : ''}</div><div class="flex items-center gap-1.5" onclick="event.stopPropagation()"><button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-2.5 py-2 rounded-xl text-xs">+ Cart</button><button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs">Book</button></div></div></div>`;
+        return `<div onclick="openBuyerDetail('${lot.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 transition border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3.5"><div class="space-y-2.5">${renderCardMedia(info.mediaUrl, lot.title)}<div class="flex items-center justify-between gap-1 text-[10px]"><span class="bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full font-bold">${esc(lot.category || 'General')}</span>${info.offPct ? `<span class="bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full font-extrabold">${info.offPct}% OFF${offAmt > 0 ? ' • Rs. ' + offAmt.toLocaleString() + ' OFF' : ''}</span>` : `<span class="text-slate-400">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span>`}</div><h3 class="font-bold text-white text-base leading-snug">${esc(toTitleCase(lot.title || 'Stock Item'))}</h3><div class="flex flex-wrap items-center justify-between gap-1.5"><span class="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-md font-semibold">${lot.mode === 'single' ? (info.brandBadge ? 'Shop: ' + esc(info.brandBadge) : '1–2 Pc Verified') : 'Full Lot • Blind-Drop • 24–48h Payout'}</span>${lot.isDemo ? `<span class="text-[10px] bg-amber-400/15 text-amber-300 px-2 py-0.5 rounded-md font-bold">DEMO</span>` : (qaCount ? `<span class="text-[10px] bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">${qaCount} Q&amp;A</span>` : '')}</div><p class="text-[10px] text-slate-400">Uploaded: ${esc(formatDateTime(lot.created_at))}</p><div class="flex flex-wrap gap-1.5">${[info.qty, ...info.buyerSpecs.slice(0,2)].filter(Boolean).map(c => `<span class="bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1 rounded-lg text-[11px] font-semibold">${esc(c)}</span>`).join('')}</div></div><div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2"><div>${info.origWorth ? `<p class="text-[11px] text-slate-500 line-through">Original: Rs. ${info.origWorth.toLocaleString()}</p>` : ''}<p class="text-lg font-black text-orange-400">Rs. ${price.toLocaleString()}</p>${offAmt > 0 ? `<p class="text-[10px] font-bold text-emerald-300">Rs. ${offAmt.toLocaleString()} Bachat</p>` : ''}</div><div class="flex items-center gap-1.5" onclick="event.stopPropagation()"><button type="button" onclick="addToCart('${lot.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-2.5 py-2 rounded-xl text-xs">+ Cart</button><button type="button" onclick="openBook('${lot.id}')" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs">Book</button></div></div></div>`;
       }).join('');
     }
 
@@ -1260,24 +1366,41 @@
       if (!name || !phone || !zone) return alert("Naam, WhatsApp number aur City/Area likhein.");
       const base = calcPrice(bookedLot.base_rate, bookedLot.markup_pct); const wasReady = loyaltyStamps >= LOYALTY_GOAL; const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
       const finalPrice = wasReady ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base;
+      const qtyMinus = getOrderDecrementQty(bookedLot, 1);
+      const isBulk = (bookedLot.mode || 'lot') === 'lot';
+      const bookedQtyText = isBulk ? `Full Lot Booked (${parseDealStructured(bookedLot.sizes_or_qty).qty || qtyMinus + ' Pcs'})` : `1 Pc / Pair Booked`;
+      const stampStr = formatDateTime(new Date());
+      const metaObj = {
+        slipCode: slip,
+        itemTitle: bookedLot.title,
+        bookedQty: bookedQtyText,
+        modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
+        price: finalPrice,
+        status: 'Booked',
+        buyerName: name,
+        buyerPhone: phone,
+        address: fullAddr,
+        time: stampStr
+      };
 
       if (bookedLot.isDemo) {
-        const rem = applyQuantityMinusLocally(bookedLot.id, 1);
-        saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr);
-        pushNotification(`[DEMO] Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `1 qty minus, remaining stock: ${rem}.`, 'account');
-        alert(`[DEMO] Order Lock Ho Gaya! Ref: ${slip}\nQuantity minus ho gayi hai (Remaining: ${rem}).`);
+        applyQuantityMinusLocally(bookedLot.id, qtyMinus);
+        saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText);
+        pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+        alert(`Order Lock Ho Gaya! Ref: ${slip}\n${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`);
         closeModal(); closeBuyerDetail(); renderBuyerMyOrders(); return;
       }
 
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
-      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${formatDateTime(new Date())} | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
       if (oErr) return alert("Order Error: " + oErr.message);
 
-      const dec = decrementLotQtyInSpecs(bookedLot.sizes_or_qty, 1);
+      const dec = decrementLotQtyInSpecs(bookedLot.sizes_or_qty, qtyMinus);
       await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', bookedLot.id);
-      applyQuantityMinusLocally(bookedLot.id, 1);
-      pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `1 qty minus, remaining stock: ${dec.remaining}.`, 'seller-orders');
-      alert(`Order Lock Ho Gaya! Ref: ${slip}\nQuantity minus ho gayi hai (Remaining: ${dec.remaining}).`);
+      applyQuantityMinusLocally(bookedLot.id, qtyMinus);
+      saveLocalDemoOrder(slip, bookedLot, finalPrice, name, phone, fullAddr, bookedQtyText);
+      pushNotification(`Order Booked (${slip}) — ${toTitleCase(bookedLot.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
+      alert(`Order Lock Ho Gaya! Ref: ${slip}\n${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`);
       closeModal(); closeBuyerDetail(); loadDeals();
     }
 
@@ -1393,23 +1516,44 @@
 
     async function sellerConfirmOrderSlip(orderId) {
       const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle(); if (!ord) return;
-      if (!/OrderApproved:YES/i.test(String(ord.admin_notes || ''))) { alert("Pehle Admin is order ko approve karega, uske baad slip generate hogi."); return; }
       const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '');
-      await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}SellerConfirmed: ${formatDateTime(new Date())} | ReadyForSlip:YES` }).eq('id', orderId);
-      pushNotification(`Seller Confirmed Slip (${ord.blind_slip_code})`, 'Slip ready for dispatch.', 'seller-orders'); loadSellerOrdersFlow();
+      await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}SellerConfirmed:YES (${formatDateTime(new Date())}) | ReadyForSlip:YES` }).eq('id', orderId);
+      pushNotification(`Seller Confirmed Order (${ord.blind_slip_code})`, 'Awaiting Admin slip unlock/send.', 'seller-orders');
+      loadSellerOrdersFlow();
+    }
+
+    async function sellerRejectOrder(orderId) {
+      const reason = prompt("Order reject / 'Naa' karne ki wajah (optional):", "Stock available nahi hai");
+      if (reason === null) return;
+      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
+      if (!ord) return;
+      const cleanNote = String(ord.admin_notes || '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '').replace(/\s*\|\s*SellerRejected:[^|]+/gi, '');
+      const noteText = `${cleanNote ? cleanNote + ' | ' : ''}SellerConfirmed:NO | SellerRejected: ${toTitleCase(reason || 'Unavailable')} (${formatDateTime(new Date())})`;
+      await sb.from('orders').update({ delivery_status: 'cancelled', admin_notes: noteText }).eq('id', orderId);
+      if (ord.lot_id) {
+        await sb.from('lots').update({ status: 'live' }).eq('id', ord.lot_id);
+      }
+      pushNotification(`Seller Rejected Order (${ord.blind_slip_code})`, toTitleCase(reason || 'Unavailable'), 'seller-orders');
+      loadSellerOrdersFlow();
+      loadDeals();
     }
 
     function renderBlindDropSlipHTML(ord, lObj, b) {
       const isBulkLot = (lObj.mode || 'lot') !== 'single';
       const modeTag = isBulkLot ? 'Bulk Lot (100% Blind-Drop)' : '1–2 Pc / Single';
-      const qtyStr = parseDealStructured(lObj.sizes_or_qty || '').qty || '1 Unit';
+      const rawQty = parseDealStructured(lObj.sizes_or_qty || '').qty || '';
+      const unitMatch = rawQty.match(/\d+\s*(.+)/);
+      const unitWord = unitMatch ? unitMatch[1].trim() : ((lObj.category || '').includes('Footwear') ? 'Pairs' : 'Pc');
+      const bookedQtyLabel = isBulkLot
+        ? `Full Lot Booked (${rawQty || '1 Lot'})`
+        : `1 ${unitWord} Booked`;
       const postex = String(ord.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i)?.[1]?.trim() || 'Assigned via LOTIX Hub';
 
       const buyerBlock = isBulkLot
         ? `<p class="font-bold text-emerald-800">Consignee: LOTIX Blind-Drop Hub (Buyer Identity 100% Hidden)</p><p>Instruction: Parcel par sirf <strong>LOTIX (${esc(ord.blind_slip_code)})</strong> label lagayein. Direct payout 24–48h mein track hoga.</p>`
         : `<p><strong>Consignee (1–2 Pc):</strong> ${esc(toTitleCase(b.full_name || 'Buyer'))} (${esc(b.phone || '')})</p><p><strong>Delivery Area/Addr:</strong> ${esc(b.zone || 'Karachi')}</p>`;
 
-      return `<div class="lotix-slip-card text-[11px] space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-1.5"><span class="font-black text-xs">LOTIX DISPATCH SLIP • ${esc(ord.blind_slip_code)}</span><span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag}</span></div><p><strong>Item:</strong> ${esc(toTitleCase(lObj.title || ord.lot_title || 'Stock Item'))} • <strong>Qty:</strong> ${esc(qtyStr)}</p><p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Ref:</strong> ${esc(postex)}</p>${buyerBlock}</div>`;
+      return `<div class="lotix-slip-card text-[11px] space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-1.5"><span class="font-black text-xs">LOTIX DISPATCH SLIP • ${esc(ord.blind_slip_code)}</span><span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag}</span></div><p><strong>Item:</strong> ${esc(toTitleCase(lObj.title || ord.lot_title || 'Stock Item'))} • <strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p><p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Ref:</strong> ${esc(postex)}</p>${buyerBlock}</div>`;
     }
 
     async function loadSellerOrdersFlow() {
@@ -1454,24 +1598,38 @@
 
       box.innerHTML = orders.map(ord => {
         const notes = String(ord.admin_notes || '');
-        const adminApproved = /OrderApproved:YES/i.test(notes) || ['dispatched', 'delivered'].includes(String(ord.delivery_status || '').toLowerCase());
-        const confirmed = /SellerConfirmed:/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(String(ord.delivery_status || '').toLowerCase());
+        const statusLower = String(ord.delivery_status || '').toLowerCase();
+        const isRejected = /SellerConfirmed:NO/i.test(notes) || ['cancelled', 'lost'].includes(statusLower);
+        const sellerConfirmed = /SellerConfirmed:(?!NO)/i.test(notes) || /ReadyForSlip:YES/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(statusLower);
+        const adminApproved = /OrderApproved:YES/i.test(notes) || ['dispatched', 'delivered'].includes(statusLower);
         const b = bMap[ord.buyer_id] || {};
         const lObj = lotById[ord.lot_id] || {};
         const isBulkLot = (lObj.mode || 'lot') !== 'single';
         const modeTag = isBulkLot ? 'Bulk Lot' : '1–2 Pc / Single';
 
+        let actionBlock = '';
+        if (isRejected) {
+          actionBlock = `<p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">✕ Aapne is order par "Naa" mark kiya hai.</p>`;
+        } else if (!sellerConfirmed) {
+          actionBlock = `
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="sellerConfirmOrderSlip('${ord.id}')" class="bg-emerald-500 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Haan / Confirm Order ✓</button>
+              <button type="button" onclick="sellerRejectOrder('${ord.id}')" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-1.5 rounded-lg text-[11px]">Naa / Reject ✕</button>
+            </div>
+          `;
+        } else if (!adminApproved) {
+          actionBlock = `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">✓ Aapne "Haan" confirm kar diya (${modeTag}) — ab Admin slip bhejega/unlock karega.</p>`;
+        } else {
+          actionBlock = renderBlindDropSlipHTML(ord, lObj, b);
+        }
+
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="flex flex-wrap justify-between gap-2">
-              <span class="font-black text-orange-400">${adminApproved ? esc(ord.blind_slip_code) : 'SLIP LOCKED (Awaiting Admin)'} • ${esc(toTitleCase(lObj.title || 'Item'))} <span class="text-[10px] bg-slate-800 text-slate-200 px-2 py-0.5 rounded ml-1">${modeTag}</span></span>
+              <span class="font-black text-orange-400">${adminApproved ? esc(ord.blind_slip_code) : 'SLIP PENDING'} • ${esc(toTitleCase(lObj.title || 'Item'))} <span class="text-[10px] bg-slate-800 text-slate-200 px-2 py-0.5 rounded ml-1">${modeTag}</span></span>
               <span class="text-emerald-300 font-bold">Rs. ${Number(ord.final_price || 0).toLocaleString()}</span>
             </div>
-            ${!adminApproved
-              ? `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">⏳ Order book ho gaya (${modeTag}) — Admin approval ke baad slip unlock hogi.</p>`
-              : (!confirmed
-                ? `<button type="button" onclick="sellerConfirmOrderSlip('${ord.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Confirm (${modeTag}) &amp; Generate LOTIX Slip ✓</button>`
-                : renderBlindDropSlipHTML(ord, lObj, b))}
+            ${actionBlock}
           </div>
         `;
       }).join('');
