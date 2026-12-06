@@ -484,7 +484,7 @@
 
   <div id="cart-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3"><div><h3 class="text-lg font-bold text-white">Aapka Lotix Cart</h3><p class="text-[11px] text-slate-400">Multiple items ek sath select kar ke lock karein</p></div><button type="button" onclick="closeCartDrawer()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button></div>
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3"><div><h3 class="text-lg font-bold text-white">Aapka Lotix Cart</h3><p class="text-[11px] text-slate-400">+ / - se quantity set karein aur items lock karein</p></div><button type="button" onclick="closeCartDrawer()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button></div>
       <div id="cart-loyalty-box" class="bg-slate-950 border border-amber-400/35 rounded-2xl p-3.5 space-y-2"></div>
       <div id="cart-items-list" class="space-y-2.5"></div>
       <div id="cart-checkout-footer" class="hidden border-t border-slate-800 pt-3.5 space-y-3">
@@ -817,8 +817,7 @@
     function applyQuantityMinusLocally(lotId, bookQty = 1) {
       const demoItem = demoDealsState.find(d => String(d.id) === String(lotId));
       if (demoItem) {
-        const qtyToMinus = getOrderDecrementQty(demoItem, bookQty);
-        const dec = decrementLotQtyInSpecs(demoItem.sizes_or_qty, qtyToMinus);
+        const dec = decrementLotQtyInSpecs(demoItem.sizes_or_qty, bookQty);
         demoItem.sizes_or_qty = dec.updatedSpecs;
         if (dec.remaining <= 0) demoItem.status = 'reserved';
         rebuildAllLiveLots(); cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderDeals();
@@ -826,8 +825,7 @@
       }
       const target = dbLiveLots.find(l => String(l.id) === String(lotId));
       if (!target) return 0;
-      const qtyToMinus = getOrderDecrementQty(target, bookQty);
-      const dec = decrementLotQtyInSpecs(target.sizes_or_qty, qtyToMinus);
+      const dec = decrementLotQtyInSpecs(target.sizes_or_qty, bookQty);
       if (dec.remaining <= 0) dbLiveLots = dbLiveLots.filter(l => String(l.id) !== String(lotId));
       else target.sizes_or_qty = dec.updatedSpecs;
       rebuildAllLiveLots(); cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderDeals();
@@ -1090,17 +1088,77 @@
     }
     function nextPromoBanner() { activeAdIdx = (activeAdIdx + 1) % PROMO_BANNERS.length; renderPromoBanner(); }
 
-    function loadCartFromStorage() { try { cartItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (_) { cartItems = []; } updateCartBadge(); }
+    function loadCartFromStorage() {
+      try { cartItems = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch (_) { cartItems = []; }
+      cartItems = cartItems.map(i => ({
+        ...i,
+        unitPrice: Number(i.unitPrice ?? i.price ?? 0),
+        cartQty: Math.max(1, Number(i.cartQty) || 1),
+        maxQty: Math.max(1, Number(i.maxQty) || ((i.mode || 'lot') === 'lot' ? 1 : 10))
+      }));
+      updateCartBadge();
+    }
     function saveCartToStorage() { localStorage.setItem(CART_KEY, JSON.stringify(cartItems)); updateCartBadge(); }
-    function updateCartBadge() { const b = document.getElementById('cart-badge'); if (b) b.textContent = cartItems.length; }
+    function updateCartBadge() {
+      const el = document.getElementById('cart-badge');
+      if (!el) return;
+      const totalCount = cartItems.reduce((sum, i) => sum + (Number(i.cartQty) || 1), 0);
+      el.textContent = totalCount;
+    }
+
+    function getCartItemMaxQty(lot) {
+      const isLot = (lot?.mode || 'lot') === 'lot';
+      const parsed = parseQtyFromText(parseDealStructured(lot?.sizes_or_qty || '').qty);
+      if (isLot) {
+        return parsed && parsed.count > 0 ? Math.max(1, Math.min(10, Math.floor(parsed.count / 10) || 1)) : 1;
+      }
+      return parsed && parsed.count > 0 ? Math.max(1, Math.min(20, parsed.count)) : 10;
+    }
 
     function addToCart(lotId) {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId) && String(l.status || '').toLowerCase() === 'live');
       if (!lot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
-      if (cartItems.some(i => String(i.id) === String(lot.id))) return alert("Yeh item pehle se Cart mein hai.");
-      cartItems.push({ id: lot.id, title: lot.title, category: lot.category, mode: lot.mode, isDemo: Boolean(lot.isDemo), qty: parseDealStructured(lot.sizes_or_qty).qty || 'As Listed', price: calcPrice(lot.base_rate, lot.markup_pct) });
-      saveCartToStorage(); alert(`"${lot.title}" Cart mein add ho gaya!`);
+      const unitPrice = calcPrice(lot.base_rate, lot.markup_pct);
+      const maxQty = getCartItemMaxQty(lot);
+      const existing = cartItems.find(i => String(i.id) === String(lot.id));
+      if (existing) {
+        if (existing.cartQty < existing.maxQty) {
+          existing.cartQty += 1;
+          saveCartToStorage();
+          return alert(`"${lot.title}" ki quantity barha kar ${existing.cartQty} kar di gayi!`);
+        }
+        return alert("Is item ki maximum quantity pehle se Cart mein hai.");
+      }
+      cartItems.push({
+        id: lot.id,
+        title: lot.title,
+        category: lot.category,
+        mode: lot.mode,
+        isDemo: Boolean(lot.isDemo),
+        qty: parseDealStructured(lot.sizes_or_qty).qty || 'As Listed',
+        unitPrice,
+        price: unitPrice,
+        cartQty: 1,
+        maxQty
+      });
+      saveCartToStorage();
+      alert(`"${lot.title}" Cart mein add ho gaya!`);
     }
+
+    function changeCartQty(lotId, delta) {
+      const item = cartItems.find(i => String(i.id) === String(lotId));
+      if (!item) return;
+      const nextQty = (Number(item.cartQty) || 1) + delta;
+      if (nextQty <= 0) {
+        removeFromCart(lotId);
+        return;
+      }
+      if (nextQty > (Number(item.maxQty) || 10)) return;
+      item.cartQty = nextQty;
+      saveCartToStorage();
+      renderCartDrawer();
+    }
+
     function removeFromCart(lotId) { cartItems = cartItems.filter(i => String(i.id) !== String(lotId)); saveCartToStorage(); renderCartDrawer(); }
     function clearCart() { cartItems = []; saveCartToStorage(); renderCartDrawer(); }
     function openCartDrawer() {
@@ -1121,8 +1179,28 @@
       document.getElementById('cart-loyalty-box').innerHTML = renderLoyaltyCardHTML(true);
       const list = document.getElementById('cart-items-list'); const footer = document.getElementById('cart-checkout-footer');
       if (!cartItems.length) { list.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">Cart abhi khali hai.</div>`; footer.classList.add('hidden'); return; }
-      const subtotal = cartItems.reduce((s, i) => s + Number(i.price || 0), 0);
-      list.innerHTML = cartItems.map(i => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-xs font-bold text-white truncate">${esc(toTitleCase(i.title))}</p><p class="text-[11px] text-slate-400">${esc(i.category)} • ${esc(i.qty)}</p><p class="text-xs font-extrabold text-orange-400 mt-0.5">Rs. ${Number(i.price).toLocaleString()}</p></div><button type="button" onclick="removeFromCart('${i.id}')" class="shrink-0 text-[11px] bg-rose-500/15 text-rose-300 px-3 py-1.5 rounded-lg font-bold">Remove</button></div>`).join('');
+      const subtotal = cartItems.reduce((s, i) => s + (Number(i.unitPrice ?? i.price ?? 0) * (Number(i.cartQty) || 1)), 0);
+      list.innerHTML = cartItems.map(i => {
+        const uPrice = Number(i.unitPrice ?? i.price ?? 0);
+        const qtyVal = Number(i.cartQty) || 1;
+        const lineTotal = uPrice * qtyVal;
+        const unitLabel = (i.mode || 'lot') === 'lot' ? (qtyVal > 1 ? `${qtyVal} Lots` : '1 Lot') : `${qtyVal} Pc/Pair`;
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <p class="text-xs font-bold text-white truncate">${esc(toTitleCase(i.title))}</p>
+              <p class="text-[11px] text-slate-400">${esc(i.category)} • Stock: ${esc(i.qty)}</p>
+              <div class="flex items-center gap-2 pt-0.5">
+                <button type="button" onclick="changeCartQty('${i.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">−</button>
+                <span class="text-xs font-extrabold text-amber-300 min-w-[54px] text-center">${esc(unitLabel)}</span>
+                <button type="button" onclick="changeCartQty('${i.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">+</button>
+              </div>
+              <p class="text-xs font-extrabold text-orange-400">Rs. ${lineTotal.toLocaleString()} <span class="text-[10px] text-slate-400 font-normal">(Rs. ${uPrice.toLocaleString()} each)</span></p>
+            </div>
+            <button type="button" onclick="removeFromCart('${i.id}')" class="shrink-0 text-[11px] bg-rose-500/15 text-rose-300 px-3 py-1.5 rounded-lg font-bold">Remove</button>
+          </div>
+        `;
+      }).join('');
       const ready = loyaltyStamps >= LOYALTY_GOAL; const disc = ready ? Math.round(subtotal * (LOYALTY_REWARD_PCT / 100)) : 0;
       document.getElementById('cart-subtotal-price').textContent = `Rs. ${subtotal.toLocaleString()}`;
       document.getElementById('cart-reward-row').classList.toggle('hidden', !ready);
@@ -1223,11 +1301,15 @@
       for (const item of [...cartItems]) {
         const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
         const lotObj = allLiveLots.find(l => String(l.id) === String(item.id));
-        const finalPrice = Math.round(Number(item.price || 0) * factor);
+        const chosenQty = Math.max(1, Number(item.cartQty) || 1);
+        const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
+        const finalPrice = Math.round(unitPrice * chosenQty * factor);
         if (!lotObj) continue;
-        const qtyMinus = getOrderDecrementQty(lotObj, 1);
         const isBulk = (lotObj.mode || 'lot') === 'lot';
-        const bookedQtyText = isBulk ? `Full Lot Booked (${parseDealStructured(lotObj.sizes_or_qty).qty || qtyMinus + ' Pcs'})` : `1 Pc / Pair Booked`;
+        const qtyMinus = isBulk ? getOrderDecrementQty(lotObj, 1) * chosenQty : chosenQty;
+        const bookedQtyText = isBulk
+          ? `${chosenQty > 1 ? chosenQty + ' Lots Booked' : 'Full Lot Booked'} (${qtyMinus} Units)`
+          : `${chosenQty} Pc / Pair Booked`;
         const metaObj = {
           slipCode: slip,
           itemTitle: lotObj.title,
@@ -1246,7 +1328,7 @@
           pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
           count++;
         } else if (buyer) {
-          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
           if (!error) {
             const dec = decrementLotQtyInSpecs(lotObj.sizes_or_qty, qtyMinus);
             await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', item.id);
@@ -1392,7 +1474,7 @@
       }
 
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
-      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
       if (oErr) return alert("Order Error: " + oErr.message);
 
       const dec = decrementLotQtyInSpecs(bookedLot.sizes_or_qty, qtyMinus);
@@ -1544,9 +1626,10 @@
       const rawQty = parseDealStructured(lObj.sizes_or_qty || '').qty || '';
       const unitMatch = rawQty.match(/\d+\s*(.+)/);
       const unitWord = unitMatch ? unitMatch[1].trim() : ((lObj.category || '').includes('Footwear') ? 'Pairs' : 'Pc');
-      const bookedQtyLabel = isBulkLot
+      const qtyFromNote = String(ord.admin_notes || '').match(/Qty:\s*([^|]+)/i)?.[1]?.trim() || '';
+      const bookedQtyLabel = qtyFromNote || (isBulkLot
         ? `Full Lot Booked (${rawQty || '1 Lot'})`
-        : `1 ${unitWord} Booked`;
+        : `1 ${unitWord} Booked`);
       const postex = String(ord.admin_notes || '').match(/PostEx:\s*([^|•\n]+)/i)?.[1]?.trim() || 'Assigned via LOTIX Hub';
 
       const buyerBlock = isBulkLot
