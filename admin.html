@@ -197,7 +197,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
         <p class="text-[11px] text-slate-400">Filtered GMV (Sales)</p>
         <p id="kpi-gmv" class="text-xl font-black text-white mt-1">Rs. 0</p>
-        <p id="kpi-base" class="text-[11px] text-slate-400 mt-1">Seller Payout: Rs. 0</p>
+        <p id="kpi-base" class="text-[11px] text-slate-400 mt-1">Seller Payout (24–48h): Rs. 0</p>
       </div>
 
       <div class="bg-slate-900 border border-orange-400/30 rounded-2xl p-4">
@@ -462,6 +462,26 @@
       return /AdminSlipSent:YES/i.test(notes) || ["dispatched", "delivered"].includes(st);
     }
 
+    function getOrderTrackingStage(ord) {
+      const notes = String(ord?.admin_notes || "");
+      if (isRejectedOrder(ord)) return "Auto-Rejected (Naa)";
+      const m = notes.match(/Tracking:([^|]+)/i);
+      if (m && m[1]) return m[1].trim();
+      const st = String(ord?.delivery_status || "booked").toLowerCase();
+      if (st === "delivered") return "Delivered";
+      if (st === "dispatched") return "Dispatched";
+      if (isSellerConfirmedOrder(ord)) return "Seller Confirmed (Haan)";
+      return "Booked";
+    }
+
+    function extractPreDispatchVideoUrl(ord) {
+      return String(ord?.admin_notes || "").match(/PreDispatchVideo:(https?:\/\/[^\s|]+)/i)?.[1]?.trim() || "";
+    }
+
+    function isCustomerVideoApproved(ord) {
+      return /CustomerVideoApproved:YES/i.test(String(ord?.admin_notes || ""));
+    }
+
     function unlockAdmin() {
       const pin = document.getElementById("pin-input").value.trim();
       if (pin === ADMIN_PIN) {
@@ -584,7 +604,7 @@
       const recentOrders = allOrders.slice(0, 6);
       const events = recentOrders.map((o, idx) => {
         const lot = lotById[String(o.lot_id)] || {};
-        const st = String(o.delivery_status || "booked").toLowerCase();
+        const track = getOrderTrackingStage(o);
         const rejected = isRejectedOrder(o);
         const sellerDone = isSellerConfirmedOrder(o);
         const adminDone = isAdminApprovedOrder(o);
@@ -595,14 +615,14 @@
         if (rejected) {
           badge = "Seller: Naa / Rejected";
           badgeCls = "bg-rose-500/20 text-rose-300";
-        } else if (st === "delivered") {
+        } else if (track === "Delivered") {
           badge = "Done / Delivered ✓";
           badgeCls = "bg-emerald-500/20 text-emerald-300";
         } else if (sellerDone && (!adminDone || !slipSent)) {
           badge = "Seller: Haan ✓ → Send Slip";
           badgeCls = "bg-sky-500/20 text-sky-300";
         } else if (adminDone) {
-          badge = "Slip Approved / Sent ✓";
+          badge = `${track} ✓`;
           badgeCls = "bg-orange-500/20 text-orange-300";
         }
 
@@ -613,7 +633,7 @@
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${badge}</span>
             </div>
             <p class="text-slate-300 font-semibold truncate">${esc(toTitleCase(lot.title || "Order Item"))} • ${esc(getBookedQtyTextForLot(lot))} • Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-            <p class="text-[10px] text-orange-300 font-bold">Click kar ke order &amp; slip kholein →</p>
+            <p class="text-[10px] text-orange-300 font-bold">Click kar ke order, videos &amp; slip kholein →</p>
           </button>
         `;
       });
@@ -719,7 +739,7 @@
       const winRate = totalDeals > 0 ? Math.round((cracked / totalDeals) * 100) : 0;
 
       document.getElementById("kpi-gmv").textContent = `Rs. ${gmv.toLocaleString()}`;
-      document.getElementById("kpi-base").textContent = `Seller Payout: Rs. ${payout.toLocaleString()}`;
+      document.getElementById("kpi-base").textContent = `Seller Payout (24–48h): Rs. ${payout.toLocaleString()}`;
       document.getElementById("kpi-profit").textContent = `Rs. ${profit.toLocaleString()}`;
       document.getElementById("kpi-margin").textContent = `Net Margin: ${margin}%`;
       document.getElementById("kpi-deals").textContent = `${cracked} Cracked / ${lost} Lost`;
@@ -784,15 +804,16 @@
         const sellerDone = isSellerConfirmedOrder(o);
         const isApproved = isAdminApprovedOrder(o);
         const isSlipSent = isAdminSlipSentOrder(o);
+        const trackStage = getOrderTrackingStage(o);
         const needsBlink = !rejected && !["delivered", "lost", "cancelled"].includes(String(o.delivery_status || "").toLowerCase()) && (!sellerDone || !isApproved || !isSlipSent);
 
         const stageLabel = rejected
-          ? "Seller: Naa / Rejected"
+          ? "Seller: Naa / Rejected (Stock Not Re-Listed)"
           : (!sellerDone
             ? "1. Awaiting Seller Haan/Naa"
             : (!isApproved
               ? "2. Seller Haan ✓ → Approve Slip"
-              : (!isSlipSent ? "3. Approved → Send Slip" : "Slip Sent ✓")));
+              : (!isSlipSent ? "3. Approved → Send Slip" : `${trackStage} ✓`)));
 
         return `
           <div onclick="openFullOrderDetail('${o.id}')" class="cursor-pointer bg-slate-900 hover:border-orange-400/70 border ${needsBlink ? "border-amber-400 slip-blink-alert" : "border-slate-800"} rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -811,12 +832,12 @@
             </div>
 
             <div class="text-right space-y-1.5" onclick="event.stopPropagation()">
-              <p class="text-sm font-black text-orange-400">Rs. ${Number(o.final_price || 0).toLocaleString()} <span class="text-[10px] uppercase text-slate-400">(${esc(o.delivery_status || "booked")})</span></p>
+              <p class="text-sm font-black text-orange-400">Rs. ${Number(o.final_price || 0).toLocaleString()} <span class="text-[10px] uppercase text-slate-400">(${esc(trackStage)})</span></p>
               <div class="flex flex-wrap justify-end gap-1.5">
                 ${!rejected && !isApproved ? `<button type="button" onclick="approveOrderGate('${o.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">${sellerDone ? "Approve &amp; Unlock Slip ✓" : "Force Approve ✓"}</button>` : ""}
                 ${!rejected && isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${o.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 px-3 py-1 rounded-lg text-[11px] font-extrabold">Send / Mark Slip Sent ✓</button>` : ""}
                 ${!rejected && String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${o.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[11px]">Mark Done / Delivered</button>` : ""}
-                <button type="button" onclick="openFullOrderDetail('${o.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1 rounded-lg text-[11px]">Full Slip →</button>
+                <button type="button" onclick="openFullOrderDetail('${o.id}')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-1 rounded-lg text-[11px]">Full Slip &amp; Videos →</button>
               </div>
             </div>
           </div>
@@ -858,11 +879,45 @@
       }
     }
 
+    async function adminSetTrackingStage(orderId, stage) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord || isRejectedOrder(ord)) return;
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*Tracking:[^|]+/gi, "");
+      const upd = { admin_notes: `${cleaned ? cleaned + " | " : ""}Tracking:${stage} (${formatDateTime(new Date())})` };
+      if (stage === "Dispatched") upd.delivery_status = "dispatched";
+      if (stage === "Delivered") {
+        upd.delivery_status = "delivered";
+        if (!/Done Deal Time:/i.test(cleaned)) {
+          upd.admin_notes += ` | Done Deal Time: ${formatDateTime(new Date())}`;
+        }
+      }
+      const { error } = await sb.from("orders").update(upd).eq("id", orderId);
+      if (error) return alert("Error: " + error.message);
+      await loadAllData();
+      if (!document.getElementById("full-detail-page").classList.contains("hidden")) {
+        openFullOrderDetail(orderId);
+      }
+    }
+
+    async function togglePrivateCustomerVideoApproval(orderId) {
+      const ord = allOrders.find(o => String(o.id) === String(orderId));
+      if (!ord) return;
+      const currentlyApproved = isCustomerVideoApproved(ord);
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*CustomerVideoApproved:[^\s|]+/gi, "");
+      const nextFlag = currentlyApproved ? "NO" : "YES";
+      const { error } = await sb.from("orders").update({ admin_notes: `${cleaned ? cleaned + " | " : ""}CustomerVideoApproved:${nextFlag}` }).eq("id", orderId);
+      if (error) return alert("Error: " + error.message);
+      await loadAllData();
+      if (!document.getElementById("full-detail-page").classList.contains("hidden")) {
+        openFullOrderDetail(orderId);
+      }
+    }
+
     async function markOrderDelivered(orderId) {
       const ord = allOrders.find(o => String(o.id) === String(orderId));
       if (!ord) return;
-      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*Done Deal Time:[^|]+/gi, "");
-      const updatedNotes = `${cleaned ? cleaned + " | " : ""}OrderApproved:YES | AdminSlipSent:YES | Done Deal Time: ${formatDateTime(new Date())}`;
+      const cleaned = String(ord.admin_notes || "").replace(/\s*\|\s*Done Deal Time:[^|]+/gi, "").replace(/\s*\|\s*Tracking:[^|]+/gi, "");
+      const updatedNotes = `${cleaned ? cleaned + " | " : ""}OrderApproved:YES | AdminSlipSent:YES | Tracking:Delivered | Done Deal Time: ${formatDateTime(new Date())}`;
       const { error } = await sb.from("orders").update({ delivery_status: "delivered", admin_notes: updatedNotes }).eq("id", orderId);
       if (error) return alert("Error: " + error.message);
       if (ord.lot_id) {
@@ -879,7 +934,10 @@
 
     function openFullOrderDetail(orderId) {
       const ord = allOrders.find(o => String(o.id) === String(orderId));
-      if (!ord) return;
+      if (!ord) {
+        alert("Order record refresh karein ya dobara try karein.");
+        return;
+      }
       const lot = allLots.find(l => String(l.id) === String(ord.lot_id)) || {};
       const buyer = allUsers.find(u => String(u.id) === String(ord.buyer_id)) || {};
       const seller = allUsers.find(u => String(u.id) === String(lot.seller_id)) || {};
@@ -890,20 +948,38 @@
       const sellerDone = isSellerConfirmedOrder(ord);
       const isApproved = isAdminApprovedOrder(ord);
       const isSlipSent = isAdminSlipSentOrder(ord);
+      const trackStage = getOrderTrackingStage(ord);
+      const preVideoUrl = extractPreDispatchVideoUrl(ord);
+      const privVideoApproved = isCustomerVideoApproved(ord);
+      const isDelivered = String(ord.delivery_status || "").toLowerCase() === "delivered";
 
       document.getElementById("detail-top-badges").innerHTML = `
-        <span class="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-black">${esc(ord.blind_slip_code)}</span>
+        <span class="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-xs font-black">${esc(ord.blind_slip_code || "LTX-SLIP")}</span>
         <span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold">${modeTag}</span>
+        <span class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">${esc(trackStage)}</span>
       `;
 
       document.getElementById("full-detail-content").innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2 text-xs">
-            <h3 class="text-sm font-black text-orange-300">Admin Full Order &amp; Party Details</h3>
+            <h3 class="text-sm font-black text-orange-300">Admin Full Order, Tracking &amp; Escrow Payout (24–48h)</h3>
             <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} (${esc(lot.category || "")})</p>
             <p><strong>Booked Qty:</strong> ${esc(bookedQty)}</p>
-            <p><strong>Final Order Price:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} (Seller Base: Rs. ${Number(lot.base_rate || 0).toLocaleString()})</p>
-            <p><strong>Seller Haan/Naa:</strong> ${rejected ? "Naa / Rejected ✕" : (sellerDone ? "Haan ✓" : "Awaiting Seller")} • <strong>Approved:</strong> ${isApproved ? "YES ✓" : "PENDING"} • <strong>Slip Sent:</strong> ${isSlipSent ? "YES ✓" : "NO"}</p>
+            <p><strong>Final Order Price:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Seller Payout (24–48h):</strong> Rs. ${Number(lot.base_rate || 0).toLocaleString()}</p>
+            <p><strong>Seller Haan/Naa:</strong> ${rejected ? "Naa / Rejected ✕ (Stock Not Re-Listed)" : (sellerDone ? "Haan ✓" : "Awaiting Seller")} • <strong>Approved:</strong> ${isApproved ? "YES ✓" : "PENDING"} • <strong>Slip Sent:</strong> ${isSlipSent ? "YES ✓" : "NO"}</p>
+
+            ${!rejected ? `
+              <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-300">Update Order Tracking Stage:</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="adminSetTrackingStage('${ord.id}', 'Seller Confirmed (Haan)')" class="bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg text-[11px]">Haan</button>
+                  <button type="button" onclick="adminSetTrackingStage('${ord.id}', 'Dispatched')" class="bg-sky-500/20 text-sky-300 px-2.5 py-1 rounded-lg text-[11px]">Dispatched</button>
+                  <button type="button" onclick="adminSetTrackingStage('${ord.id}', 'On The Way')" class="bg-amber-400/20 text-amber-300 px-2.5 py-1 rounded-lg text-[11px]">On The Way</button>
+                  <button type="button" onclick="adminSetTrackingStage('${ord.id}', 'Delivered')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px]">Delivered</button>
+                </div>
+              </div>
+            ` : ""}
+
             <div class="pt-2 border-t border-slate-800 space-y-1">
               <p class="text-sky-300 font-bold">Buyer (Admin Only):</p>
               <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
@@ -917,28 +993,45 @@
             <div class="pt-3 flex flex-wrap gap-2">
               ${!rejected && !isApproved ? `<button type="button" onclick="approveOrderGate('${ord.id}')" class="bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Approve Order ✓</button>` : ""}
               ${!rejected && isApproved && !isSlipSent ? `<button type="button" onclick="markAdminSlipSent('${ord.id}')" class="bg-sky-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send / Mark Slip Sent ✓</button>` : ""}
-              ${!rejected && String(o.delivery_status || "").toLowerCase() !== "delivered" ? `<button type="button" onclick="markOrderDelivered('${ord.id}')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Done / Delivered ✓</button>` : ""}
+              ${!rejected && !isDelivered ? `<button type="button" onclick="markOrderDelivered('${ord.id}')" class="bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-xs">Mark Done / Delivered ✓</button>` : ""}
             </div>
           </div>
 
-          <div class="bg-white text-gray-900 border-2 border-gray-900 rounded-2xl p-5 space-y-2 text-xs">
-            <div class="flex items-center justify-between border-b border-gray-300 pb-2">
-              <span class="font-black text-sm">SELLER-FACING SLIP PREVIEW</span>
-              <span class="px-2 py-0.5 rounded bg-gray-900 text-white text-[10px] font-bold">${modeTag}</span>
+          <div class="space-y-4">
+            <div class="bg-white text-gray-900 border-2 border-gray-900 rounded-2xl p-5 space-y-2 text-xs">
+              <div class="flex items-center justify-between border-b border-gray-300 pb-2">
+                <span class="font-black text-sm">SELLER-FACING SLIP PREVIEW</span>
+                <span class="px-2 py-0.5 rounded bg-gray-900 text-white text-[10px] font-bold">${modeTag}</span>
+              </div>
+              <p><strong>Slip Ref:</strong> ${esc(ord.blind_slip_code)}</p>
+              <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} • <strong>Booked Qty:</strong> ${esc(bookedQty)}</p>
+              <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()}</p>
+              ${isBulkLot
+                ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1">
+                     <p class="font-black">100% BLIND-DROP PROTECTED</p>
+                     <p>Consignee: LOTIX Blind-Drop Hub (Buyer ka naam, phone, aur address seller ko bilkul nazar nahi aayega).</p>
+                   </div>`
+                : `<div class="p-3 rounded-xl bg-sky-50 border border-sky-300 text-sky-950 space-y-1">
+                     <p class="font-bold">1–2 Pc / Single Consignee (Unlocked after Admin Approval):</p>
+                     <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
+                     <p>${esc(buyer.zone || "Karachi")}</p>
+                   </div>`}
             </div>
-            <p><strong>Slip Ref:</strong> ${esc(ord.blind_slip_code)}</p>
-            <p><strong>Item:</strong> ${esc(toTitleCase(lot.title || "Item"))} • <strong>Booked Qty:</strong> ${esc(bookedQty)}</p>
-            <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()}</p>
-            ${isBulkLot
-              ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1">
-                   <p class="font-black">100% BLIND-DROP PROTECTED</p>
-                   <p>Consignee: LOTIX Blind-Drop Hub (Buyer ka naam, phone, aur address seller ko bilkul nazar nahi aayega).</p>
-                 </div>`
-              : `<div class="p-3 rounded-xl bg-sky-50 border border-sky-300 text-sky-950 space-y-1">
-                   <p class="font-bold">1–2 Pc / Single Consignee (Unlocked after Admin Approval):</p>
-                   <p>${esc(buyer.full_name || "Buyer")} • ${esc(buyer.phone || "—")}</p>
-                   <p>${esc(buyer.zone || "Karachi")}</p>
-                 </div>`}
+
+            <!-- Seller Pre-Dispatch Video & Private Customer Share Approval -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-black text-orange-300">Video Proof &amp; Private Customer Share</h4>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${privVideoApproved ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${privVideoApproved ? "Private Share: APPROVED" : "Private Share: LOCKED"}</span>
+              </div>
+              <p class="text-[11px] text-slate-400">No 2-hour cutoff. Seller pre-dispatch video sirf Admin approval ke baad privately is order ke customer ko dikhayi jati hai (bina kisi publicity ke).</p>
+              ${preVideoUrl
+                ? `<video src="${esc(preVideoUrl)}" controls class="w-full max-h-48 rounded-xl bg-black border border-slate-800"></video>`
+                : `<p class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-2.5">Is order par abhi pre-dispatch video link attach nahi hua.</p>`}
+              <button type="button" onclick="togglePrivateCustomerVideoApproval('${ord.id}')" class="bg-orange-400 hover:bg-orange-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-xs">
+                ${privVideoApproved ? "Revoke Private Customer Video Approval" : "Approve Private Video Share to Customer ✓"}
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -976,7 +1069,7 @@
               <span class="font-bold text-orange-300">Admin Commission / Markup Percentage (%)</span>
               <span id="detail-calc-price" class="text-sm font-black text-emerald-300">Marketplace Price: Rs. ${sellPrice.toLocaleString()}</span>
             </div>
-            <p class="text-[11px] text-slate-400">Seller Base Worth: <strong>Rs. ${baseRate.toLocaleString()}</strong> • Current Markup: <strong id="detail-cur-pct-label">${curMarkup}%</strong></p>
+            <p class="text-[11px] text-slate-400">Seller Base Worth (24–48h Payout): <strong>Rs. ${baseRate.toLocaleString()}</strong> • Current Markup: <strong id="detail-cur-pct-label">${curMarkup}%</strong></p>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="pct-dec-btn" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold">-1%</button>
               <input type="number" id="admin-markup-inp" step="0.5" min="-50" max="500" value="${curMarkup}" class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-bold" />
@@ -1180,7 +1273,6 @@
       `).join("") : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Abhi koi CRM lead nahi hai.</div>`;
     }
 
-    // Admin Brand Collabs
     function loadCollabsFromStorage() {
       try {
         const saved = JSON.parse(localStorage.getItem(ADMIN_COLLABS_KEY) || "null");
@@ -1270,12 +1362,12 @@
 
       const wb = XLSX.utils.book_new();
       const wsOrders = XLSX.utils.aoa_to_sheet([
-        ["Slip Code", "Date", "Mode", "Item", "Booked Qty", "Buyer", "Buyer Phone", "Seller", "Seller Phone", "Price (PKR)", "Status"],
+        ["Slip Code", "Date", "Mode", "Item", "Booked Qty", "Buyer", "Buyer Phone", "Seller", "Seller Phone", "Price (PKR)", "Tracking Stage", "Status"],
         ...allOrders.map(o => {
           const lot = lotById[o.lot_id] || {};
           const buyer = userById[o.buyer_id] || {};
           const seller = userById[lot.seller_id] || {};
-          return [o.blind_slip_code, formatDateTime(o.created_at), lot.mode || "lot", lot.title || "", getBookedQtyTextForLot(lot), buyer.full_name || "", buyer.phone || "", seller.full_name || "", seller.phone || "", Number(o.final_price || 0), o.delivery_status || ""];
+          return [o.blind_slip_code, formatDateTime(o.created_at), lot.mode || "lot", lot.title || "", getBookedQtyTextForLot(lot), buyer.full_name || "", buyer.phone || "", seller.full_name || "", seller.phone || "", Number(o.final_price || 0), getOrderTrackingStage(o), o.delivery_status || ""];
         })
       ]);
       XLSX.utils.book_append_sheet(wb, wsOrders, "Orders_&_Slips");

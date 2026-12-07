@@ -37,8 +37,26 @@
       padding: 14px;
     }
     @media print {
-      #login-screen, header, #view-deals, #view-sell, #view-seller-orders, #view-notifications, #view-account, #cart-modal, #legal-modal, #collab-modal, #booking-modal, #seller-proposal-modal, #guide-modal, #messages-modal, #order-detail-modal, .no-print {
+      #login-screen, header, #view-deals, #view-sell, #view-seller-orders, #view-notifications, #view-account, #cart-modal, #legal-modal, #collab-modal, #booking-modal, #seller-proposal-modal, #guide-modal, #messages-modal, #help-modal, .no-print {
         display: none !important;
+      }
+      #order-detail-modal:not(.hidden) {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      #order-detail-modal > div {
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      #odm-body {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #000 !important;
       }
       body { background: #fff !important; color: #000 !important; }
       .lotix-slip-card { border: 2px solid #000 !important; }
@@ -115,6 +133,7 @@
           <button type="button" onclick="openHeaderSearch()" class="shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"><span>🔍</span><span class="hidden sm:inline">Search</span></button>
           <div id="header-search-wrap" class="hidden items-center bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5"><input type="text" id="top-search-input" oninput="syncSearchFromTop(this.value)" placeholder="Search item, LTX..." class="bg-transparent text-xs text-white focus:outline-none w-28 sm:w-40" /><button type="button" onclick="toggleHeaderSearch(false)" class="text-[11px] text-slate-400 hover:text-white px-1 font-bold">✕</button></div>
           <button type="button" onclick="openMessagesModal()" class="shrink-0 relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"><span>💬</span><span class="hidden md:inline">Messages</span><span id="msg-badge" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
+          <button type="button" onclick="openHelpModal()" class="shrink-0 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1"><span>🛟</span><span class="hidden sm:inline">Lotix Help</span></button>
           <button type="button" onclick="openCartDrawer()" class="shrink-0 relative bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"><span>Cart</span><span id="cart-badge" class="bg-orange-500 text-slate-950 font-black text-[10px] px-1.5 py-0.5 rounded-full">0</span></button>
           <button type="button" onclick="toggleThreeLineMenu()" id="three-line-btn" class="shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-base flex items-center justify-center">☰</button>
         </div>
@@ -124,6 +143,7 @@
           <button type="button" onclick="selectMenuView('seller-orders')" id="menu-item-seller-orders" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-sky-300 hover:bg-slate-800 flex items-center justify-between"><span>Booked Orders &amp; Q&amp;A</span><span>›</span></button>
           <button type="button" onclick="selectMenuView('notifications')" id="menu-item-notifications" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center justify-between"><span>Notifications &amp; Updates</span><span>🔔</span></button>
           <button type="button" onclick="closeThreeLineMenu(); openMessagesModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center justify-between"><span>Messages &amp; Q&amp;A</span><span>💬</span></button>
+          <button type="button" onclick="closeThreeLineMenu(); openHelpModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-300 hover:bg-slate-800 flex items-center justify-between"><span>Lotix Help / Customer Care</span><span>🛟</span></button>
           <button type="button" onclick="selectMenuView('account')" id="menu-item-account" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center justify-between"><span>Account &amp; Loyalty</span><span>›</span></button>
           <button type="button" onclick="closeThreeLineMenu(); openGuideModal();" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center justify-between"><span>How Lotix Works (Guide)</span><span>?</span></button>
           <div class="border-t border-slate-800 my-1"></div>
@@ -242,15 +262,15 @@
             <span class="text-orange-400 font-black text-sm">⚡</span>
             <div>
               <p class="text-xs font-bold text-white">24–48h Direct Cash Payout</p>
-              <p class="text-[10px] text-slate-400">No wallet lock • Direct settlement</p>
+              <p class="text-[10px] text-slate-400">Escrow safe via Lotix • 24–48h seller settlement</p>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
               <span class="text-sky-400 font-black text-sm">📦</span>
               <div>
-                <p class="text-xs font-bold text-white">2h Photo/Video Proof Rule</p>
-                <p class="text-[10px] text-slate-400">Pre-dispatch proof • 2h buyer claim window</p>
+                <p class="text-xs font-bold text-white">Pre-Dispatch &amp; Claim Proof</p>
+                <p class="text-[10px] text-slate-400">Seller pre-pack video • Admin-approved private share</p>
               </div>
             </div>
             <button type="button" onclick="openGuideModal()" class="text-[10px] font-extrabold text-orange-300 underline shrink-0">Guide</button>
@@ -296,6 +316,7 @@
             <h2 class="text-xl font-black text-white mt-1">Apna Stock Nikalein — <span class="text-orange-400">Bulk Lots &amp; 1–2 Pc</span></h2>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openHelpModal()" class="bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold">Lotix Help 🛟</button>
             <button type="button" onclick="switchAppView('seller-orders')" class="bg-sky-500/20 border border-sky-400/40 text-sky-300 px-3 py-2 rounded-xl text-xs font-bold">Booked Orders &amp; Q&amp;A →</button>
             <button type="button" onclick="switchAppView('notifications')" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold">Notifications 🔔</button>
           </div>
@@ -326,7 +347,7 @@
 
             <!-- MULTI-COLUMN CASCADING SUB-CATEGORY PICKER -->
             <div id="separate-cat-panel" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 space-y-3"></div>
-            <div id="bulk-lot-banner" class="hidden bg-amber-400/10 border border-amber-400/30 rounded-xl px-3.5 py-2 text-xs text-amber-300">Bulk Lot Selected: 100% Blind-Drop (Buyer identity hidden) &amp; 24–48h Direct Cash Payout flow active.</div>
+            <div id="bulk-lot-banner" class="hidden bg-amber-400/10 border border-amber-400/30 rounded-xl px-3.5 py-2 text-xs text-amber-300">Bulk Lot Selected: 100% Blind-Drop (Buyer identity hidden) &amp; 24–48h Direct Cash Payout via Lotix Escrow active.</div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div><label class="block text-xs font-semibold text-orange-300 mb-1">Stock / Lot Type</label><select id="sel-lot-cat" onchange="toggleCustom('sel-lot-cat', 'sel-lot-cat-other')" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"></select><input type="text" id="sel-lot-cat-other" placeholder="Stock / Lot type..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/60 rounded-xl px-3 py-2 text-xs text-white" /></div>
@@ -358,14 +379,19 @@
               </div>
             </div>
 
+            <!-- DYNAMIC SELLER ROLE DETAILS SECTION -->
             <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <p id="dynamic-seller-role-heading" class="text-xs font-extrabold text-orange-300">Wholesaler Details (Apni Seller Details Feed Karein — Customer Ki Nahi)</p>
+                <span class="text-[10px] text-slate-400">Seller Profile &amp; Payout Info</span>
+              </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div><label class="block text-[11px] text-slate-400 mb-1">Person Name</label><input type="text" id="sel-person-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
                 <div><label class="block text-[11px] text-slate-400 mb-1">Shop / Brand Name</label><input type="text" id="sel-shop-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div><label class="block text-[11px] text-slate-400 mb-1">WhatsApp Number</label><input type="text" id="sel-phone" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white" /></div>
-                <div><label class="block text-[11px] text-slate-400 mb-1">Seller Type</label><select id="sel-role-opt" onchange="toggleCustom('sel-role-opt', 'sel-role-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="Wholesaler">Wholesaler</option><option value="Shopkeeper">Shopkeeper</option><option value="Reseller">Reseller</option><option value="Factory / Supplier">Factory / Supplier</option><option value="Other">Other</option></select><input type="text" id="sel-role-other" placeholder="Seller type..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Seller Type</label><select id="sel-role-opt" onchange="updateDynamicSellerRoleHeading(); toggleCustom('sel-role-opt', 'sel-role-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white"><option value="Wholesaler">Wholesaler</option><option value="Shopkeeper">Shopkeeper</option><option value="Reseller">Reseller</option><option value="Factory / Supplier">Factory / Supplier</option><option value="Other">Other</option></select><input type="text" id="sel-role-other" oninput="updateDynamicSellerRoleHeading()" placeholder="Seller type..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
               </div>
               <div id="publicity-toggle-box" class="bg-orange-400/10 border border-orange-400/30 rounded-xl p-3 flex items-start gap-2.5"><input type="checkbox" id="sel-show-brand" checked class="mt-0.5 accent-orange-400 w-4 h-4 cursor-pointer" /><label for="sel-show-brand" class="text-xs text-slate-200 cursor-pointer">1–2 Pc Publicity: Buyer ko Shop/Brand Name aur Area dikhayein (phone &amp; exact address hidden).</label></div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -373,12 +399,34 @@
                 <div><label class="block text-[11px] text-slate-400 mb-1">Stock Source</label><select id="sel-source-opt" onchange="toggleCustom('sel-source-opt', 'sel-source-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="Cut-Size / Leftover">Cut-Size / Leftover</option><option value="Import Lot">Import Lot</option><option value="Local Factory / Karigar">Local Factory / Karigar</option><option value="Clearance / Dead Stock">Clearance / Dead Stock</option><option value="Other">Other</option></select><input type="text" id="sel-source-other" placeholder="Source..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div id="pickup-field-wrap"><label class="block text-[11px] text-slate-400 mb-1">Pickup / Dispatch</label><select id="sel-pickup-opt" onchange="toggleCustom('sel-pickup-opt', 'sel-pickup-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="Self Pickup / Godam">Self Pickup / Godam</option><option value="Bykea / Rider">Bykea / Rider</option><option value="Cargo / Daewoo / TCS">Cargo / Daewoo / TCS</option><option value="Other">Other</option></select><input type="text" id="sel-pickup-other" placeholder="Pickup..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
-                <div><label class="block text-[11px] text-slate-400 mb-1">Payment Mode</label><select id="sel-pay-opt" onchange="toggleCustom('sel-pay-opt', 'sel-pay-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="Direct Transfer (24–48h)">Direct Transfer (24–48h)</option><option value="Cash on Pickup">Cash on Pickup</option><option value="Raast">Raast</option><option value="Other">Other</option></select><input type="text" id="sel-pay-other" placeholder="Payment..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
+                <div id="pickup-field-wrap"><label class="block text-[11px] text-slate-400 mb-1">Rider / Dispatch</label><select id="sel-pickup-opt" onchange="syncDispatchPaymentMode(); toggleCustom('sel-pickup-opt', 'sel-pickup-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="Bykea / Rider">Bykea / Rider</option><option value="Cargo / Daewoo / TCS">Cargo / Daewoo / TCS</option><option value="Other">Other</option></select><input type="text" id="sel-pickup-other" placeholder="Rider / Dispatch..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
+                <div><label class="block text-[11px] text-slate-400 mb-1">Payment Mode (Via Lotix 24–48h)</label><select id="sel-pay-opt" onchange="toggleCustom('sel-pay-opt', 'sel-pay-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="Direct Transfer (24–48h)">Direct Transfer (24–48h)</option><option value="Direct Online Banking (24–48h)">Direct Online Banking (24–48h)</option><option value="Raast / Online Transfer (24–48h)">Raast / Online Transfer (24–48h)</option><option value="Other">Other</option></select><input type="text" id="sel-pay-other" placeholder="Payment mode..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
                 <div><label class="block text-[11px] text-slate-400 mb-1">Business / NTN</label><select id="sel-ntn-opt" onchange="toggleCustom('sel-ntn-opt', 'sel-ntn-other')" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"><option value="NTN Registered">NTN Registered</option><option value="Unregistered">Unregistered</option><option value="Other">Other</option></select><input type="text" id="sel-ntn-other" placeholder="NTN..." class="hidden mt-1.5 w-full bg-slate-950 border border-orange-400/50 rounded-xl px-3 py-1.5 text-xs text-white" /></div>
               </div>
+
+              <div class="bg-slate-950 border border-orange-400/25 rounded-xl p-3 space-y-2">
+                <p class="text-[11px] font-bold text-orange-300">Seller Bank / Online Banking Details (Lotix 24–48h Direct Transfer)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input type="text" id="sel-bank-name" placeholder="Bank / Raast / IBFT (e.g. Meezan)" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+                  <input type="text" id="sel-bank-title" placeholder="Account Title" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+                  <input type="text" id="sel-bank-acc" placeholder="Account / IBAN / Raast No" class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+                </div>
+              </div>
+
               <input type="text" id="sel-details" placeholder="Details (shades, fabric, condition...)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
-              <div><label class="block text-xs text-slate-400 mb-1">Photo / Video Upload (Pre-Dispatch Proof)</label><input type="file" id="sel-file" accept="image/*,video/*" class="text-xs text-slate-300" /></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <label class="block text-xs font-bold text-slate-200">Multiple Photos Upload (1 ya zyada photos)</label>
+                  <input type="file" id="sel-photos" accept="image/*" multiple onchange="previewSellerMedia()" class="text-xs text-slate-300 w-full" />
+                  <div id="sel-photos-preview" class="flex flex-wrap gap-1.5 pt-1"></div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                  <label class="block text-xs font-bold text-orange-300">1 Stock / Pre-Packing Video Upload</label>
+                  <input type="file" id="sel-video" accept="video/*" onchange="previewSellerMedia()" class="text-xs text-slate-300 w-full" />
+                  <p id="sel-video-preview" class="text-[10px] text-slate-400">Packing se pehle short video zaroori hai (demand/dispute ke liye).</p>
+                </div>
+              </div>
             </div>
             <button type="submit" id="submit-btn" class="w-full bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold py-3 rounded-xl text-sm">Send Stock to Lotix →</button>
           </form>
@@ -392,6 +440,7 @@
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
           <div><span class="text-[10px] uppercase font-extrabold bg-sky-500/20 text-sky-300 px-2.5 py-0.5 rounded-full">Seller Workspace</span><h2 class="text-xl font-black text-white mt-1">Booked Orders, Customer Q&amp;A &amp; Stock Status</h2></div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openHelpModal()" class="bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 px-3 py-2 rounded-xl text-xs font-bold">Lotix Help 🛟</button>
             <button type="button" onclick="switchAppView('sell')" class="bg-slate-800 hover:bg-slate-700 text-orange-300 px-3 py-2 rounded-xl text-xs font-bold">+ Sell Stock Form</button>
             <button type="button" onclick="switchAppView('notifications')" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 px-3 py-2 rounded-xl text-xs font-bold">Notifications 🔔</button>
           </div>
@@ -405,7 +454,7 @@
         </div>
         <div class="bg-slate-900 border border-sky-500/35 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Pehle Haan/Naa mein jawab dein, phir slip unlock/send hone par click ya Print karein</p></div>
+            <div><h3 class="font-bold text-sky-300 text-sm">Booked Orders — Bulk Lot (100% Blind-Drop) / 1–2 Pc Slip</h3><p class="text-[11px] text-slate-400">Haan/Naa dein, packing se pehle video attach karein, tracking update karein, aur slip click/Print karein</p></div>
             <button type="button" onclick="loadSellerOrdersFlow()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-3 py-1.5 rounded-lg font-semibold">Refresh Orders</button>
           </div>
           <div id="seller-incoming-orders" class="space-y-2.5 pt-1"><p class="text-xs text-slate-400">Number daal kar Load Orders dabayein.</p></div>
@@ -443,7 +492,7 @@
           <div id="account-loyalty-visual" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3"></div>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">Member Profile</h3><button type="button" onclick="openLegalModal()" class="text-xs text-orange-400 underline font-semibold">Privacy Policy &amp; Terms →</button></div>
+          <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-white">Member Profile</h3><div class="flex gap-3"><button type="button" onclick="openHelpModal()" class="text-xs text-emerald-300 underline font-semibold">Lotix Help 🛟</button><button type="button" onclick="openLegalModal()" class="text-xs text-orange-400 underline font-semibold">Privacy Policy &amp; Terms →</button></div></div>
           <div id="account-profile-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
           <div id="buyer-my-orders-box" class="pt-3 border-t border-slate-800 space-y-2 text-xs"></div>
           <div class="pt-2 flex flex-wrap gap-2">
@@ -461,19 +510,44 @@
 
   <!-- MODALS -->
   <div id="order-detail-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
+    <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-5 space-y-3 text-xs max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <div>
-          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Booked Order Details</span>
+          <span class="text-[10px] uppercase font-extrabold bg-orange-500/20 text-orange-300 px-2.5 py-0.5 rounded-full">Booked Order Details &amp; Tracking</span>
           <h3 id="odm-title" class="text-base font-black text-white mt-1"></h3>
         </div>
-        <button type="button" onclick="closeOrderDetailModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
+        <button type="button" onclick="closeOrderDetailModal()" class="text-xs text-slate-400 hover:text-white font-bold no-print">✕ Close</button>
       </div>
       <div id="odm-body" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-slate-200"></div>
-      <div class="flex gap-2">
+      <div class="flex gap-2 no-print">
         <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-orange-300 text-xs font-bold">Print Slip 🖨</button>
         <button type="button" onclick="closeOrderDetailModal()" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button>
       </div>
+    </div>
+  </div>
+
+  <div id="help-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <span class="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">Lotix Customer Care &amp; Escrow Help</span>
+          <h3 class="text-base font-black text-white mt-1">Koi Masla Ho To Seedha Rabta Karein</h3>
+        </div>
+        <button type="button" onclick="closeHelpModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button>
+      </div>
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5 text-slate-300">
+        <p>• <strong class="text-orange-300">Escrow &amp; 24–48h Payout:</strong> Payment Lotix ke paas safe rehti hai; seller payout 24–48h mein settle hota hai.</p>
+        <p>• <strong class="text-orange-300">Seller "Naa":</strong> Order auto-reject/cancel hota hai; booked stock wapas live/available nahi hota.</p>
+        <p>• <strong class="text-orange-300">Videos &amp; Privacy:</strong> Koi 2-ghante ki limit nahi. Seller pre-pack video banata hai; seller→customer video sirf Admin approval ke baad privately show hoti hai.</p>
+      </div>
+      <form onsubmit="submitHelpRequest(event)" class="space-y-2.5">
+        <input type="text" id="help-order-ref" placeholder="Order ID / LTX Slip (Optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        <textarea id="help-msg-input" rows="3" required placeholder="Apna sawal ya masla likhein (Lotix support agent aapki madad karega)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeHelpModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">Connect Lotix Agent →</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -481,7 +555,7 @@
     <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3"><div><span class="text-[10px] uppercase font-extrabold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">Messages &amp; Q&amp;A</span><h3 class="text-base font-black text-white mt-1">In-App Conversations &amp; Updates</h3></div><button type="button" onclick="closeMessagesModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button></div>
       <div id="messages-modal-body" class="overflow-y-auto space-y-2.5 flex-1 pr-1 text-xs"></div>
-      <div class="border-t border-slate-800 pt-3 flex items-center justify-between gap-2"><button type="button" onclick="closeMessagesModal(); switchAppView('seller-orders');" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-orange-300">Seller Q&amp;A Page →</button><button type="button" onclick="closeMessagesModal()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button></div>
+      <div class="border-t border-slate-800 pt-3 flex flex-wrap items-center justify-between gap-2"><button type="button" onclick="closeMessagesModal(); openHelpModal();" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-xs font-bold text-emerald-300">Lotix Help 🛟</button><button type="button" onclick="closeMessagesModal(); switchAppView('seller-orders');" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-orange-300">Seller Q&amp;A Page →</button><button type="button" onclick="closeMessagesModal()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">Done</button></div>
     </div>
   </div>
 
@@ -496,7 +570,7 @@
   <div id="legal-modal" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-orange-500/40 rounded-2xl max-w-2xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3"><h3 class="text-base font-black text-white">Lotix — Privacy Policy &amp; Terms of Service</h3><button type="button" onclick="closeLegalModal()" class="text-xs text-slate-400 hover:text-white font-bold">✕ Close</button></div>
-      <div class="overflow-y-auto text-xs text-slate-300 leading-relaxed bg-slate-950 border border-slate-800 rounded-xl p-4">Lotix connects buyers with independent sellers/wholesalers/shops with Admin-verified order approval, 100% blind-drop protection on Bulk Lots (buyer identity never disclosed to seller), and 24–48h direct cash settlement. Loyalty stamps count only upon verified order delivery (8 delivered orders = 75% OFF reward). Buyers may report wrong, missing, or damaged items within <strong>2 hours</strong> with photo/video proof.</div>
+      <div class="overflow-y-auto text-xs text-slate-300 leading-relaxed bg-slate-950 border border-slate-800 rounded-xl p-4">Lotix connects buyers with independent sellers/wholesalers/shops with Admin-verified order approval, 100% blind-drop protection on Bulk Lots (buyer identity never disclosed to seller), escrow holding via Lotix, and 24–48h direct cash settlement. Loyalty stamps count only upon verified order delivery (8 delivered orders = 75% OFF reward). Sellers record a pre-packing video; seller-to-customer video sharing happens privately only with Admin approval, without publicity.</div>
       <div class="border-t border-slate-800 pt-3 flex items-center justify-end gap-2"><button type="button" onclick="closeLegalModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold">Close</button><button type="button" onclick="acceptTermsFromModal()" class="px-4 py-2 rounded-xl bg-orange-500 text-slate-950 text-xs font-extrabold">I Agree &amp; Tick ✓</button></div>
     </div>
   </div>
@@ -510,7 +584,7 @@
         <div class="space-y-1 text-xs">
           <div class="flex items-center justify-between text-slate-400"><span>Subtotal:</span><span id="cart-subtotal-price">Rs. 0</span></div>
           <div id="cart-reward-row" class="hidden flex items-center justify-between text-emerald-300 font-bold"><span id="cart-reward-label">Loyalty Reward (75% OFF):</span><span id="cart-reward-discount">-Rs. 0</span></div>
-          <div class="flex items-center justify-between text-sm pt-1 border-t border-slate-800/70"><span class="text-slate-200 font-bold">Final Payable Total:</span><span id="cart-total-price" class="text-xl font-black text-orange-400">Rs. 0</span></div>
+          <div class="flex items-center justify-between text-sm pt-1 border-t border-slate-800/70"><span class="text-slate-200 font-bold">Final Payable Total (to Lotix Escrow):</span><span id="cart-total-price" class="text-xl font-black text-orange-400">Rs. 0</span></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="text" id="cart-buy-name" placeholder="Aapka Naam *" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
@@ -546,7 +620,7 @@
         <input type="text" id="buy-street" placeholder="Street / Sector / Lane No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
         <input type="text" id="buy-house" placeholder="House / Flat / Plot No *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
       </div>
-      <input type="text" id="buy-landmark" placeholder="Nearest Location / Landmark *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+      <input type="text" id="buy-landmark" placeholder="Nearest Location / Landmark *" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
       <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-xs font-semibold">Cancel</button><button type="button" onclick="confirmOrder()" id="confirm-book-btn" class="flex-1 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-bold">Confirm Booking</button></div>
     </div>
   </div>
@@ -571,61 +645,79 @@
 
     const LOYALTY_GOAL = 8;
     const LOYALTY_REWARD_PCT = 75;
+    const TRACKING_STEPS = ["Booked", "Seller Confirmed (Haan)", "Dispatched", "On The Way", "Delivered"];
 
-    // Lotix-specific cascading category tree (no non-lot/service/digital/charity noise)
     const LOTIX_CATEGORY_TREE = {
       "Footwear / Shoes": {
         "Men": {
-          "Shoes": ["Sneakers", "Slip-Ons & Loafers", "Formal Shoes", "Khusa & Kolapuri", "Boots", "Sandals & Slippers"]
+          "Shoes": ["Sneakers", "Slip-Ons & Loafers", "Formal Shoes", "Khusa & Kolapuri", "Boots", "Sandals & Slippers", "Mix Items / Other"]
         },
         "Women": {
-          "Shoes": ["Heels & Pumps", "Flats & Sandals", "Khusa & Kolapuri", "Sneakers & Loafers", "Bridal Footwear"]
+          "Shoes": ["Heels & Pumps", "Flats & Sandals", "Khusa & Kolapuri", "Sneakers & Loafers", "Bridal Footwear", "Mix Items / Other"]
         },
         "Kids / Bachkana": {
-          "Shoes": ["School & Jogger Shoes", "Sandals & Slippers", "Party & Fancy Shoes"]
+          "Shoes": ["School & Jogger Shoes", "Sandals & Slippers", "Party & Fancy Shoes", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Footwear": ["Mix Items / Other"]
         }
       },
       "Cosmetics & Beauty": {
         "Lips": {
-          "Lip Products": ["Matte Lipstick", "Liquid Tint / Lip Stain", "Lip Gloss & Oil", "Lip Liner"]
+          "Lip Products": ["Matte Lipstick", "Liquid Tint / Lip Stain", "Lip Gloss & Oil", "Lip Liner", "Mix Items / Other"]
         },
         "Face & Base": {
-          "Complexion": ["Foundation & BB", "Concealer", "Highlighter & Blush", "Compact & Loose Powder"]
+          "Complexion": ["Foundation & BB", "Concealer", "Highlighter & Blush", "Compact & Loose Powder", "Mix Items / Other"]
         },
         "Eyes & Brows": {
-          "Eye Makeup": ["Mascara", "Eyeliner & Kajal", "Eyebrow Cream / Gel", "Eyeshadow Palette"]
+          "Eye Makeup": ["Mascara", "Eyeliner & Kajal", "Eyebrow Cream / Gel", "Eyeshadow Palette", "Mix Items / Other"]
         },
         "Skincare & Nails": {
-          "Care & Nails": ["Face Serum", "Cream & Moisturizer", "Press-On Nails", "Perfume / Body Mist"]
+          "Care & Nails": ["Face Serum", "Cream & Moisturizer", "Press-On Nails", "Perfume / Body Mist", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Beauty": ["Mix Items / Other"]
         }
       },
       "Garments & Fashion": {
         "Men": {
-          "Clothing": ["Trousers & Chinos", "Jeans & Denim", "T-Shirts & Polos", "Shirts & Kurtas", "Hoodies & Jackets"]
+          "Clothing": ["Trousers & Chinos", "Jeans & Denim", "T-Shirts & Polos", "Shirts & Kurtas", "Hoodies & Jackets", "Mix Items / Other"]
         },
         "Women": {
-          "Clothing": ["Kurti & Kameez", "Trousers & Shalwar", "Co-ord Sets", "Abaya & Modest Wear", "Dupatta & Shawl"]
+          "Clothing": ["Kurti & Kameez", "Trousers & Shalwar", "Co-ord Sets", "Abaya & Modest Wear", "Dupatta & Shawl", "Mix Items / Other"]
         },
         "Kids / Bachkana": {
-          "Clothing": ["Baby Boy Bottoms & Sets", "Baby Girl Frocks & Sets", "Kids Tees & Denim"]
+          "Clothing": ["Baby Boy Bottoms & Sets", "Baby Girl Frocks & Sets", "Kids Tees & Denim", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Garments": ["Mix Items / Other"]
         }
       },
       "Bags & Accessories": {
         "Bags": {
-          "Carry": ["Handbags & Totes", "Crossbody & Sling Bags", "Backpacks & Wallets"]
+          "Carry": ["Handbags & Totes", "Crossbody & Sling Bags", "Backpacks & Wallets", "Mix Items / Other"]
         },
         "Jewellery & Fashion": {
-          "Accessories": ["Earrings & Rings", "Necklaces & Bracelets", "Hair Clips & Scrunchies", "Belts & Caps"]
+          "Accessories": ["Earrings & Rings", "Necklaces & Bracelets", "Hair Clips & Scrunchies", "Belts & Caps", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Accessories": ["Mix Items / Other"]
         }
       },
       "Electronics & Gadgets": {
         "Audio & Mobile": {
-          "Tech Stock": ["Earbuds & Handsfree", "Chargers & Cables", "Powerbanks", "Smartwatches & Covers"]
+          "Tech Stock": ["Earbuds & Handsfree", "Chargers & Cables", "Powerbanks", "Smartwatches & Covers", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Tech": ["Mix Items / Other"]
         }
       },
       "Packaging / Craft / Other Stock": {
         "Packaging & Craft": {
-          "Supplies": ["Mailer & Kraft Boxes", "Bouquet & Gift Wraps", "Ribbons, Pearls & Craft", "Clearance / Mixed Stock"]
+          "Supplies": ["Mailer & Kraft Boxes", "Bouquet & Gift Wraps", "Ribbons, Pearls & Craft", "Mix Items / Other"]
+        },
+        "Mix Items / Other": {
+          "Assorted Stock": ["Mix Items / Other"]
         }
       }
     };
@@ -636,7 +728,7 @@
       { id: "Garments & Fashion", label: "Garments & Fashion", sub: "Leftover & bundles", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=300&q=70" },
       { id: "Bags & Accessories", label: "Bags & Accessories", sub: "Purses & jewellery", img: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=70" },
       { id: "Electronics & Gadgets", label: "Electronics & Tech", sub: "Audio & accessories", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=300&q=70" },
-      { id: "Packaging / Craft / Other Stock", label: "Packaging & Other", sub: "Boxes, craft & lots", img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70" }
+      { id: "Packaging / Craft / Other Stock", label: "Packaging & Other", sub: "Mix items & lots", img: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=300&q=70" }
     ];
 
     const COLLAB_STORIES = [
@@ -649,7 +741,7 @@
     const CUSTOMER_REVIEWS = [
       { id: "rev-1", name: "Bilal Traders", initials: "BT", city: "Saddar, Karachi", rating: "★★★★★", item: "Footwear Cut-Size Lot", quote: "Rate market se kaafi kam mila aur jo stock aaya bilkul wahi tha." },
       { id: "rev-2", name: "Sana Cosmetics", initials: "SC", city: "Gulshan, Karachi", rating: "★★★★★", item: "Running Shades Pack", quote: "Dead stock ke bajay chalne wale shades mile, shop par jaldi sell ho gaye." },
-      { id: "rev-3", name: "Tariq Garments", initials: "TG", city: "Bolton Market, Karachi", rating: "★★★★☆", item: "Surplus Lot Deal", quote: "Booking process fast tha aur margin achha bana." },
+      { id: "rev-3", name: "Tariq Garments", initials: "TG", city: "Bolton Market, Karachi", rating: "★★★★☆", item: "Surplus Lot Deal", quote: "Booking process fast tha aur escrow + 24–48h payout clear hai." },
       { id: "rev-4", name: "Zoya Mart", initials: "ZM", city: "DHA, Karachi", rating: "★★★★★", item: "1–2 Pc Clearance Deal", quote: "Pehle 1 pc se test kiya, quality pasand aayi to regular orders le rahe hain." }
     ];
 
@@ -662,14 +754,14 @@
       { topic: "account", q: "Phone code / OTP na aaye ya password bhool jayein to kya karein?", a: "Login screen par 'Send OTP' dabayein ya 'Forgot Password?' par click kar ke apna 11-digit WhatsApp number aur naya password set karein." },
       { topic: "buying", q: "Bulk Lots aur Single / 1–2 Pcs mein kya farq hai?", a: "Bulk Lots wholesale/shop stock ke liye aur Single / 1–2 Pcs kam pieces ya trial ke liye hai." },
       { topic: "buying", q: "Seller se kisi item ke baare mein sawal kaise poochhein?", a: "Kisi bhi item card par click karein aur neeche 'Ask Seller / Q&A' box se sawal bhej dein." },
-      { topic: "seller", q: "Admin approval aur 24–48h direct payout kaise kaam karte hain?", a: "Order book hone ke baad seller confirm karta hai aur Admin slip approve/send karta hai; delivery ke 24–48h mein direct payout track hota hai." },
-      { topic: "delivery", q: "Parcel kharab ya galat ho to kitni der mein report karni chahiye?", a: "Seller dispatch se pehle photo/video proof rakhta hai; buyer milne ke 2 ghanton ke andar photo/video proof ke sath report kare." }
+      { topic: "seller", q: "Escrow payment aur 24–48h direct payout kaise kaam karte hain?", a: "Customer payment Lotix ke paas safe rehti hai; seller confirmation aur verification ke 24–48h mein seller bank/online transfer payout process hota hai." },
+      { topic: "delivery", q: "Video proof aur complaint ka kya rule hai?", a: "Koi 2-ghante ki sakht limit nahi. Seller packing se pehle video banata hai; customer complaint video bhej sakta hai aur seller→customer video sirf Admin approval ke baad privately show hoti hai." }
     ];
 
     const GUIDE_STEPS = [
       { title: "Step 1: Bulk Lot vs 1–2 Pc Chunein", desc: "Marketplace mein 'Bulk Lots' wholesale stock aur 'Single / 1–2 Pcs' kam pieces ke liye hai." },
-      { title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein", desc: "Item card par click kar ke Q&A se sawal poochhein ya '+ Cart' / 'Book' karein." },
-      { title: "Step 3: Seller Confirm, Admin Slip & 24–48h Payout", desc: "Seller Haan/Naa jawab deta hai, Admin slip unlock/send karta hai aur delivery ke 24–48h mein payout track hota hai." },
+      { title: "Step 2: Sawal Poochhein Ya + Cart / Book Karein", desc: "Item card par click kar ke Q&A se sawal poochhein ya + / - quantity aur variants ke sath '+ Cart' / 'Book' karein." },
+      { title: "Step 3: Seller Haan/Naa, Tracking & 24–48h Payout", desc: "Seller Haan/Naa jawab deta hai, tracking Dispatched → On The Way → Delivered chalti hai, aur payout 24–48h mein settle hota hai." },
       { title: "Step 4: 8 Delivered Orders = 75% OFF", desc: "Har delivered order par 1 stamp lagta hai; 8 delivered orders par 75% OFF reward milta hai." }
     ];
 
@@ -694,7 +786,7 @@
         status: "live",
         isDemo: true,
         created_at: new Date(Date.now() - n * 3600 * 1000).toISOString(),
-        sizes_or_qty: `SubCat: Demo Stock • LotCat: ${isLot ? "Wholesale Lot" : "Single / 1-2 Pc"} • ${qtyCount} ${unit} • Variants: Standard Pack • Src: Test Catalog • Orig: Rs.${orig} (${offPct}% OFF)`
+        sizes_or_qty: `SubCat: Demo Stock • LotCat: ${isLot ? "Wholesale Lot" : "Single / 1-2 Pc"} • ${qtyCount} ${unit} • Variants: Standard Pack / Mix Items • Src: Test Catalog • Orig: Rs.${orig} (${offPct}% OFF)`
       };
     });
 
@@ -704,6 +796,7 @@
     const ANALYTICS_KEY = "lotix_first_party_analytics_v1";
     const NOTIF_KEY = "lotix_notifications_feed_v1";
     const DEMO_ORDERS_KEY = "lotix_demo_orders_v1";
+    const HELP_TICKETS_KEY = "lotix_help_tickets_v1";
 
     let currentUser = null;
     let cartItems = [];
@@ -721,8 +814,9 @@
     let myLoadedLots = [];
     let notificationsList = [];
     let sellerVariants = [];
+    let stagedPhotosData = [];
+    let stagedVideoData = { name: "", url: "" };
 
-    // Cascading picker state
     let cascadeSearchQuery = "";
     let colFilter1 = "";
     let colFilter2 = "";
@@ -732,6 +826,10 @@
     let selectedLevel2 = "";
     let selectedLevel3 = "";
     let selectedLevel4 = "";
+
+    let pdmQty = 1;
+    let pdmSameVariant = true;
+    let pdmPerPieceVars = [];
 
     function esc(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function toTitleCase(str) { return String(str ?? '').replace(/\s+/g, ' ').trim().replace(/\b\w+/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()); }
@@ -780,7 +878,90 @@
       return entries;
     }
 
-    // Variants helpers
+    function updateDynamicSellerRoleHeading() {
+      const el = document.getElementById('dynamic-seller-role-heading');
+      const roleSel = document.getElementById('sel-role-opt');
+      if (!el || !roleSel) return;
+      const role = roleSel.value === 'Other'
+        ? (toTitleCase(document.getElementById('sel-role-other')?.value || 'Seller'))
+        : roleSel.value;
+      el.textContent = `${role} Details (Apni Seller Details Feed Karein — Customer Ki Nahi)`;
+    }
+
+    function syncDispatchPaymentMode() {
+      const disp = document.getElementById('sel-pickup-opt')?.value || '';
+      const pay = document.getElementById('sel-pay-opt');
+      if (disp === 'Bykea / Rider' && pay && !pay.value.includes('Direct')) {
+        pay.value = 'Direct Transfer (24–48h)';
+      }
+    }
+
+    function previewSellerMedia() {
+      const photoInput = document.getElementById('sel-photos');
+      const videoInput = document.getElementById('sel-video');
+      const photoBox = document.getElementById('sel-photos-preview');
+      const videoBox = document.getElementById('sel-video-preview');
+
+      if (photoInput && photoInput.files && photoInput.files.length > 0) {
+        stagedPhotosData = [];
+        if (photoBox) photoBox.innerHTML = '';
+        Array.from(photoInput.files).forEach(f => {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            stagedPhotosData.push({ name: f.name, url: ev.target.result });
+            if (photoBox) {
+              photoBox.innerHTML = stagedPhotosData.map(p => `<img src="${p.url}" alt="${esc(p.name)}" class="w-12 h-12 rounded-lg object-cover border border-slate-700" />`).join('');
+            }
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (videoInput && videoInput.files && videoInput.files[0]) {
+        const vf = videoInput.files[0];
+        const vReader = new FileReader();
+        vReader.onload = ev => {
+          stagedVideoData = { name: vf.name, url: ev.target.result };
+          if (videoBox) videoBox.textContent = `Selected Video: ${vf.name}`;
+        };
+        vReader.readAsDataURL(vf);
+      }
+    }
+
+    function openHelpModal(orderRef = '') {
+      closeThreeLineMenu();
+      const refInp = document.getElementById('help-order-ref');
+      if (refInp && orderRef) refInp.value = orderRef;
+      document.getElementById('help-modal')?.classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal')?.classList.add('hidden');
+    }
+
+    function submitHelpRequest(e) {
+      e.preventDefault();
+      const ref = toTitleCase(document.getElementById('help-order-ref')?.value || '');
+      const msg = toTitleCase(document.getElementById('help-msg-input')?.value || '');
+      if (!msg) return;
+      try {
+        const tickets = JSON.parse(localStorage.getItem(HELP_TICKETS_KEY) || '[]');
+        tickets.unshift({
+          id: "HLP-" + Math.floor(1000 + Math.random() * 9000),
+          userName: currentUser?.name || 'Guest',
+          phone: currentUser?.phone || '',
+          orderRef: ref,
+          message: msg,
+          time: formatDateTime(new Date())
+        });
+        localStorage.setItem(HELP_TICKETS_KEY, JSON.stringify(tickets.slice(0, 40)));
+      } catch (_) {}
+      pushNotification(`Lotix Help Request Logged${ref ? ' (' + ref + ')' : ''}`, `Agent assigned: ${msg}`, 'notifications');
+      document.getElementById('help-msg-input').value = '';
+      closeHelpModal();
+      alert("Aapki help request Lotix Customer Care ko bhej di gayi hai!");
+    }
+
     function addSellerVariant() {
       const inp = document.getElementById('sel-variant-input');
       if (!inp) return;
@@ -813,16 +994,15 @@
       `).join('');
     }
 
-    // Multi-column cascading sub-category picker
     function initCascadeForMainCat(mainCat) {
       const tree = LOTIX_CATEGORY_TREE[mainCat] || {};
       const l1Keys = Object.keys(tree);
-      selectedLevel1 = l1Keys[0] || "";
+      selectedLevel1 = l1Keys[0] || "Mix Items / Other";
       const l2Obj = selectedLevel1 ? (tree[selectedLevel1] || {}) : {};
       const l2Keys = Object.keys(l2Obj);
-      selectedLevel2 = l2Keys[0] || "";
+      selectedLevel2 = l2Keys[0] || "Mix Items / Other";
       const l3Arr = selectedLevel2 ? (l2Obj[selectedLevel2] || []) : [];
-      selectedLevel3 = l3Arr[0] || "";
+      selectedLevel3 = l3Arr[0] || "Mix Items / Other";
       selectedLevel4 = "";
       colFilter1 = ""; colFilter2 = ""; colFilter3 = ""; colFilter4 = "";
       renderCascadePanel();
@@ -842,31 +1022,31 @@
       const qTop = cascadeSearchQuery.trim().toLowerCase();
 
       const l1All = Object.keys(tree).filter(k => {
-        const matchSelf = k.toLowerCase().includes(colFilter1.toLowerCase());
+        const matchSelf = k.toLowerCase().includes(colFilter1.toLowerCase()) || k.includes('Mix Items');
         if (!qTop) return matchSelf;
         const subStr = JSON.stringify(tree[k] || {}).toLowerCase();
-        return (k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf;
+        return ((k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf) || k.includes('Mix Items');
       });
       if (selectedLevel1 && !l1All.includes(selectedLevel1)) selectedLevel1 = l1All[0] || "";
 
       const l2Obj = selectedLevel1 ? (tree[selectedLevel1] || {}) : {};
       const l2All = Object.keys(l2Obj).filter(k => {
-        const matchSelf = k.toLowerCase().includes(colFilter2.toLowerCase());
+        const matchSelf = k.toLowerCase().includes(colFilter2.toLowerCase()) || k.includes('Mix Items');
         if (!qTop) return matchSelf;
         const subStr = JSON.stringify(l2Obj[k] || []).toLowerCase();
-        return (k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf;
+        return ((k.toLowerCase().includes(qTop) || subStr.includes(qTop)) && matchSelf) || k.includes('Mix Items');
       });
       if (selectedLevel2 && !l2All.includes(selectedLevel2)) selectedLevel2 = l2All[0] || "";
 
       const l3Arr = selectedLevel2 ? (l2Obj[selectedLevel2] || []) : [];
       const l3All = l3Arr.filter(item => {
-        const matchSelf = item.toLowerCase().includes(colFilter3.toLowerCase());
+        const matchSelf = item.toLowerCase().includes(colFilter3.toLowerCase()) || item.includes('Mix Items');
         if (!qTop) return matchSelf;
-        return item.toLowerCase().includes(qTop) && matchSelf;
+        return (item.toLowerCase().includes(qTop) && matchSelf) || item.includes('Mix Items');
       });
       if (selectedLevel3 && !l3All.includes(selectedLevel3)) selectedLevel3 = l3All[0] || "";
 
-      const l4All = ["Standard / Running Pack", "Cut-Size Assorted", "Wholesale Bundle"].filter(x => x.toLowerCase().includes(colFilter4.toLowerCase()));
+      const l4All = ["Standard / Running Pack", "Cut-Size Assorted", "Mix Items / Other"].filter(x => x.toLowerCase().includes(colFilter4.toLowerCase()) || x.includes('Mix Items'));
 
       panel.innerHTML = `
         <div class="space-y-2.5">
@@ -875,7 +1055,6 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
-            <!-- Col 1: Group / Gender / Section -->
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
               <input type="text" id="cascade-f1" value="${esc(colFilter1)}" oninput="colFilter1=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
               <div class="max-h-36 overflow-y-auto space-y-0.5">
@@ -883,7 +1062,6 @@
               </div>
             </div>
 
-            <!-- Col 2: Sub-Group -->
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
               <input type="text" id="cascade-f2" value="${esc(colFilter2)}" oninput="colFilter2=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
               <div class="max-h-36 overflow-y-auto space-y-0.5">
@@ -891,7 +1069,6 @@
               </div>
             </div>
 
-            <!-- Col 3: Leaf Sub-Category -->
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
               <input type="text" id="cascade-f3" value="${esc(colFilter3)}" oninput="colFilter3=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
               <div class="max-h-36 overflow-y-auto space-y-0.5">
@@ -899,7 +1076,6 @@
               </div>
             </div>
 
-            <!-- Col 4: Selection / Pack Option -->
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-1.5 space-y-1">
               <input type="text" id="cascade-f4" value="${esc(colFilter4)}" oninput="colFilter4=this.value; renderCascadePanel();" placeholder="Filter..." class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[11px] text-white" />
               <div class="max-h-36 overflow-y-auto space-y-0.5">
@@ -937,6 +1113,22 @@
       renderDeals();
     }
 
+    function formatOrderModalDetails(m, fallbackTime = '—') {
+      const stage = m.trackingStage || m.status || 'Booked';
+      return `
+        <p><strong>Item:</strong> ${esc(toTitleCase(m.itemTitle || 'Item'))}</p>
+        <p><strong>Booked Qty:</strong> ${esc(m.bookedQty || '1 Unit')}</p>
+        ${m.variantName ? `<p><strong>Variant:</strong> ${esc(m.variantName)}</p>` : ''}
+        <p><strong>Type:</strong> ${esc(m.modeLabel || 'Order')}</p>
+        <p><strong>Amount:</strong> Rs. ${Number(m.price || 0).toLocaleString()} (Held in Lotix Escrow • Payout 24–48h)</p>
+        <p><strong>Tracking Status:</strong> <span class="text-orange-300 font-bold">${esc(stage)}</span></p>
+        <p class="text-[10px] text-slate-400">Flow: ${TRACKING_STEPS.map(s => stage === s ? `[${s}]` : s).join(' → ')}</p>
+        <p><strong>Booked At:</strong> ${esc(m.time || fallbackTime)}</p>
+        ${m.buyerName ? `<p><strong>Customer:</strong> ${esc(m.buyerName)}</p>` : ''}
+        ${m.address ? `<p><strong>Address:</strong> ${esc(m.address)}</p>` : ''}
+      `;
+    }
+
     function openOrderDetailModal(notifId) {
       const n = notificationsList.find(item => String(item.id) === String(notifId));
       const modal = document.getElementById('order-detail-modal');
@@ -947,16 +1139,7 @@
       }
       const m = n.orderMeta;
       document.getElementById('odm-title').textContent = `${m.slipCode || 'LTX'} • ${toTitleCase(m.itemTitle || 'Booked Order')}`;
-      document.getElementById('odm-body').innerHTML = `
-        <p><strong>Item:</strong> ${esc(toTitleCase(m.itemTitle || 'Item'))}</p>
-        <p><strong>Booked Qty:</strong> ${esc(m.bookedQty || '1 Unit')}</p>
-        <p><strong>Type:</strong> ${esc(m.modeLabel || 'Order')}</p>
-        <p><strong>Amount:</strong> Rs. ${Number(m.price || 0).toLocaleString()}</p>
-        <p><strong>Status:</strong> ${esc(m.status || 'Booked')}</p>
-        <p><strong>Booked At:</strong> ${esc(m.time || n.time || '—')}</p>
-        ${m.buyerName ? `<p><strong>Customer:</strong> ${esc(m.buyerName)} (${esc(m.buyerPhone || '')})</p>` : ''}
-        ${m.address ? `<p><strong>Address:</strong> ${esc(m.address)}</p>` : ''}
-      `;
+      document.getElementById('odm-body').innerHTML = formatOrderModalDetails(m, n.time);
       modal.classList.remove('hidden');
     }
 
@@ -1025,7 +1208,7 @@
 
     function decrementLotQtyInSpecs(sizesOrQty, bookQty = 1) {
       const raw = String(sizesOrQty || '');
-      const cleanStr = raw.replace(/\s*•?\s*Media:\s*https?:\/\/[^\s•]+/i, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
+      const cleanStr = raw.replace(/\s*•?\s*(?:Media|ExtraMedia):\s*[^\s•]+/gi, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
       const parts = cleanStr.split('•').map(s => s.trim()).filter(Boolean);
       let remaining = 0; let updatedClean = cleanStr;
       for (let i = 0; i < parts.length; i++) {
@@ -1036,9 +1219,9 @@
           break;
         }
       }
-      const mediaMatch = raw.match(/(•?\s*Media:\s*https?:\/\/[^\s•]+)/i);
+      const mediaMatches = raw.match(/(?:•\s*)?(?:Media|ExtraMedia):\s*https?:\/\/[^\s•]+/gi) || [];
       const qaMatches = raw.match(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi) || [];
-      return { remaining, updatedSpecs: `${updatedClean}${mediaMatch ? ' ' + mediaMatch[1].trim() : ''}${qaMatches.join('')}` };
+      return { remaining, updatedSpecs: `${updatedClean}${mediaMatches.length ? ' • ' + mediaMatches.map(m => m.replace(/^•\s*/, '').trim()).join(' • ') : ''}${qaMatches.join('')}` };
     }
 
     function applyQuantityMinusLocally(lotId, bookQty = 1) {
@@ -1104,7 +1287,7 @@
     function openMessagesModal() {
       closeThreeLineMenu(); const body = document.getElementById('messages-modal-body'); const threads = [];
       allLiveLots.forEach(lot => parseQAEntries(lot.sizes_or_qty).forEach(q => threads.push({ lotId: lot.id, title: toTitleCase(lot.title || 'Item'), meta: q.meta, question: toTitleCase(q.question), answer: q.answer ? toTitleCase(q.answer) : '' })));
-      body.innerHTML = threads.length ? threads.map(t => `<div onclick="closeMessagesModal(); openBuyerDetail('${t.lotId}', true);" class="cursor-pointer bg-slate-950 hover:border-emerald-400/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="font-bold text-white">${esc(t.title)}</span><span class="text-[10px] text-slate-400">${esc(t.meta)}</span></div><p class="text-orange-300 font-semibold">Q: ${esc(t.question)}</p>${t.answer ? `<p class="text-emerald-300 text-[11px]">Reply: <span class="text-slate-200">${esc(t.answer)}</span></p>` : `<p class="text-[10px] text-slate-500 italic">Awaiting seller reply • Tap to open item</p>`}</div>`).join('') : `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center space-y-1.5"><p class="font-bold text-white">Abhi koi Q&amp;A message nahi hai</p><p class="text-[11px] text-slate-400">Marketplace mein kisi item card ko khol kar 'Ask Seller / Q&amp;A' se sawal poochhein.</p></div>`;
+      body.innerHTML = threads.length ? threads.map(t => `<div onclick="closeMessagesModal(); openBuyerDetail('${t.lotId}', true);" class="cursor-pointer bg-slate-950 hover:border-emerald-400/60 border border-slate-800 rounded-xl p-3.5 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="font-bold text-white">${esc(t.title)}</span><span class="text-[10px] text-slate-400">${esc(t.meta)}</span></div><p class="text-orange-300 font-semibold">Q: ${esc(t.question)}</p>${t.answer ? `<p class="text-emerald-300 text-[11px]">Reply: <span class="text-slate-200">${esc(t.answer)}</span></p>` : `<p class="text-[10px] text-slate-500 italic">Awaiting seller reply • Tap to open item</p>`}</div>`).join('') : `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center space-y-1.5"><p class="font-bold text-white">Abhi koi Q&amp;A message nahi hai</p><p class="text-[11px] text-slate-400">Marketplace mein kisi item card ko khol kar 'Ask Seller / Q&amp;A' se sawal poochhein ya 'Lotix Help' use karein.</p></div>`;
       document.getElementById('messages-modal').classList.remove('hidden');
     }
 
@@ -1259,6 +1442,7 @@
       const act = document.getElementById('menu-item-' + viewName);
       if (act) act.className = "w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-500/15 text-orange-300 flex items-center justify-between";
       if (viewName === 'deals') loadDeals();
+      if (viewName === 'sell') { updateDynamicSellerRoleHeading(); renderCascadePanel(); }
       if (viewName === 'seller-orders') { loadMyLots(); loadSellerOrdersFlow(); }
       if (viewName === 'notifications') renderNotificationsFeed();
       if (viewName === 'account') { syncDeliveredLoyaltyStamps(); renderBuyerMyOrders(); }
@@ -1320,8 +1504,8 @@
       cartItems = cartItems.map(i => ({
         ...i,
         unitPrice: Number(i.unitPrice ?? i.price ?? 0),
-        cartQty: Math.max(1, Number(i.cartQty) || 1),
-        maxQty: Math.max(1, Number(i.maxQty) || ((i.mode || 'lot') === 'lot' ? 1 : 10))
+        cartQty: (i.mode || 'lot') === 'lot' ? 1 : Math.max(1, Number(i.cartQty) || 1),
+        maxQty: (i.mode || 'lot') === 'lot' ? 1 : Math.max(1, Number(i.maxQty) || 10)
       }));
       updateCartBadge();
     }
@@ -1334,29 +1518,25 @@
     }
 
     function getCartItemMaxQty(lot) {
-      const isLot = (lot?.mode || 'lot') === 'lot';
+      if ((lot?.mode || 'lot') === 'lot') return 1;
       const parsed = parseQtyFromText(parseDealStructured(lot?.sizes_or_qty || '').qty);
-      if (isLot) {
-        return parsed && parsed.count > 0 ? Math.max(1, Math.min(10, Math.floor(parsed.count / 10) || 1)) : 1;
-      }
       return parsed && parsed.count > 0 ? Math.max(1, Math.min(20, parsed.count)) : 10;
     }
 
-    function addToCart(lotId, chosenVariant = "") {
+    function addToCart(lotId, chosenVariant = "", addQty = 1) {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId) && String(l.status || '').toLowerCase() === 'live');
       if (!lot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
       const info = parseDealStructured(lot.sizes_or_qty);
       const variantLabel = chosenVariant || info.variants[0] || "";
       const unitPrice = calcPrice(lot.base_rate, lot.markup_pct);
       const maxQty = getCartItemMaxQty(lot);
+      const qtyToAdd = (lot.mode || 'lot') === 'lot' ? 1 : Math.max(1, Math.min(maxQty, Number(addQty) || 1));
       const existing = cartItems.find(i => String(i.id) === String(lot.id) && (i.selectedVariant || "") === variantLabel);
       if (existing) {
-        if (existing.cartQty < existing.maxQty) {
-          existing.cartQty += 1;
-          saveCartToStorage();
-          return alert(`"${lot.title}" ki quantity barha kar ${existing.cartQty} kar di gayi!`);
-        }
-        return alert("Is item ki maximum quantity pehle se Cart mein hai.");
+        const nextQ = Math.min(existing.maxQty, (Number(existing.cartQty) || 1) + qtyToAdd);
+        existing.cartQty = nextQ;
+        saveCartToStorage();
+        return alert(`"${lot.title}" ki quantity ${existing.cartQty} kar di gayi!`);
       }
       cartItems.push({
         id: lot.id,
@@ -1368,16 +1548,17 @@
         selectedVariant: variantLabel,
         unitPrice,
         price: unitPrice,
-        cartQty: 1,
+        cartQty: qtyToAdd,
         maxQty
       });
       saveCartToStorage();
-      alert(`"${lot.title}"${variantLabel ? ` (${variantLabel})` : ""} Cart mein add ho gaya!`);
+      alert(`"${lot.title}" (${qtyToAdd}x)${variantLabel ? ` • ${variantLabel}` : ""} Cart mein add ho gaya!`);
     }
 
     function changeCartQty(lotId, delta) {
       const item = cartItems.find(i => String(i.id) === String(lotId));
       if (!item) return;
+      if ((item.mode || 'lot') === 'lot') return;
       const nextQty = (Number(item.cartQty) || 1) + delta;
       if (nextQty <= 0) {
         removeFromCart(lotId);
@@ -1411,19 +1592,22 @@
       if (!cartItems.length) { list.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">Cart abhi khali hai.</div>`; footer.classList.add('hidden'); return; }
       const subtotal = cartItems.reduce((s, i) => s + (Number(i.unitPrice ?? i.price ?? 0) * (Number(i.cartQty) || 1)), 0);
       list.innerHTML = cartItems.map(i => {
+        const isBulk = (i.mode || 'lot') === 'lot';
         const uPrice = Number(i.unitPrice ?? i.price ?? 0);
-        const qtyVal = Number(i.cartQty) || 1;
+        const qtyVal = isBulk ? 1 : (Number(i.cartQty) || 1);
         const lineTotal = uPrice * qtyVal;
-        const unitLabel = (i.mode || 'lot') === 'lot' ? (qtyVal > 1 ? `${qtyVal} Lots` : '1 Lot') : `${qtyVal} Pc/Pair`;
+        const unitLabel = isBulk ? '1 Lot' : `${qtyVal} Pc/Pair`;
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
             <div class="min-w-0 space-y-1">
               <p class="text-xs font-bold text-white truncate">${esc(toTitleCase(i.title))}</p>
               <p class="text-[11px] text-slate-400">${esc(i.category)} • Stock: ${esc(i.qty)}${i.selectedVariant ? ` • Variant: <strong class="text-sky-300">${esc(i.selectedVariant)}</strong>` : ''}</p>
               <div class="flex items-center gap-2 pt-0.5">
-                <button type="button" onclick="changeCartQty('${i.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">−</button>
-                <span class="text-xs font-extrabold text-amber-300 min-w-[54px] text-center">${esc(unitLabel)}</span>
-                <button type="button" onclick="changeCartQty('${i.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">+</button>
+                ${isBulk
+                  ? `<span class="text-xs font-extrabold text-amber-300">1 Bulk Lot (Fixed)</span>`
+                  : `<button type="button" onclick="changeCartQty('${i.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">−</button>
+                     <span class="text-xs font-extrabold text-amber-300 min-w-[54px] text-center">${esc(unitLabel)}</span>
+                     <button type="button" onclick="changeCartQty('${i.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs flex items-center justify-center">+</button>`}
               </div>
               <p class="text-xs font-extrabold text-orange-400">Rs. ${lineTotal.toLocaleString()} <span class="text-[10px] text-slate-400 font-normal">(Rs. ${uPrice.toLocaleString()} each)</span></p>
             </div>
@@ -1454,6 +1638,7 @@
           buyer_phone: buyerPhone,
           buyer_zone: fullAddr,
           status: 'Booked',
+          tracking_stage: 'Booked',
           booked_at: formatDateTime(new Date())
         });
         localStorage.setItem(DEMO_ORDERS_KEY, JSON.stringify(list.slice(0, 30)));
@@ -1469,17 +1654,18 @@
       const modal = document.getElementById('order-detail-modal');
       if (!modal) return;
       document.getElementById('odm-title').textContent = `${o.slip_code} • ${toTitleCase(o.lot_title)}`;
-      document.getElementById('odm-body').innerHTML = `
-        <p><strong>Item:</strong> ${esc(toTitleCase(o.lot_title))}</p>
-        <p><strong>Booked Qty:</strong> ${esc(o.booked_qty || '1 Pc Booked')}</p>
-        ${o.variant_name ? `<p><strong>Variant:</strong> ${esc(o.variant_name)}</p>` : ''}
-        <p><strong>Type:</strong> ${o.lot_mode === 'single' ? '1–2 Pc / Single' : 'Bulk Lot'}</p>
-        <p><strong>Amount:</strong> Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-        <p><strong>Status:</strong> ${esc(o.status)}</p>
-        <p><strong>Booked At:</strong> ${esc(o.booked_at)}</p>
-        <p><strong>Customer:</strong> ${esc(o.buyer_name || '')} (${esc(o.buyer_phone || '')})</p>
-        <p><strong>Address:</strong> ${esc(o.buyer_zone || '')}</p>
-      `;
+      document.getElementById('odm-body').innerHTML = formatOrderModalDetails({
+        itemTitle: o.lot_title,
+        bookedQty: o.booked_qty || '1 Pc Booked',
+        variantName: o.variant_name || '',
+        modeLabel: o.lot_mode === 'single' ? '1–2 Pc / Single' : 'Bulk Lot',
+        price: o.final_price,
+        status: o.status,
+        trackingStage: o.tracking_stage,
+        buyerName: o.buyer_name,
+        address: o.buyer_zone,
+        time: o.booked_at
+      }, o.booked_at);
       modal.classList.remove('hidden');
     }
 
@@ -1495,9 +1681,11 @@
       }
 
       box.innerHTML = `
-        <p class="font-bold text-white">My Booked Orders (Customer Details)</p>
+        <p class="font-bold text-white">My Booked Orders (Tracking &amp; Details)</p>
         <div class="space-y-2">
-          ${demoOrders.map(o => `
+          ${demoOrders.map(o => {
+            const stage = o.tracking_stage || o.status || 'Booked';
+            return `
             <div onclick="openSavedOrderModalBySlip('${esc(o.slip_code)}')" class="cursor-pointer bg-slate-950 hover:border-orange-400 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
               <div class="space-y-0.5">
                 <p class="font-bold text-orange-300">${esc(o.slip_code)} • ${esc(toTitleCase(o.lot_title))}</p>
@@ -1506,10 +1694,11 @@
               </div>
               <div class="text-right">
                 <p class="font-black text-white">Rs. ${Number(o.final_price || 0).toLocaleString()}</p>
-                <span class="text-[10px] font-bold text-emerald-300">${esc(o.status)} • Details →</span>
+                <span class="text-[10px] font-bold text-emerald-300">${esc(stage)} • Details →</span>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
     }
@@ -1533,15 +1722,15 @@
       for (const item of [...cartItems]) {
         const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
         const lotObj = allLiveLots.find(l => String(l.id) === String(item.id));
-        const chosenQty = Math.max(1, Number(item.cartQty) || 1);
+        const isBulk = (lotObj?.mode || item.mode || 'lot') === 'lot';
+        const chosenQty = isBulk ? 1 : Math.max(1, Number(item.cartQty) || 1);
         const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
         const finalPrice = Math.round(unitPrice * chosenQty * factor);
         const variantStr = item.selectedVariant || "";
         if (!lotObj) continue;
-        const isBulk = (lotObj.mode || 'lot') === 'lot';
-        const qtyMinus = isBulk ? getOrderDecrementQty(lotObj, 1) * chosenQty : chosenQty;
+        const qtyMinus = isBulk ? getOrderDecrementQty(lotObj, 1) : chosenQty;
         const bookedQtyText = isBulk
-          ? `${chosenQty > 1 ? chosenQty + ' Lots Booked' : 'Full Lot Booked'} (${qtyMinus} Units)`
+          ? `Full Lot Booked (${qtyMinus} Units)`
           : `${chosenQty} Pc / Pair Booked`;
         const metaObj = {
           slipCode: slip,
@@ -1551,6 +1740,7 @@
           modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
           price: finalPrice,
           status: 'Booked',
+          trackingStage: 'Booked',
           buyerName: name,
           buyerPhone: phone,
           address: fullAddr,
@@ -1562,7 +1752,7 @@
           pushNotification(`Order Booked (${slip}) — ${toTitleCase(item.title)}`, `${bookedQtyText}${variantStr ? ' • ' + variantStr : ''} • Rs. ${finalPrice.toLocaleString()}`, 'account', metaObj);
           count++;
         } else if (buyer) {
-          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${variantStr ? ' | Variant: ' + variantStr : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+          const { error } = await sb.from('orders').insert({ lot_id: item.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${variantStr ? ' | Variant: ' + variantStr : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Tracking:Booked | Payout: Pending Payout (24–48h)` });
           if (!error) {
             const dec = decrementLotQtyInSpecs(lotObj.sizes_or_qty, qtyMinus);
             await sb.from('lots').update(dec.remaining <= 0 ? { status: 'reserved', sizes_or_qty: dec.updatedSpecs } : { sizes_or_qty: dec.updatedSpecs }).eq('id', item.id);
@@ -1588,8 +1778,11 @@
 
     function parseDealStructured(sizesOrQty) {
       const str = String(sizesOrQty || "");
-      const mediaMatch = str.match(/Media:\s*(https?:\/\/[^\s•]+)/i) || str.match(/(https?:\/\/[^\s•]+\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm))/i);
-      const cleanStr = str.replace(/\s*•?\s*Media:\s*https?:\/\/[^\s•]+/i, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
+      const allMediaUrls = [...str.matchAll(/https?:\/\/[^\s•"']+(?:\.(?:jpg|jpeg|png|webp|gif|mp4|mov|webm)|\/storage\/v1\/object\/public\/[^\s•"']+)/gi)].map(m => m[0].trim());
+      const uniqueMedia = [...new Set(allMediaUrls)];
+      const mediaMatch = str.match(/Media:\s*(https?:\/\/[^\s•]+)/i);
+      const primaryMedia = mediaMatch ? mediaMatch[1].trim() : (uniqueMedia[0] || "");
+      const cleanStr = str.replace(/\s*•?\s*(?:Media|ExtraMedia):\s*[^\s•]+/gi, '').replace(/\s*•\s*QA\[[^\]]+\]:\s*[^•]+/gi, '').trim();
       const parts = cleanStr.split('•').map(s => s.trim()).filter(Boolean);
       let origWorth = null, offPct = null, brandBadge = null, lotCat = '', qty = '', notes = '';
       const buyerSpecs = [];
@@ -1605,9 +1798,9 @@
         else if (idx === 2 || (idx === 1 && !p.startsWith('SubCat:') && !p.startsWith('LotCat:'))) qty = p;
         else if (p.startsWith('Brand:')) brandBadge = p.replace('Brand:', '').trim();
         else if (p.startsWith('Orig:')) { const om = p.match(/Orig:\s*Rs\.?\s*(\d+)/i); const fm = p.match(/\((\d+(?:\.\d+)?)%\s*OFF\)/i); if (om) origWorth = Number(om[1]); if (fm) offPct = Number(fm[1]); }
-        else if (!/^(Src|Dispatch|Pay|Tax|ImproveNote|SellerReply):/i.test(p)) { if (p.includes(':')) buyerSpecs.push(p); else notes = notes ? `${notes}, ${p}` : p; }
+        else if (!/^(Src|Dispatch|Pay|Tax|Bank|PhotosCount|PrePackVideo|ImproveNote|SellerReply):/i.test(p)) { if (p.includes(':')) buyerSpecs.push(p); else notes = notes ? `${notes}, ${p}` : p; }
       });
-      return { origWorth, offPct, brandBadge, mediaUrl: mediaMatch ? mediaMatch[1].trim() : "", lotCat, qty, notes, buyerSpecs, variants };
+      return { origWorth, offPct, brandBadge, mediaUrl: primaryMedia, allMediaUrls: uniqueMedia, lotCat, qty, notes, buyerSpecs, variants };
     }
 
     function renderCardMedia(url, title) {
@@ -1648,17 +1841,89 @@
       }).join('');
     }
 
-    function openBuyerDetail(lotId, focusQA = false) {
+    function adjustPdmQty(delta, maxQ) {
+      if ((activeLot?.mode || 'lot') === 'lot') {
+        pdmQty = 1;
+        return;
+      }
+      pdmQty = Math.min(maxQ, Math.max(1, pdmQty + delta));
+      const baseVar = pdmPerPieceVars[0] || "";
+      pdmPerPieceVars = Array.from({ length: pdmQty }, (_, i) => pdmPerPieceVars[i] || baseVar);
+      openBuyerDetail(activeLot?.id, false, true);
+    }
+
+    function renderAllMediaGallery(mediaList, fallbackUrl, title) {
+      const urls = Array.isArray(mediaList) && mediaList.length > 0
+        ? mediaList
+        : (fallbackUrl ? [fallbackUrl] : []);
+      if (!urls.length) {
+        return `<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>`;
+      }
+      if (urls.length === 1) {
+        return renderCardMedia(urls[0], title);
+      }
+      return `
+        <div class="space-y-2">
+          <div id="detail-main-photo-wrap">${renderCardMedia(urls[0], title)}</div>
+          <div class="flex flex-wrap gap-2">
+            ${urls.map((u, idx) => `
+              <button type="button" onclick="document.getElementById('detail-main-photo-wrap').innerHTML = renderCardMedia('${esc(u)}', '${esc(title)}');" class="rounded-lg border border-slate-700 hover:border-orange-400 p-0.5 bg-slate-950">
+                <img src="${esc(u)}" alt="${esc(title)} ${idx + 1}" class="w-14 h-14 object-cover rounded" />
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openBuyerDetail(lotId, focusQA = false, keepPdmState = false) {
       const lot = allLiveLots.find(l => String(l.id) === String(lotId));
       if (!lot) { alert("Yeh item book ho chuka hai ya ab live nahi hai."); closeBuyerDetail(); renderDeals(); return; }
+      activeLot = lot;
+      const isBulkLot = (lot.mode || 'lot') === 'lot';
       const price = calcPrice(lot.base_rate, lot.markup_pct); const info = parseDealStructured(lot.sizes_or_qty); const qaList = parseQAEntries(lot.sizes_or_qty);
       const offAmt = info.origWorth && info.origWorth > price ? (info.origWorth - price) : 0;
-      const variantSelectorHTML = info.variants.length
-        ? `<div class="space-y-1.5"><label class="block text-[11px] font-bold text-sky-300">Select Variant:</label><select id="detail-variant-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${info.variants.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></div>`
-        : '';
+      const maxQ = getCartItemMaxQty(lot);
+      const mediaGalleryHTML = renderAllMediaGallery(info.allMediaUrls || [], info.mediaUrl, lot.title);
+
+      if (!keepPdmState || isBulkLot) {
+        pdmQty = 1;
+        pdmSameVariant = true;
+        pdmPerPieceVars = [info.variants[0] || ""];
+      }
+
+      let variantSelectorHTML = '';
+      if (info.variants.length) {
+        if (pdmQty <= 1) {
+          variantSelectorHTML = `<div class="space-y-1.5"><label class="block text-[11px] font-bold text-sky-300">Select Variant:</label><select id="detail-variant-select" onchange="pdmPerPieceVars=[this.value]" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${info.variants.map(v => `<option value="${esc(v)}" ${pdmPerPieceVars[0] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
+        } else {
+          variantSelectorHTML = `
+            <div class="space-y-2 bg-slate-950 border border-sky-500/30 rounded-xl p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-sky-300">Variants (${pdmQty} Units):</span>
+                <div class="flex gap-1">
+                  <button type="button" onclick="pdmSameVariant=true; openBuyerDetail('${lot.id}', false, true);" class="px-2 py-1 rounded text-[10px] font-bold ${pdmSameVariant ? 'bg-orange-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">Same for all</button>
+                  <button type="button" onclick="pdmSameVariant=false; openBuyerDetail('${lot.id}', false, true);" class="px-2 py-1 rounded text-[10px] font-bold ${!pdmSameVariant ? 'bg-orange-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">Per piece</button>
+                </div>
+              </div>
+              ${pdmSameVariant
+                ? `<select id="detail-variant-select" onchange="pdmPerPieceVars=Array(${pdmQty}).fill(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">${info.variants.map(v => `<option value="${esc(v)}" ${pdmPerPieceVars[0] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${Array.from({ length: pdmQty }, (_, idx) => `
+                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+                      <span class="text-[10px] font-bold text-orange-300 block mb-0.5">Item #${idx + 1}</span>
+                      <select onchange="pdmPerPieceVars[${idx}]=this.value" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">${info.variants.map(v => `<option value="${esc(v)}" ${pdmPerPieceVars[idx] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+                    </div>
+                  `).join('')}</div>`
+              }
+            </div>
+          `;
+        }
+      }
+
+      const chosenVarString = pdmSameVariant ? (pdmPerPieceVars[0] || info.variants[0] || '') : pdmPerPieceVars.filter(Boolean).join(', ');
 
       document.getElementById('buyer-detail-badges').innerHTML = `<span class="text-xs font-black bg-slate-800 text-orange-300 px-3 py-1 rounded-lg">#LTX-${String(lot.id).slice(0,4).toUpperCase()}</span><span class="text-xs text-slate-300 bg-slate-800 px-3 py-1 rounded-lg">${esc(formatDateTime(lot.created_at))}</span>`;
-      document.getElementById('buyer-detail-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div>${info.mediaUrl ? renderCardMedia(info.mediaUrl, lot.title) : '<div class="h-64 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xs text-slate-400">Lotix Verified Stock</div>'}</div><div class="flex flex-col justify-between space-y-4"><div class="space-y-3"><p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p><h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2><p class="text-2xl font-black text-orange-400">Rs. ${price.toLocaleString()} ${info.origWorth ? `<span class="text-xs text-slate-400 line-through font-normal ml-1">Rs. ${info.origWorth.toLocaleString()}</span>` : ''}</p>${offAmt > 0 ? `<p class="text-xs font-bold text-emerald-300">${info.offPct || ''}% OFF — Rs. ${offAmt.toLocaleString()} ki bachat</p>` : ''}<div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>${variantSelectorHTML}${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}</div><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="addToCart('${lot.id}', document.getElementById('detail-variant-select')?.value || '')" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart</button><button type="button" onclick="openBook('${lot.id}', document.getElementById('detail-variant-select')?.value || '')" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button></div></div></div><div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3"><h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3><div class="flex flex-col sm:flex-row gap-2"><input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" /><button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button></div><div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div></div>`;
+      document.getElementById('buyer-detail-body').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div>${mediaGalleryHTML}</div><div class="flex flex-col justify-between space-y-4"><div class="space-y-3"><p class="text-xs font-bold text-orange-400 uppercase">${esc(lot.category || 'General')}</p><h2 class="text-2xl font-black text-white">${esc(toTitleCase(lot.title || 'Stock Item'))}</h2><p class="text-2xl font-black text-orange-400">Rs. ${(price * pdmQty).toLocaleString()} ${info.origWorth ? `<span class="text-xs text-slate-400 line-through font-normal ml-1">Rs. ${(info.origWorth * pdmQty).toLocaleString()}</span>` : ''}</p>${offAmt > 0 ? `<p class="text-xs font-bold text-emerald-300">${info.offPct || ''}% OFF — Rs. ${(offAmt * pdmQty).toLocaleString()} ki bachat</p>` : ''}${isBulkLot ? `<div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"><span class="text-xs font-bold text-slate-300">Booked Unit:</span><span class="text-xs font-black text-amber-300">1 Bulk Lot (Fixed)</span></div>` : `<div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"><span class="text-xs font-bold text-slate-300">Quantity (+ / -):</span><div class="flex items-center gap-2"><button type="button" onclick="adjustPdmQty(-1, ${maxQ})" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs">−</button><span class="text-xs font-black text-orange-300 min-w-[28px] text-center">${pdmQty}</span><button type="button" onclick="adjustPdmQty(1, ${maxQ})" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-xs">+</button></div></div>`}<div class="flex flex-wrap gap-2">${[info.qty, ...info.buyerSpecs].filter(Boolean).map(s => `<span class="bg-slate-950 border border-slate-700 text-slate-200 px-3 py-1 rounded-xl text-xs">${esc(s)}</span>`).join('')}</div>${variantSelectorHTML}${info.notes ? `<p class="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3">${esc(toTitleCase(info.notes))}</p>` : ''}</div><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="addToCart('${lot.id}', '${esc(chosenVarString)}', ${pdmQty})" class="bg-slate-800 text-orange-300 font-extrabold py-3.5 rounded-xl text-xs">+ Add to Cart (${pdmQty})</button><button type="button" onclick="openBook('${lot.id}', '${esc(chosenVarString)}', ${pdmQty})" class="bg-orange-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-xs">Book Now</button></div></div></div><div id="buyer-qa-section" class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-5 space-y-3"><h3 class="text-sm font-bold text-emerald-300">Ask Seller / Product Q&amp;A</h3><div class="flex flex-col sm:flex-row gap-2"><input type="text" id="buyer-qa-input" placeholder="Apna sawal likhein..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" /><button type="button" onclick="submitBuyerQuestion('${lot.id}')" class="bg-orange-500 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">Send Question →</button></div><div class="space-y-2">${qaList.map(q => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1"><p class="text-orange-300 font-semibold">Q: ${esc(toTitleCase(q.question))}</p>${q.answer ? `<p class="text-emerald-300">A: <span class="text-slate-200">${esc(toTitleCase(q.answer))}</span></p>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Koi sawal nahi aaya.</p>'}</div></div>`;
       document.getElementById('buyer-main-page').classList.add('hidden'); document.getElementById('buyer-detail-page').classList.remove('hidden');
       if (focusQA) document.getElementById('buyer-qa-section')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -1673,14 +1938,18 @@
 
     function closeBuyerDetail() { document.getElementById('buyer-detail-page').classList.add('hidden'); document.getElementById('buyer-main-page').classList.remove('hidden'); }
     function jumpToItemQAFromBooking() { const id = activeLot?.id; closeModal(); if (id) openBuyerDetail(id, true); }
-    function openBook(id, chosenVariant = "") {
+    function openBook(id, chosenVariant = "", bookCount = 1) {
       activeLot = allLiveLots.find(l => String(l.id) === String(id) && String(l.status || '').toLowerCase() === 'live');
       if (!activeLot) return alert("Yeh stock abhi available nahi hai / book ho chuka hai.");
+      const isBulkLot = (activeLot.mode || 'lot') === 'lot';
       const info = parseDealStructured(activeLot.sizes_or_qty);
       activeLot._selectedVariant = chosenVariant || info.variants[0] || "";
-      const base = calcPrice(activeLot.base_rate, activeLot.markup_pct); const ready = loyaltyStamps >= LOYALTY_GOAL;
-      document.getElementById('modal-summary').textContent = `${activeLot.title}${activeLot._selectedVariant ? ' (' + activeLot._selectedVariant + ')' : ''} — Rs. ${(ready ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base).toLocaleString()}`;
-      document.getElementById('single-loyalty-note').textContent = `Loyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} delivered orders (stamp delivery par lagega).`;
+      activeLot._bookCount = isBulkLot ? 1 : Math.max(1, Number(bookCount) || 1);
+      const unitBase = calcPrice(activeLot.base_rate, activeLot.markup_pct);
+      const base = unitBase * activeLot._bookCount;
+      const ready = loyaltyStamps >= LOYALTY_GOAL;
+      document.getElementById('modal-summary').textContent = `${activeLot.title} (${activeLot._bookCount}x)${activeLot._selectedVariant ? ' • ' + activeLot._selectedVariant : ''} — Rs. ${(ready ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base).toLocaleString()}`;
+      document.getElementById('single-loyalty-note').textContent = `Loyalty Card: ${loyaltyStamps}/${LOYALTY_GOAL} delivered orders • Payment held in Lotix Escrow (Payout 24–48h).`;
       document.getElementById('booking-modal').classList.remove('hidden');
     }
     function closeModal() { document.getElementById('booking-modal').classList.add('hidden'); activeLot = null; }
@@ -1689,16 +1958,17 @@
       if (!activeLot) return;
       const bookedLot = activeLot;
       const chosenVariant = bookedLot._selectedVariant || "";
+      const isBulk = (bookedLot.mode || 'lot') === 'lot';
+      const bookCount = isBulk ? 1 : Math.max(1, Number(bookedLot._bookCount) || 1);
       const name = toTitleCase(document.getElementById('buy-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('buy-phone').value.trim()) || document.getElementById('buy-phone').value.trim();
       const zone = toTitleCase(document.getElementById('buy-zone').value);
       const fullAddr = composeFullAddress(zone, document.getElementById('buy-street').value, document.getElementById('buy-house').value, document.getElementById('buy-landmark').value) || zone;
       if (!name || !phone || !zone) return alert("Naam, WhatsApp number aur City/Area likhein.");
-      const base = calcPrice(bookedLot.base_rate, bookedLot.markup_pct); const wasReady = loyaltyStamps >= LOYALTY_GOAL; const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
+      const base = calcPrice(bookedLot.base_rate, bookedLot.markup_pct) * bookCount; const wasReady = loyaltyStamps >= LOYALTY_GOAL; const slip = "LTX-" + Math.floor(100000 + Math.random() * 900000);
       const finalPrice = wasReady ? Math.round(base * (1 - LOYALTY_REWARD_PCT / 100)) : base;
-      const qtyMinus = getOrderDecrementQty(bookedLot, 1);
-      const isBulk = (bookedLot.mode || 'lot') === 'lot';
-      const bookedQtyText = isBulk ? `Full Lot Booked (${parseDealStructured(bookedLot.sizes_or_qty).qty || qtyMinus + ' Pcs'})` : `1 Pc / Pair Booked`;
+      const qtyMinus = isBulk ? getOrderDecrementQty(bookedLot, 1) : bookCount;
+      const bookedQtyText = isBulk ? `Full Lot Booked (${qtyMinus} Units)` : `${bookCount} Pc / Pair Booked`;
       const stampStr = formatDateTime(new Date());
       const metaObj = {
         slipCode: slip,
@@ -1708,6 +1978,7 @@
         modeLabel: isBulk ? 'Bulk Lot' : '1–2 Pc / Single',
         price: finalPrice,
         status: 'Booked',
+        trackingStage: 'Booked',
         buyerName: name,
         buyerPhone: phone,
         address: fullAddr,
@@ -1723,7 +1994,7 @@
       }
 
       const { data: buyer } = await sb.from('users').upsert({ full_name: name, phone, role: 'buyer', zone: `City: ${zone} | Addr: ${fullAddr}` }, { onConflict: 'phone' }).select().single();
-      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${chosenVariant ? ' | Variant: ' + chosenVariant : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Payout: Pending Payout (24–48h)` });
+      const { error: oErr } = await sb.from('orders').insert({ lot_id: bookedLot.id, buyer_id: buyer.id, final_price: finalPrice, blind_slip_code: slip, delivery_status: 'booked', admin_notes: `Sell Time: ${stampStr} | Qty: ${bookedQtyText}${chosenVariant ? ' | Variant: ' + chosenVariant : ''} | SellerConfirmed:PENDING | OrderApproved:PENDING | Tracking:Booked | Payout: Pending Payout (24–48h)` });
       if (oErr) return alert("Order Error: " + oErr.message);
 
       const dec = decrementLotQtyInSpecs(bookedLot.sizes_or_qty, qtyMinus);
@@ -1735,7 +2006,7 @@
       closeModal(); closeBuyerDetail(); loadDeals();
     }
 
-    const LOT_CAT_OPTIONS = ["Cut-Size / Single Piece", "Running Bundle / Dozen", "Wholesale / Carton Lot", "Clearance / Surplus Lot", "Other"];
+    const LOT_CAT_OPTIONS = ["Cut-Size / Single Piece", "Running Bundle / Dozen", "Wholesale / Carton Lot", "Clearance / Surplus Lot", "Mix Items / Other", "Other"];
 
     function toggleCustom(selId, inpId) { const sel = document.getElementById(selId); const inp = document.getElementById(inpId); if (!sel || !inp) return; const isOther = sel.value === "Other"; inp.classList.toggle("hidden", !isOther); inp.required = isOther; if (!isOther) inp.value = ""; }
     function onModeToggle() { const isLot = document.querySelector('input[name="sale_mode"]:checked')?.value === "lot"; document.getElementById("bulk-lot-banner")?.classList.toggle("hidden", !isLot); document.getElementById("pickup-field-wrap")?.classList.toggle("hidden", isLot); document.getElementById("publicity-toggle-box")?.classList.toggle("hidden", isLot); }
@@ -1745,6 +2016,7 @@
       document.getElementById("sel-qty-unit").value = cat === "Footwear / Shoes" ? "Pairs" : "Pcs";
       const lotSel = document.getElementById("sel-lot-cat"); lotSel.innerHTML = LOT_CAT_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join(""); toggleCustom("sel-lot-cat", "sel-lot-cat-other");
       initCascadeForMainCat(cat);
+      updateDynamicSellerRoleHeading();
       onModeToggle();
     }
 
@@ -1792,21 +2064,49 @@
       const lotCat = getVal("sel-lot-cat"); const qtyStr = `${document.getElementById('sel-qty-num').value.trim()} ${document.getElementById('sel-qty-unit').value}`;
       const personName = toTitleCase(document.getElementById('sel-person-name').value); const shopName = toTitleCase(document.getElementById('sel-shop-name').value);
       const phone = normalizeAndValidatePhone(document.getElementById('sel-phone').value.trim()) || document.getElementById('sel-phone').value.trim();
-      const title = toTitleCase(document.getElementById('sel-title').value); const areaOpt = getVal("sel-area-opt"); const file = document.getElementById('sel-file')?.files?.[0];
-      let mediaUrl = "";
-      if (file) { const path = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`; const { error } = await sb.storage.from('lot-media').upload(path, file); if (error) return alert("Upload Error: " + error.message); mediaUrl = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || ""; }
+      const title = toTitleCase(document.getElementById('sel-title').value); const areaOpt = getVal("sel-area-opt");
+      const bankName = toTitleCase(document.getElementById('sel-bank-name')?.value || '');
+      const bankTitle = toTitleCase(document.getElementById('sel-bank-title')?.value || '');
+      const bankAcc = (document.getElementById('sel-bank-acc')?.value || '').trim();
+
+      const photoFiles = Array.from(document.getElementById('sel-photos')?.files || []);
+      const videoFile = document.getElementById('sel-video')?.files?.[0] || null;
+      const allFilesToUpload = [...photoFiles, ...(videoFile ? [videoFile] : [])];
+
+      const uploadedMediaUrls = [];
+      for (const f of allFilesToUpload) {
+        const path = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const { error } = await sb.storage.from('lot-media').upload(path, f);
+        if (error) return alert("Upload Error: " + error.message);
+        const pub = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || "";
+        if (pub) uploadedMediaUrls.push(pub);
+      }
+      const mediaUrl = uploadedMediaUrls[0] || "";
+      const extraMediaUrls = uploadedMediaUrls.slice(1);
+
       const parts = [`SubCat: ${subCat}`, `LotCat: ${lotCat}`, qtyStr];
       if (sellerVariants.length) parts.push(`Variants: ${sellerVariants.join(' / ')}`);
       if (mode === "single" && document.getElementById('sel-show-brand')?.checked) parts.push(`Brand: ${shopName} (${areaOpt})`);
       parts.push(`Src: ${getVal("sel-source-opt")}`, `Dispatch: ${mode === "single" ? getVal("sel-pickup-opt") : "Lotix Managed Blind-Drop"}`, `Pay: ${getVal("sel-pay-opt")}`, `Tax: ${getVal("sel-ntn-opt")}`);
+      if (bankName || bankAcc) parts.push(`Bank: ${[bankName, bankTitle, bankAcc].filter(Boolean).join(' / ')}`);
+      if (photoFiles.length > 1) parts.push(`PhotosCount: ${photoFiles.length}`);
+      if (videoFile) parts.push(`PrePackVideo: ${videoFile.name}`);
       if (document.getElementById('sel-details').value.trim()) parts.push(toTitleCase(document.getElementById('sel-details').value));
-      parts.push(`Orig: Rs.${orig} (${off}% OFF)`); if (mediaUrl) parts.push(`Media: ${mediaUrl}`);
+      parts.push(`Orig: Rs.${orig} (${off}% OFF)`);
+      if (mediaUrl) parts.push(`Media: ${mediaUrl}`);
+      if (extraMediaUrls.length) parts.push(`ExtraMedia: ${extraMediaUrls.join(' | ')}`);
 
-      const { data: u } = await sb.from('users').upsert({ full_name: `${personName} — ${shopName}`, phone, zone: [getVal("sel-role-opt"), areaOpt, getVal("sel-source-opt"), getVal("sel-pay-opt")].filter(Boolean).join(" | "), role: mode === 'single' ? 'reseller' : 'wholesaler' }, { onConflict: 'phone' }).select().single();
+      const { data: u } = await sb.from('users').upsert({ full_name: `${personName} — ${shopName}`, phone, zone: [getVal("sel-role-opt"), areaOpt, getVal("sel-source-opt"), getVal("sel-pay-opt"), bankName ? `Bank:${bankName}` : ''].filter(Boolean).join(" | "), role: mode === 'single' ? 'reseller' : 'wholesaler' }, { onConflict: 'phone' }).select().single();
       const { error: lErr } = await sb.from('lots').insert({ seller_id: u.id, mode, category, title, sizes_or_qty: parts.join(" • "), base_rate: netWorth, markup_pct: 8, status: 'pending_approval' });
       if (lErr) return alert("Save Error: " + lErr.message);
+
       sellerVariants = [];
+      stagedPhotosData = [];
+      stagedVideoData = { name: "", url: "" };
       renderSellerVariants();
+      if (document.getElementById('sel-photos-preview')) document.getElementById('sel-photos-preview').innerHTML = '';
+      if (document.getElementById('sel-video-preview')) document.getElementById('sel-video-preview').textContent = 'Packing se pehle short video zaroori hai (demand/dispute ke liye).';
+
       pushNotification(`New Stock Submitted (${title})`, `${qtyStr} • ${mode === 'single' ? '1–2 Pc' : 'Bulk Lot'} — Pending Admin Approval`, 'seller-orders');
       alert("Stock submit ho gaya!"); document.getElementById('check-phone').value = phone; e.target.reset(); calcWorthPreview(); syncCategoryUI(); loadMyLots();
     }
@@ -1843,9 +2143,9 @@
 
     async function sellerConfirmOrderSlip(orderId) {
       const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle(); if (!ord) return;
-      const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '');
-      await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}SellerConfirmed:YES (${formatDateTime(new Date())}) | ReadyForSlip:YES` }).eq('id', orderId);
-      pushNotification(`Seller Confirmed Order (${ord.blind_slip_code})`, 'Awaiting Admin slip unlock/send.', 'seller-orders');
+      const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*ReadyForSlip:[^\s|]+/gi, '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '').replace(/\s*\|\s*Tracking:[^|]+/gi, '');
+      await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}SellerConfirmed:YES (${formatDateTime(new Date())}) | Tracking:Seller Confirmed (Haan) | ReadyForSlip:YES` }).eq('id', orderId);
+      pushNotification(`Seller Confirmed Order (${ord.blind_slip_code})`, 'Seller ne Haan kar diya hai — Tracking: Seller Confirmed (Haan).', 'seller-orders');
       loadSellerOrdersFlow();
     }
 
@@ -1854,18 +2154,42 @@
       if (reason === null) return;
       const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
       if (!ord) return;
-      const cleanNote = String(ord.admin_notes || '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '').replace(/\s*\|\s*SellerRejected:[^|]+/gi, '');
-      const noteText = `${cleanNote ? cleanNote + ' | ' : ''}SellerConfirmed:NO | SellerRejected: ${toTitleCase(reason || 'Unavailable')} (${formatDateTime(new Date())})`;
+      const cleanNote = String(ord.admin_notes || '').replace(/\s*\|\s*SellerConfirmed:[^|]+/gi, '').replace(/\s*\|\s*SellerRejected:[^|]+/gi, '').replace(/\s*\|\s*Tracking:[^|]+/gi, '');
+      const noteText = `${cleanNote ? cleanNote + ' | ' : ''}SellerConfirmed:NO | Tracking:Auto-Rejected (Naa) | SellerRejected: ${toTitleCase(reason || 'Unavailable')} (${formatDateTime(new Date())})`;
       await sb.from('orders').update({ delivery_status: 'cancelled', admin_notes: noteText }).eq('id', orderId);
-      if (ord.lot_id) {
-        await sb.from('lots').update({ status: 'live' }).eq('id', ord.lot_id);
-      }
-      pushNotification(`Seller Rejected Order (${ord.blind_slip_code})`, toTitleCase(reason || 'Unavailable'), 'seller-orders');
+      pushNotification(`Seller Rejected Order (${ord.blind_slip_code})`, `Auto-rejected for customer; stock wapas live nahi kiya gaya. (${toTitleCase(reason || 'Unavailable')})`, 'seller-orders');
       loadSellerOrdersFlow();
       loadDeals();
     }
 
-    function openSellerSlipModal(slipCode, itemTitle, bookedQtyLabel, finalPrice, modeTag, isBulkLot, buyerName, buyerPhone, buyerZone, postex) {
+    async function sellerUpdateOrderTracking(orderId, nextStage) {
+      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
+      if (!ord) return;
+      const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*Tracking:[^|]+/gi, '');
+      const upd = { admin_notes: `${cleaned ? cleaned + ' | ' : ''}Tracking:${nextStage} (${formatDateTime(new Date())})` };
+      if (nextStage === 'Dispatched') upd.delivery_status = 'dispatched';
+      if (nextStage === 'Delivered') upd.delivery_status = 'delivered';
+      await sb.from('orders').update(upd).eq('id', orderId);
+      pushNotification(`Order ${ord.blind_slip_code} Tracking: ${nextStage}`, `Status updated to ${nextStage}.`, 'seller-orders');
+      loadSellerOrdersFlow();
+    }
+
+    async function sellerAttachPreDispatchVideo(orderId, fileInput) {
+      const file = fileInput?.files?.[0];
+      if (!file) return;
+      const { data: ord } = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
+      if (!ord) return;
+      const path = `pre_dispatch_${orderId}_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error } = await sb.storage.from('lot-media').upload(path, file);
+      if (error) return alert("Video upload error: " + error.message);
+      const vUrl = sb.storage.from('lot-media').getPublicUrl(path)?.data?.publicUrl || '';
+      const cleaned = String(ord.admin_notes || '').replace(/\s*\|\s*PreDispatchVideo:[^|]+/gi, '');
+      await sb.from('orders').update({ admin_notes: `${cleaned ? cleaned + ' | ' : ''}PreDispatchVideo:${vUrl}` }).eq('id', orderId);
+      pushNotification(`Pre-Dispatch Video Attached (${ord.blind_slip_code})`, `Video ready for Admin verification & approved private share.`, 'seller-orders');
+      loadSellerOrdersFlow();
+    }
+
+    function openSellerSlipModal(slipCode, itemTitle, bookedQtyLabel, finalPrice, modeTag, isBulkLot, buyerName, buyerPhone, buyerZone, postex, trackingStage = 'Seller Confirmed (Haan)') {
       const modal = document.getElementById('order-detail-modal');
       if (!modal) return;
       document.getElementById('odm-title').textContent = `DISPATCH SLIP • ${slipCode}`;
@@ -1873,7 +2197,8 @@
         <p><strong>Mode:</strong> ${esc(modeTag)}</p>
         <p><strong>Item:</strong> ${esc(itemTitle)}</p>
         <p><strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p>
-        <p><strong>Order Value:</strong> Rs. ${Number(finalPrice || 0).toLocaleString()}</p>
+        <p><strong>Order Value:</strong> Rs. ${Number(finalPrice || 0).toLocaleString()} (Lotix Escrow • Payout 24–48h)</p>
+        <p><strong>Tracking Stage:</strong> <span class="text-orange-300 font-bold">${esc(trackingStage)}</span></p>
         <p><strong>Dispatch Ref:</strong> ${esc(postex)}</p>
         ${isBulkLot
           ? `<p class="text-emerald-300 font-bold pt-1">Consignee: LOTIX Blind-Drop Hub (Buyer Identity Hidden)</p>`
@@ -1882,7 +2207,7 @@
       modal.classList.remove('hidden');
     }
 
-    function renderBlindDropSlipHTML(ord, lObj, b) {
+    function renderBlindDropSlipHTML(ord, lObj, b, trackingStage = 'Seller Confirmed (Haan)') {
       const isBulkLot = (lObj.mode || 'lot') !== 'single';
       const modeTag = isBulkLot ? 'Bulk Lot (100% Blind-Drop)' : '1–2 Pc / Single';
       const rawQty = parseDealStructured(lObj.sizes_or_qty || '').qty || '';
@@ -1913,23 +2238,24 @@
         buyerName: bName,
         buyerPhone: bPhone,
         buyerZone: bZone,
-        postex
+        postex,
+        trackingStage
       }));
 
       return `
         <div class="space-y-2">
-          <div onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex);" class="cursor-pointer lotix-slip-card text-[11px] space-y-1.5 hover:ring-2 hover:ring-orange-400">
+          <div onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex,p.trackingStage);" class="cursor-pointer lotix-slip-card text-[11px] space-y-1.5 hover:ring-2 hover:ring-orange-400">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-1.5">
               <span class="font-black text-xs">LOTIX DISPATCH SLIP • ${esc(ord.blind_slip_code)}</span>
-              <span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag}</span>
+              <span class="font-extrabold px-2 py-0.5 rounded bg-gray-900 text-white text-[10px]">${modeTag} • ${esc(trackingStage)}</span>
             </div>
             <p><strong>Item:</strong> ${esc(titleClean)} • <strong>Booked Qty:</strong> ${esc(bookedQtyLabel)}</p>
             <p><strong>Order Value:</strong> Rs. ${Number(ord.final_price || 0).toLocaleString()} • <strong>Ref:</strong> ${esc(postex)}</p>
             ${buyerBlock}
           </div>
           <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex);" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3 py-1.5 rounded-lg text-[11px]">Open Slip Detail →</button>
-            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex); setTimeout(()=>window.print(),150);" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Print Slip 🖨</button>
+            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex,p.trackingStage);" class="bg-slate-800 hover:bg-slate-700 text-orange-300 font-bold px-3 py-1.5 rounded-lg text-[11px]">Open Slip Detail →</button>
+            <button type="button" onclick="const p=JSON.parse(decodeURIComponent('${encodedPayload}')); openSellerSlipModal(p.slipCode,p.itemTitle,p.bookedQtyLabel,p.finalPrice,p.modeTag,p.isBulkLot,p.buyerName,p.buyerPhone,p.buyerZone,p.postex,p.trackingStage); setTimeout(()=>window.print(),150);" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold px-3.5 py-1.5 rounded-lg text-[11px]">Print Slip 🖨</button>
           </div>
         </div>
       `;
@@ -1981,6 +2307,10 @@
         const isRejected = /SellerConfirmed:NO/i.test(notes) || ['cancelled', 'lost'].includes(statusLower);
         const sellerConfirmed = /SellerConfirmed:(?!NO)/i.test(notes) || /ReadyForSlip:YES/i.test(notes) || ['seller_confirmed', 'dispatched', 'delivered'].includes(statusLower);
         const adminApproved = /OrderApproved:YES/i.test(notes) || ['dispatched', 'delivered'].includes(statusLower);
+        const currentTrack = notes.match(/Tracking:([^|]+)/i)?.[1]?.trim() || (statusLower === 'delivered' ? 'Delivered' : statusLower === 'dispatched' ? 'Dispatched' : sellerConfirmed ? 'Seller Confirmed (Haan)' : 'Booked');
+        const hasPreVideo = /PreDispatchVideo:(https?:\/\/[^\s|]+)/i.test(notes);
+        const adminApprovedPrivVideo = /CustomerVideoApproved:YES/i.test(notes);
+
         const b = bMap[ord.buyer_id] || {};
         const lObj = lotById[ord.lot_id] || {};
         const isBulkLot = (lObj.mode || 'lot') !== 'single';
@@ -1988,7 +2318,7 @@
 
         let actionBlock = '';
         if (isRejected) {
-          actionBlock = `<p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">✕ Is order par "Naa" mark kiya gaya hai.</p>`;
+          actionBlock = `<p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">✕ Is order par "Naa" mark kiya gaya hai — stock wapas live nahi kiya gaya.</p>`;
         } else if (!sellerConfirmed) {
           actionBlock = `
             <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -1996,10 +2326,27 @@
               <button type="button" onclick="sellerRejectOrder('${ord.id}')" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold px-3.5 py-1.5 rounded-lg text-[11px]">Naa / Reject ✕</button>
             </div>
           `;
-        } else if (!adminApproved) {
-          actionBlock = `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">✓ "Haan" confirm ho chuka hai (${modeTag}) — slip approve/unlock ka intezar hai.</p>`;
         } else {
-          actionBlock = renderBlindDropSlipHTML(ord, lObj, b);
+          const trackControls = `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 text-[11px]">
+              <div>
+                <span class="text-slate-400">Tracking: </span>
+                <strong class="text-orange-300">${esc(currentTrack)}</strong>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="sellerUpdateOrderTracking('${ord.id}', 'Dispatched')" class="px-2.5 py-1 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">Dispatched</button>
+                <button type="button" onclick="sellerUpdateOrderTracking('${ord.id}', 'On The Way')" class="px-2.5 py-1 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200 font-bold">On The Way</button>
+                <button type="button" onclick="sellerUpdateOrderTracking('${ord.id}', 'Delivered')" class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold">Delivered</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 text-[11px]">
+              <span class="text-slate-300">${hasPreVideo ? '✓ Before-Dispatch Video Attached' : 'Packing se pehle video attach karein:'} ${adminApprovedPrivVideo ? '<span class="text-emerald-300 font-bold">(Admin Approved Private Share)</span>' : '<span class="text-slate-400">(Admin approval se private share)</span>'}</span>
+              <input type="file" accept="video/*" onchange="sellerAttachPreDispatchVideo('${ord.id}', this)" class="text-[10px] text-slate-300" />
+            </div>
+          `;
+          actionBlock = trackControls + (adminApproved
+            ? renderBlindDropSlipHTML(ord, lObj, b, currentTrack)
+            : `<p class="text-[11px] text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">✓ "Haan" confirm ho chuka hai (${modeTag}) — slip approve/unlock ka intezar hai.</p>`);
         }
 
         return `
